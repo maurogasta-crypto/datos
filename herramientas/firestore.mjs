@@ -788,7 +788,7 @@ async function calendariosAirbnb(cfg, sesion) {
     const u = lec.ics[c.id];
     const est = await leerUno(cfg, sesion, "airbnb_estado", c.id, true).catch(() => null);
     out.push({ id: c.id, nombre: (c.nombre && (c.nombre.es || c.nombre.pt || c.nombre.en)) || c.id,
-      tiene: !!u, ...(u ? sinClave(u) : {}), propio: ICAL_PROPIO + c.id,
+      tiene: lec.ok ? !!u : null, ...(u ? sinClave(u) : {}), propio: ICAL_PROPIO + c.id,
       ...(est ? { directas: est.directas, bloqueadas: est.bloqueadas, faltan: (est.faltan || []).length, revisadoEn: est.revisadoEn } : {}) });
   }
   return { ok: lec.ok, motivo: lec.motivo, cabanas: out };
@@ -1116,7 +1116,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (!r.ok) console.log(`\n  ⚠ no se pudo leer config/airbnb: ${r.motivo}`);
       console.log("");
       for (const c of r.cabanas) {
-        console.log(`  ${c.id.padEnd(4)} ${String(c.nombre).slice(0, 34).padEnd(35)} ${c.tiene ? `✓ dirección cargada (${c.sitio})` : "✖ SIN dirección de Airbnb"}`);
+        console.log(`  ${c.id.padEnd(4)} ${String(c.nombre).slice(0, 34).padEnd(35)} ${c.tiene === null ? "? no se pudo leer" : c.tiene ? `✓ dirección cargada (${c.sitio})` : "✖ SIN dirección de Airbnb"}`);
         if (c.revisadoEn !== undefined) console.log(`       chequeo: ${c.directas} directas, ${c.bloqueadas} bloqueadas en Airbnb, ${c.faltan} sin bloquear (${String(c.revisadoEn).slice(0, 10)})`);
         else console.log("       chequeo: todavía no hay (se sincroniza desde el botón Airbnb de Reservas)");
         console.log(`       para pegar en Airbnb (importar): ${c.propio}`);

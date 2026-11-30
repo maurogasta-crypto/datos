@@ -776,6 +776,16 @@ async function leerIcsAirbnb(cfg, sesion) {
   return { ok: true, motivo: "", ics: (ics && typeof ics === "object") ? ics : {}, resto };
 }
 
+/* Para OTRA herramienta (reservas.mjs airbnb, 30-nov-2026: «haz la sincronización de los
+   calendarios en cada corrida automática»): las direcciones, para pedirlas y olvidarlas. Igual
+   que `contactoAviso`: no se imprimen, no van a un archivo ni a un respaldo ni a un chat. */
+async function icsAirbnbParaSincronizar(cfg, sesion) {
+  if (!cfg.calendarios) return { ok: false, motivo: `${cfg.projectId} no tiene calendarios de Airbnb`, ics: {} };
+  const lec = await leerIcsAirbnb(cfg, sesion);
+  const ics = Object.fromEntries(Object.entries(lec.ics).filter(([, u]) => esIcsAirbnb(u)));
+  return { ok: lec.ok, motivo: lec.motivo, ics };
+}
+
 /* El estado de cada cabaña, SIN direcciones: { id, nombre, tiene, sitio, largo,
    propio, directas, bloqueadas, faltan, revisadoEn }. Nunca corta el proceso. */
 async function calendariosAirbnb(cfg, sesion) {
@@ -1049,7 +1059,7 @@ async function deshacer(cfg, sesion, hid) {
   return e;
 }
 
-export { cuerpoFiltrado, filtroDe, HISTORIAL, deshacer, crearAviso, crearNuevo, invitarEnSitio, validarInvitacionSitio, fusionarRutas, rutaCampo, adondeAnota, contactoAviso, calendariosAirbnb, ponerCalendario, esIcsAirbnb, guardiaEscritura, PROYECTOS, MAIL_COMPARTIDO, CLAVE_COMPARTIDA, MAIL_HEREDADO, CLAVE_HEREDADA, credenciales,
+export { cuerpoFiltrado, filtroDe, HISTORIAL, deshacer, crearAviso, crearNuevo, invitarEnSitio, validarInvitacionSitio, fusionarRutas, rutaCampo, adondeAnota, contactoAviso, calendariosAirbnb, ponerCalendario, esIcsAirbnb, icsAirbnbParaSincronizar, guardiaEscritura, PROYECTOS, MAIL_COMPARTIDO, CLAVE_COMPARTIDA, MAIL_HEREDADO, CLAVE_HEREDADA, credenciales,
          entrar, entrarSuave, listar, leerUno, leerCrudo, escribir, fusionar, copiar, borrar, guardia, aFirestore, deFirestore };
 
 /* ── La línea de comandos ────────────────────────────────────────────────────*/

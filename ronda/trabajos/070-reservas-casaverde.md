@@ -7,14 +7,22 @@
 |---|---|
 | **App** | casaverde |
 | **Cuándo** | todas las corridas |
-| **Qué lee** | los mensajes y capturas de la bodega, y las reservas de Casa Verde (`reservas.mjs`) |
-| **Qué puede dejar** | datos vacíos completados (con copia), propuestas de cambio en `cambios_reserva/`, el aviso de llegada a Florencia, borradores que piden el teléfono |
+| **Qué lee** | el calendario de Airbnb de cada cabaña (`reservas.mjs airbnb`), los mensajes y capturas de la bodega, y las reservas de Casa Verde (`reservas.mjs`) |
+| **Qué puede dejar** | las reservas de Airbnb que Casa Verde no tenía (con su acuerdo en cero, su espejo público y su limpieza), `airbnb_estado/`, datos vacíos completados (con copia), propuestas de cambio en `cambios_reserva/`, el aviso de llegada a Florencia, borradores que piden el teléfono |
 | **Nivel** | Completar (lo que CAMBIA un dato se PROPONE; la plata sólo desde el mail de Airbnb) |
 
 ## Criterio
 
+0) node herramientas/reservas.mjs airbnb   (reservas-12, 30-nov-2026, Mauro: «haz la sincronización de los calendarios en cada corrida automática»)
+   Es «Sincronizar ahora» de Reservas → Airbnb, hecho por la ronda en TODAS las corridas, ANTES de lo demás. Trae el .ics de Airbnb de cada cabaña (las direcciones salen de `config/airbnb` por la puerta de `firestore.mjs` y NUNCA se imprimen ni se copian a un resumen), CREA la reserva de Airbnb que Casa Verde no tiene (acuerdo en cero, espejo público y limpieza de entrada; ids que salen del UID: correr dos veces no duplica), PROPONE en `cambios_reserva/` las fechas que Airbnb movió y las reservas que ya no figuran (probable cancelación) —no se aplican solas, d)— y deja la IDA en `airbnb_estado/`.
+   · En el resumen: las reservas nuevas (cabaña, fechas, código HM), una línea cada una; las propuestas nuevas van ARRIBA, con el aviso del buzón de d).
+   · «⚠ se pisa con la reserva … (cargada a mano)»: NO se creó para no duplicar; va al resumen para que Mauro mire esa reserva.
+   · «✖ sin dirección de Airbnb»: esa cabaña no tiene calendario cargado; va al resumen una vez (se carga en Reservas → Airbnb).
+   · «⚠ no se pudo leer el calendario»: Airbnb o el servidor no contestaron; va al resumen y se reintenta en la corrida siguiente. Nunca se le pide a nadie que pegue una dirección en el chat.
+   · La reserva nueva entra como «Airbnb · HM…», 2 adultos y sin precio: lo completan a) y d¹) con los mensajes y el mail de Airbnb.
+
 a) node herramientas/reservas.mjs vincular --bodega /home/user/bodega --dias 2
-   · Si marca ⚠ «reserva confirmada que Casa Verde todavía no tiene», va ARRIBA del resumen: Mauro tiene que tocar Reservas → «Airbnb» → «Sincronizar ahora» en Casa Verde (el agente no puede: las direcciones están selladas).
+   · Si marca ⚠ «reserva confirmada que Casa Verde todavía no tiene» aunque 0) ya corrió, va ARRIBA del resumen: o esa cabaña no tiene su calendario de Airbnb cargado, o Airbnb todavía no la publicó en su .ics (se vuelve a mirar en la corrida siguiente).
    · 📞 EL TELÉFONO SALE DEL CHAT (pedido de Mauro: no depender de las capturas). Si vincular imprime «📞 el chat trae un teléfono y la reserva no tiene», completalo con el JSON que muestra ({"contacto":{"telefono","canal"}}; va también a la ficha del cliente). Si imprime «contacto agendado», recordale a Mauro en el resumen que guarde el número en la reserva (Editar → «Lo que sabemos del huésped», o en la ficha de llegada).
    · Para cada chat o aviso vinculado a una reserva, si trae un dato CONCRETO que falta, compará con lo que la reserva YA tiene (reservas.mjs estado y la reserva misma) y completá sólo lo que falta, EN SU CAMPO (reservas-4): cliente {nombre, telefono, email, pais, idioma}, adultos, ninos, bebes, mascotas ("1 perrita"), llegada ("19:30": la hora que DIJO el huésped), contacto {telefono, canal whatsapp|airbnb|telefono|mail, idioma es|pt|en|otro}, pedidos (lista de textos: "cuna", "llegan con auto, dónde estacionar"). Lo que no tiene campo (visitas, cómo llegan si no es un pedido) va como `nota`, una por dato.
    · Una reserva de Airbnb nueva entra sólo con el código: si los avisos dicen el nombre del huésped («Natalia ha reservado…»), completá `cliente.nombre`; la herramienta suma el nombre al título conservando el código.

@@ -210,6 +210,10 @@ al huésped» y la ronda deja el borrador que se lo pide.
 traen teléfono, traen el anuncio («Loft en Canasvieiras…») y el período. Si un
 aviso dice que hay una reserva **confirmada** que Casa Verde no tiene, `vincular`
 lo marca con ⚠ y dice cómo traerla: Reservas → «Airbnb» → «Sincronizar ahora».
+Desde `reservas-12` (30-nov-2026) **la ronda sincroniza sola en cada corrida**
+(`reservas.mjs airbnb`): crea la reserva de Airbnb que falta, propone lo que
+cambió y deja la IDA en `airbnb_estado/`; las direcciones salen de
+`config/airbnb` por la puerta de `firestore.mjs` y nunca se imprimen.
 Una consulta o una solicitud no son una reserva y no se marcan.
 
 **Las reservas de Airbnb entran con el código solo** (`Airbnb · HM2DNEZXSP`) y

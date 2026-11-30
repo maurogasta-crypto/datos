@@ -14,7 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { revisarDerivados, planPropuesta, PROPONIBLES, limpiar, digitos, telefonoEn, mismoTelefono, paisDeTelefono, codigoAirbnb, nombreDeAirbnb,
          faltantes, vincular, planCompletar, PERMITIDOS, DE_MAURO, fechasEn, cabanaDeAnuncio, esConfirmacion, ultimos4, capturasSinLeer,
-         llegadasPorAvisar, avisoDeLlegada, cuandoLlega, pasajerosSimultaneos } from "../../herramientas/reservas.mjs";
+         llegadasPorAvisar, avisoDeLlegada, cuandoLlega, pasajerosSimultaneos, leerICS, planAirbnb, docsNuevaAirbnb, idDeEvento } from "../../herramientas/reservas.mjs";
 
 let pasadas = 0, fallidas = 0;
 const prueba = (n, f) => { try { f(); pasadas++; console.log("  ✓ " + n); }
@@ -397,6 +397,60 @@ prueba("los huéspedes de un acuerdo son el máximo a la vez, no la suma (Darío
   assert.deepEqual(pasajerosSimultaneos([{ checkIn: "2027-01-03", checkOut: "2027-01-09", adultos: 5 },
     { checkIn: "2027-01-09", checkOut: "2027-01-12", adultos: 6, estado: "anulada" }]), { adultos: 5, ninos: 0, bebes: 0 });
   assert.match(avisoDeLlegada(rs, { hoy: "2026-12-19" }), /8 adultos \+ 2 niños/);
+});
+
+
+titulo("Airbnb en cada corrida (reservas-12): la copia de «Sincronizar ahora»");
+const ICS = ["BEGIN:VCALENDAR", "BEGIN:VEVENT", "DTEND;VALUE=DATE:20270103", "DTSTART;VALUE=DATE:20261231", "UID:1418fb94e984-aaa@airbnb.com",
+  "DESCRIPTION:Reservation URL: https://www.airbnb.com/hosting/reservations/details/HM5H4E4R28\\nPhone Number (Last 4 Digits): 1234", " 5", "SUMMARY:Reserved",
+  "END:VEVENT", "BEGIN:VEVENT", "DTEND;VALUE=DATE:20271201", "DTSTART;VALUE=DATE:20270228", "UID:bloq-1@airbnb.com", "SUMMARY:Airbnb (Not available)", "END:VEVENT",
+  "END:VCALENDAR"].join("\r\n");
+prueba("lee el .ics de Airbnb: fechas, UID, código y líneas plegadas", () => {
+  const ev = leerICS(ICS);
+  assert.equal(ev.length, 2);
+  assert.deepEqual([ev[0].desde, ev[0].hasta, ev[0].uid], ["2026-12-31", "2027-01-03", "1418fb94e984-aaa@airbnb.com"]);
+  assert.match(ev[0].description, /Digits\): 12345$/, "la línea plegada se despliega");
+});
+prueba("una reserva de Airbnb que Casa Verde no tiene se CREA; el bloqueo no es una reserva", () => {
+  const p = planAirbnb("c4", leerICS(ICS), [], "2026-11-30");
+  assert.equal(p.crear.length, 1); assert.equal(p.crear[0].codigo, "HM5H4E4R28");
+  assert.deepEqual([p.crear[0].checkIn, p.crear[0].checkOut], ["2026-12-31", "2027-01-03"]);
+  assert.equal(p.ida.bloqueosAirbnb, 1);
+});
+prueba("la que ya está (por UID) no se vuelve a crear; si Airbnb movió las fechas, se PROPONE (no se aplica)", () => {
+  const ya = { id: "x", cabanaId: "c4", estado: "confirmada", origen: "airbnb", icalUid: "1418fb94e984-aaa@airbnb.com", checkIn: "2026-12-31", checkOut: "2027-01-03" };
+  assert.equal(planAirbnb("c4", leerICS(ICS), [ya], "2026-11-30").crear.length, 0);
+  const movida = { ...ya, checkOut: "2027-01-02" };
+  const p = planAirbnb("c4", leerICS(ICS), [movida], "2026-11-30");
+  assert.equal(p.crear.length, 0); assert.equal(p.fechas.length, 1); assert.equal(p.fechas[0].checkOut, "2027-01-03");
+});
+prueba("la que desapareció de Airbnb se propone anular (sólo si es futura, de Airbnb y confirmada)", () => {
+  const vieja = { id: "v", cabanaId: "c4", estado: "confirmada", origen: "airbnb", icalUid: "otra@airbnb.com", checkIn: "2027-02-01", checkOut: "2027-02-05" };
+  const pasada = { ...vieja, id: "p", icalUid: "pasada@airbnb.com", checkIn: "2026-11-01", checkOut: "2026-11-05" };
+  const directa = { ...vieja, id: "d", origen: "directa", icalUid: undefined };
+  const p = planAirbnb("c4", leerICS(ICS), [vieja, pasada, directa], "2026-11-30");
+  assert.deepEqual(p.anular.map((r) => r.id), ["v"]);
+});
+prueba("si se pisa con una reserva cargada a mano (sin UID), NO se duplica: se avisa", () => {
+  const mano = { id: "m", cabanaId: "c4", estado: "confirmada", origen: "airbnb", checkIn: "2026-12-30", checkOut: "2027-01-03" };
+  const p = planAirbnb("c4", leerICS(ICS), [mano], "2026-11-30");
+  assert.equal(p.crear.length, 0); assert.deepEqual(p.pisadas.map((x) => x.reserva), ["m"]);
+});
+prueba("la IDA: qué noches de las reservas DIRECTAS están cerradas en Airbnb", () => {
+  const d1 = { id: "d1", cabanaId: "c4", estado: "confirmada", origen: "directa", checkIn: "2027-03-01", checkOut: "2027-03-04" };
+  const d2 = { id: "d2", cabanaId: "c4", estado: "confirmada", origen: "directa", checkIn: "2027-02-20", checkOut: "2027-02-22" };
+  const p = planAirbnb("c4", leerICS(ICS), [d1, d2], "2026-11-30");
+  assert.equal(p.ida.directas, 2); assert.equal(p.ida.bloqueadas, 1);
+  assert.deepEqual(p.ida.faltan.map((f) => [f.id, f.noches.length]), [["d2", 2]]);
+});
+prueba("lo que se crea tiene la forma de reservas-core.js, ids que salen del UID (correr dos veces no duplica) y el acuerdo en cero", () => {
+  const n = planAirbnb("c4", leerICS(ICS), [], "2026-11-30").crear[0];
+  const x = docsNuevaAirbnb(n, "c4", "2026-11-30T12:00:00Z", "uid-ag");
+  assert.equal(x.id, "ab-" + idDeEvento(n.uid)); assert.equal(docsNuevaAirbnb(n, "c4", "otra", "u").id, x.id);
+  assert.equal(x.reserva.grupoId, x.gid); assert.equal(x.grupo.total, 0);
+  assert.equal(x.reserva.origen, "airbnb"); assert.equal(x.reserva.icalUid, n.uid); assert.equal(x.reserva.estado, "confirmada");
+  assert.equal(x.reserva.clienteNombre, "Airbnb · HM5H4E4R28");
+  assert.match(x.reserva.historial[0].autorNombre, /Sync Airbnb/, "así «faltantes» sabe que los 2 adultos los puso el importador");
 });
 
 console.log(`\n  ${pasadas} pasadas, ${fallidas} fallidas\n`);

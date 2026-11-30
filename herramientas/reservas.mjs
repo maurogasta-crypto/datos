@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // reservas.mjs — Completar las reservas de Casa Verde con lo que dicen los
-// mensajes de Airbnb (WhatsApp no, desde reservas-7). Sello: reservas-11
+// mensajes de Airbnb (WhatsApp no, desde reservas-7). Sello: reservas-12
 //
 //   node herramientas/reservas.mjs estado
 //       Las reservas que vienen, con lo que les falta.
@@ -30,6 +30,15 @@
 //       Con --bodega deja cada aviso como borrador y la marca como avisada.
 //       Con --enviar --a <nombre> (reservas-6) lo manda por el CallMeBot de
 //       esa persona (herramientas/avisos.mjs); si no sale, queda el borrador.
+//   node herramientas/reservas.mjs airbnb [--seco]
+//       (reservas-12, 30-nov-2026, Mauro: «haz la sincronización de los calendarios
+//       en cada corrida automática») Lo mismo que «Sincronizar ahora» de Casa
+//       Verde → Reservas → Airbnb, desde la ronda: trae el .ics de Airbnb de cada
+//       cabaña (las direcciones salen de config/airbnb y NUNCA se imprimen), CREA
+//       la reserva de Airbnb que Casa Verde no tiene (con su acuerdo en cero, su
+//       espejo público y su limpieza), PROPONE en cambios_reserva/ lo que cambia
+//       (fechas movidas, cancelada en Airbnb: eso no se aplica solo, reservas-8)
+//       y deja la IDA en airbnb_estado/ (qué reservas directas bloquea Airbnb).
 //   node herramientas/reservas.mjs capturas --bodega <dir> [--leida <archivo>]
 //       Las capturas de Airbnb que subió el teléfono y todavía no se leyeron
 //       (reservas-3). Las lee la sesión —es una imagen— y con --leida se
@@ -576,6 +585,24 @@ export function revisarDerivados({ reservas = [], disponibilidad = [], actividad
   return arreglos;
 }
 
+/* Escribe lo que `revisarDerivados` dijo que falta (espejo público y limpieza), con la misma forma que reservas-core.js. */
+async function aplicarArreglos(F, cfg, sesion, l, reservas, cabanas) {
+  const marca = { $timestamp: new Date().toISOString() };
+  for (const x of l) {
+    if (x.que === "borrar") await F.borrar(cfg, sesion, x.col, x.id);
+    else if (x.col === "disponibilidad") await F.escribir(cfg, sesion, x.col, x.id, { ...x.datos, actualizadoEn: marca });
+    else if (x.que === "corregir") await F.fusionar(cfg, sesion, x.col, x.id, { ...x.datos, actualizadoEn: marca });
+    else {
+      const r = reservas.find((y) => y.id === x.datos.reservaId);
+      const t = Number(((cabanas.find((c) => c.id === r.cabanaId) || {}).tarifas || {}).limpieza) || 0;
+      await F.escribir(cfg, sesion, x.col, x.id, { ...x.datos, detalle: ("Preparar para " + (r.clienteNombre || "")).trim(), fase: "entrada", monto: t,
+        parentId: "proj-limpiezas", tipo: "normal", alcance: "equipo", competencias: [], recurrenciaDias: 0, esCompra: false, proveedor: null,
+        hecho: false, estado: "pendiente", sesionActualId: null, ultimoCierreEn: null, orden: 0,
+        creadoEn: marca, actualizadoEn: marca, creadoPor: sesion.uid || "agente", creadoNombre: "Claude (agente)" });
+    }
+  }
+}
+
 async function revisarCli(arreglar) {
   const { F, cfg, sesion } = await base();
   const [reservas, disponibilidad, actividades, cabanas, cs, gs] = await Promise.all(
@@ -586,20 +613,7 @@ async function revisarCli(arreglar) {
   if (!l.length) console.log("  ✔ lo que depende de cada reserva coincide con ella");
   for (const x of l) console.log(`  ${arreglar ? "✓" : "⚠"} ${x.que} ${x.col}/${x.id} — ${x.por}`);
   if (arreglar) {
-    const marca = { $timestamp: new Date().toISOString() };
-    for (const x of l) {
-      if (x.que === "borrar") await F.borrar(cfg, sesion, x.col, x.id);
-      else if (x.col === "disponibilidad") await F.escribir(cfg, sesion, x.col, x.id, { ...x.datos, actualizadoEn: marca });
-      else if (x.que === "corregir") await F.fusionar(cfg, sesion, x.col, x.id, { ...x.datos, actualizadoEn: marca });
-      else {
-        const r = reservas.find((y) => y.id === x.datos.reservaId);
-        const t = Number(((cabanas.find((c) => c.id === r.cabanaId) || {}).tarifas || {}).limpieza) || 0;
-        await F.escribir(cfg, sesion, x.col, x.id, { ...x.datos, detalle: ("Preparar para " + (r.clienteNombre || "")).trim(), fase: "entrada", monto: t,
-          parentId: "proj-limpiezas", tipo: "normal", alcance: "equipo", competencias: [], recurrenciaDias: 0, esCompra: false, proveedor: null,
-          hecho: false, estado: "pendiente", sesionActualId: null, ultimoCierreEn: null, orden: 0,
-          creadoEn: marca, actualizadoEn: marca, creadoPor: sesion.uid || "agente", creadoNombre: "Claude (agente)" });
-      }
-    }
+    await aplicarArreglos(F, cfg, sesion, l, reservas, cabanas);
     if (l.length) console.log(`\n  ${l.length} arreglados (cada uno con su copia en _historial).`);
   } else if (l.length) console.log(`\n  Con --arreglar se escriben.`);
   // La IDA hacia Airbnb (reservas-10): lo que dejó la última sincronización
@@ -695,6 +709,146 @@ async function propuestasCli() {
   if (!l.length) { console.log("\n  Ningún cambio de reserva espera confirmación.\n"); return; }
   for (const c of l) console.log(`  ${c.id} · ${c.clienteNombre} · ` + Object.entries(c.cambios || {}).map(([k, v]) => `${k} ${v.antes}→${v.despues}`).join(", "));
   console.log(`\n  ${l.length} esperan que alguien los confirme en Casa Verde → Reservas.\n`);
+}
+
+/* ── AIRBNB, EN CADA CORRIDA (reservas-12, 30-nov-2026) ─────────────────────
+   La copia, del lado de la ronda, de `RCore.sincronizarAirbnb` de Casa Verde
+   (interno/reservas-core.js): si cambia cómo se lee el .ics o cómo nace una
+   reserva de Airbnb allá, cambia acá en la misma tanda. Dos diferencias, a
+   propósito: lo que CAMBIA una reserva (fechas, cancelación) acá se PROPONE
+   (reservas-8) en vez de aplicarse, y los ids de lo que se crea salen del UID
+   del evento, así que correr dos veces no duplica. Y una que NO se crea: si el
+   evento se pisa con una reserva confirmada de la misma cabaña que no tiene
+   UID (alguien la cargó a mano), se avisa en vez de duplicarla. */
+const desplegarIcs = (t) => String(t || "").replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
+export function leerICS(texto) {
+  const eventos = []; let ev = null;
+  for (const linea of desplegarIcs(texto).split("\n")) {
+    if (linea.startsWith("BEGIN:VEVENT")) { ev = {}; continue; }
+    if (linea.startsWith("END:VEVENT")) { if (ev) eventos.push(ev); ev = null; continue; }
+    if (!ev) continue;
+    const i = linea.indexOf(":"); if (i < 0) continue;
+    const clave = linea.slice(0, i).split(";")[0].toUpperCase(), valor = linea.slice(i + 1);
+    if (clave === "UID") ev.uid = valor.trim();
+    else if (clave === "SUMMARY") ev.summary = valor;
+    else if (clave === "DESCRIPTION") ev.description = valor;
+    else if (clave === "DTSTART") ev.desde = valor.slice(0, 8).replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
+    else if (clave === "DTEND") ev.hasta = valor.slice(0, 8).replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
+  }
+  return eventos.filter((e) => e.uid && /^\d{4}-\d{2}-\d{2}$/.test(e.desde || ""));
+}
+const esBloqueo = (e) => /not available|no disponible|n[ãa]o dispon[íi]vel/i.test(e.summary || "");
+const codigoDeEvento = (e) => { const d = String(e.description || ""); return (d.match(/\/details\/\s*([A-Z0-9]{6,14})/) || d.match(/\b(HM[A-Z0-9]{6,12})\b/) || [])[1] || ""; };
+export const idDeEvento = (uid) => crypto.createHash("sha256").update(String(uid)).digest("hex").slice(0, 16);
+
+/* Qué hacer con el .ics de UNA cabaña. Puro: lo prueba el banco. */
+export function planAirbnb(cabanaId, eventos, reservas, hoy) {
+  const desde30 = sumarDiasIso(hoy, -30);
+  const plan = { cabanaId, crear: [], fechas: [], anular: [], pisadas: [], ida: null };
+  const reservasEv = eventos.filter((e) => !esBloqueo(e) && e.hasta && e.desde >= desde30);
+  const vistos = new Set();
+  for (const e of reservasEv) {
+    vistos.add(e.uid);
+    const ex = reservas.find((r) => r.icalUid === e.uid);
+    if (!ex) {
+      const pisa = reservas.find((r) => r.cabanaId === cabanaId && r.estado === "confirmada" && !r.icalUid && r.checkIn < e.hasta && r.checkOut > e.desde);
+      if (pisa) { plan.pisadas.push({ evento: { desde: e.desde, hasta: e.hasta, codigo: codigoDeEvento(e) }, reserva: pisa.id }); continue; }
+      plan.crear.push({ uid: e.uid, checkIn: e.desde, checkOut: e.hasta, codigo: codigoDeEvento(e), notas: String(e.description || "").slice(0, 200) });
+    } else if (ex.estado === "confirmada" && (ex.checkIn !== e.desde || ex.checkOut !== e.hasta)) {
+      plan.fechas.push({ reserva: ex, checkIn: e.desde, checkOut: e.hasta });
+    }
+  }
+  for (const r of reservas) if (r.origen === "airbnb" && r.cabanaId === cabanaId && r.estado === "confirmada" && r.icalUid && !vistos.has(r.icalUid) && r.checkIn >= hoy) plan.anular.push(r);
+  // La IDA: cada noche de nuestras reservas DIRECTAS, ¿está cerrada en Airbnb?
+  const bloqueadas = new Set();
+  for (const b of eventos.filter((e) => esBloqueo(e) && e.hasta)) for (let d = b.desde; d < b.hasta; d = sumarDiasIso(d, 1)) bloqueadas.add(d);
+  const directas = reservas.filter((r) => r.cabanaId === cabanaId && r.estado === "confirmada" && r.origen !== "airbnb" && typeof r.checkIn === "string" && typeof r.checkOut === "string" && r.checkOut > hoy);
+  const faltan = [];
+  for (const r of directas) {
+    const sin = [];
+    for (let d = r.checkIn < hoy ? hoy : r.checkIn; d < r.checkOut; d = sumarDiasIso(d, 1)) if (!bloqueadas.has(d)) sin.push(d);
+    if (sin.length) faltan.push({ id: r.id, checkIn: r.checkIn, checkOut: r.checkOut, noches: sin.slice(0, 31) });
+  }
+  plan.ida = { directas: directas.length, bloqueadas: directas.length - faltan.length, faltan, eventosAirbnb: eventos.length, bloqueosAirbnb: eventos.filter(esBloqueo).length };
+  return plan;
+}
+
+/* Las dos piezas de una reserva de Airbnb nueva: su acuerdo (en cero: Airbnb no dice el precio en el calendario) y la reserva. */
+export function docsNuevaAirbnb(n, cabanaId, ahora, uidAgente = "agente") {
+  const id = "ab-" + idDeEvento(n.uid), gid = "g-ab-" + idDeEvento(n.uid);
+  const marca = { $timestamp: ahora };
+  const nombre = "Airbnb" + (n.codigo ? " · " + n.codigo : "");
+  return {
+    id, gid,
+    grupo: { total: 0, moneda: "BRL", nota: "Importada de Airbnb por la ronda · falta el precio", clienteId: null, clienteNombre: nombre,
+      creadoEn: marca, creadoPor: uidAgente, creadoNombre: "Sync Airbnb (ronda)" },
+    reserva: { grupoId: gid, clienteNombre: nombre, clienteId: null, cabanaId, checkIn: n.checkIn, checkOut: n.checkOut,
+      horaEntrada: "14:00", horaSalida: "10:00", adultos: 2, ninos: 0, estado: "confirmada", origen: "airbnb", icalUid: n.uid,
+      notas: n.notas, historial: [{ fecha: marca, autorUid: uidAgente, autorNombre: "Sync Airbnb (ronda)", cambio: "importada desde Airbnb" }],
+      creadoEn: marca, creadoPor: uidAgente, creadoNombre: "Sync Airbnb (ronda)" },
+  };
+}
+
+const AIRBNB_ICAL = "https://serene-scone-76bd4e.netlify.app/.netlify/functions/airbnb-ical?u=";
+async function airbnbCli(seco) {
+  const { F, cfg, sesion } = await base();
+  const dir = await F.icsAirbnbParaSincronizar(cfg, sesion);
+  if (!dir.ok) throw new Error("no se pudieron leer las direcciones de Airbnb: " + dir.motivo);
+  const [cabanas, reservas] = await Promise.all(["cabanas", "reservas"].map((c) => F.listar(cfg, sesion, c)));
+  const hoy = hoyISO(), ahora = new Date().toISOString();
+  const activas = cabanas.filter((c) => c.activa !== false).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
+  const total = { creadas: 0, propuestas: 0, errores: 0 };
+  const creadas = [];
+  console.log("");
+  for (const c of activas) {
+    const nombre = nombreCabana(cabanas, c.id);
+    const u = dir.ics[c.id];
+    if (!u) { console.log(`  ✖ ${c.id} ${nombre}: sin dirección de Airbnb (se carga en Reservas → Airbnb)`); continue; }
+    let eventos;
+    try {
+      const r = await fetch(AIRBNB_ICAL + encodeURIComponent(u));
+      const d = await r.json().catch(() => null);
+      if (!d || d.ok !== true) throw new Error((d && d.motivo) || `el servidor contestó ${r.status}`);
+      eventos = leerICS(d.ics);
+    } catch (e) { total.errores++; console.log(`  ⚠ ${c.id} ${nombre}: no se pudo leer el calendario de Airbnb (${e.message})`); continue; }
+    const p = planAirbnb(c.id, eventos, reservas, hoy);
+    console.log(`  ${c.id} ${nombre}: ${eventos.length} eventos en Airbnb · ${p.crear.length} nuevas · ${p.fechas.length} con otras fechas · ${p.anular.length} ya no están`);
+    for (const n of p.crear) {
+      const x = docsNuevaAirbnb(n, c.id, ahora, sesion.uid);
+      console.log(`     ＋ ${n.checkIn} → ${n.checkOut}  ${n.codigo || "(sin código)"}  ${seco ? "(seco)" : ""}`);
+      if (seco) continue;
+      const g = await F.crearNuevo(cfg, sesion, "grupos", x.gid, x.grupo); if (!g.ok) throw new Error(g.motivo);
+      const r = await F.crearNuevo(cfg, sesion, "reservas", x.id, x.reserva); if (!r.ok) throw new Error(r.motivo);
+      if (r.nuevo) { total.creadas++; creadas.push({ id: x.id, ...x.reserva }); }
+    }
+    for (const s of p.pisadas) console.log(`     ⚠ ${s.evento.desde} → ${s.evento.hasta} ${s.evento.codigo}: se pisa con la reserva ${s.reserva} (cargada a mano, sin UID de Airbnb). No se crea: mirala en Reservas.`);
+    const propuestas = [
+      ...p.fechas.map((f) => ({ r: f.reserva, cambios: { checkIn: f.checkIn, checkOut: f.checkOut }, motivo: `Airbnb muestra la reserva ${f.checkIn} → ${f.checkOut}` })),
+      ...p.anular.map((r) => ({ r, cambios: { estado: "anulada" }, motivo: "la reserva ya no figura en el calendario de Airbnb: probablemente se canceló" })),
+    ];
+    for (const q of propuestas) {
+      const pl = planPropuesta(q.r, q.cambios, { fuente: "calendario de Airbnb (ronda)", motivo: q.motivo, ahora, otras: reservas });
+      if (pl.vacio) continue;
+      console.log(`     ⚠ propuesta: ${limpiar(q.r.clienteNombre)} · ` + Object.entries(pl.doc.cambios).map(([k, v]) => `${k} ${v.antes}→${v.despues}`).join(", ") + (seco ? " (seco)" : ""));
+      if (seco) continue;
+      const cr = await F.crearNuevo(cfg, sesion, "cambios_reserva", pl.id, pl.doc);
+      if (!cr.ok) throw new Error(cr.motivo);
+      if (cr.nuevo) total.propuestas++;
+    }
+    const ida = p.ida;
+    console.log(`     ida: ${ida.bloqueadas} de ${ida.directas} reservas directas cerradas en Airbnb` + (ida.faltan.length ? ` — faltan ${ida.faltan.map((f) => f.checkIn + "→" + f.checkOut).join(", ")}` : ""));
+    if (!seco) await F.escribir(cfg, sesion, "airbnb_estado", c.id, { ...ida, revisadoEn: { $timestamp: ahora }, revisadoPor: "Claude (ronda)" });
+  }
+  // Lo que depende de las nuevas: el espejo público y la limpieza de entrada, como en `revisar --arreglar`.
+  if (creadas.length) {
+    const [disponibilidad, actividades] = await Promise.all(["disponibilidad", "actividades"].map((c) => F.listar(cfg, sesion, c)));
+    const ids = new Set(creadas.map((r) => r.id));
+    const l = revisarDerivados({ reservas: creadas, disponibilidad, actividades, cabanas }, hoy).filter((x) => ids.has(x.id) || ids.has(String(x.id).replace(/^limp-/, "")));
+    await aplicarArreglos(F, cfg, sesion, l, creadas, cabanas);
+    console.log(`\n  espejo público y limpiezas: ${l.length} escritos`);
+  }
+  console.log(`\n  ${seco ? "--seco: no se escribió nada." : `${total.creadas} reservas nuevas de Airbnb · ${total.propuestas} propuestas nuevas para confirmar en Reservas`}${total.errores ? ` · ${total.errores} calendarios sin leer` : ""}\n`);
+  if (total.errores) process.exitCode = 2;
 }
 
 async function completarCli(id, archivo, seco) {
@@ -821,6 +975,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     : cmd === "proponer" && args[0] && args[1] ? proponerCli(args[0], args[1], args.includes("--seco"))
     : cmd === "propuestas" ? propuestasCli()
     : cmd === "revisar" ? revisarCli(args.includes("--arreglar"))
+    : cmd === "airbnb" ? airbnbCli(args.includes("--seco"))
     : cmd === "llegadas" ? llegadasCli(Number(opt("--dias", DIAS_ANTES)), opt("--bodega"),
         args.includes("--enviar") ? (opt("--a") || true) : null)
     : cmd === "capturas" ? (async () => {
@@ -829,6 +984,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const l = capturasSinLeer(dir);
         console.log(l.length ? `\n  ${l.length} captura(s) de Airbnb sin leer:\n` + l.map((f) => "    " + f).join("\n") + "\n" : "\n  No hay capturas de Airbnb sin leer.\n");
       })()
-    : Promise.reject(new Error("uso: estado | vincular --bodega <dir> [--dias N] | completar <reservaId> <archivo.json> [--seco] | proponer <reservaId> <archivo.json> [--seco] | propuestas | llegadas [--dias N] [--bodega <dir>] [--enviar --a <nombre>] | capturas --bodega <dir> [--leida <archivo>]"));
+    : Promise.reject(new Error("uso: estado | airbnb [--seco] | vincular --bodega <dir> [--dias N] | completar <reservaId> <archivo.json> [--seco] | proponer <reservaId> <archivo.json> [--seco] | propuestas | llegadas [--dias N] [--bodega <dir>] [--enviar --a <nombre>] | capturas --bodega <dir> [--leida <archivo>]"));
   run.catch((e) => { console.error("\n✖ " + e.message + "\n"); process.exit(1); });
 }

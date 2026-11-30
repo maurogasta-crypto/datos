@@ -177,6 +177,7 @@ sus reglas (`interno/firestore.rules`), con `config/` documento por documento:
 | `chequeos/` | El inventario de cada limpieza (`chequeo-<reservaId>`) | L | queda | `actividades.html` (vacía al 18-nov) | — | Enlace desde el ítem de la limpieza |
 | `movimientos/` | El libro de plata del negocio | L | queda | `dinero.html`, `balance.html`, `fiscal.html`; `extractos.mjs`, `ingresos.mjs` | Plata → Proyectos (`pedirLibroCV`, sólo con permiso `finanzas`); propuestas de ingreso | Igual |
 | `liquidaciones/` | Los cobros de Airbnb y su DARF | L | queda | `dinero.html`, `fiscal.html` | — | Señal «DARF pendiente», si se pide **[a decidir · D6]** |
+| `mei_depositos/`, `mei/{año}` | El control del MEI de Esteban (30-nov-2026, `mei-1`): los depósitos de su cuenta desde el 30-nov-2026 y, por año, el límite, los valores estimados y el registro de cambios | L | queda | `mei.html` (permiso `mei` o `finanzas`); el agente lee | — | Señal «cerca del límite del MEI», si se pide **[a decidir]** |
 | `cierres/` | Los balances cerrados, inmutables | L | queda | `balance.html` | — | — |
 | `clientes/`, `huespedes/`, `recuerdos_contactos/` | Personas: datos de contacto (LGPD) | L | queda | `clientes.html`, `recuerdos.html`, el acceso de huéspedes | — | Nunca se copian; a lo sumo, el nombre en una señal |
 | `pedidos_alquiler/`, `pedidos_busqueda/` | Pedidos de alquiler de Facebook y qué se busca | L (texto de terceros) | queda | `pedidos-alquiler.html`; Android del 13C; el agente | — | **Señal** «N pedidos que caen en fechas libres», que abre la página |

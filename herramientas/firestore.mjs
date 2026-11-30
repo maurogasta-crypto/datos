@@ -344,6 +344,8 @@ const PROYECTOS = {
                   "comunicaciones_lecturas", "recuerdos_contactos",
                   // 30-nov-2026: los informes de ingresos de Airbnb, con el PDF adentro (informes-airbnb.html).
                   "informes_airbnb", "tarifas",
+                  // 30-nov-2026: el control del MEI de Esteban (mei.html): los depósitos y los valores estimados del año. El agente LEE, no escribe.
+                  "mei", "mei_depositos",
                   "_historial"],
     /* Hasta el 29-sep-2026 eran tres familias selladas: credenciales, el
        libro del negocio y la gente. Ese día Mauro abrió las dos últimas

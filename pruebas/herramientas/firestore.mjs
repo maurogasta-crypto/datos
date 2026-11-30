@@ -593,6 +593,16 @@ await prueba("los bytes viajan como bytesValue y vuelven en base64", () => {
 });
 
 
+titulo("Bytes adentro de un documento (30-nov-2026)");
+await prueba("el historial anota el pedido SIN los bytes (un JPG de 90 KB no entraba) y el documento los guarda", async () => {
+  const cv = PROYECTOS.casaverde; const ses = await entrar(cv);
+  const datos = new Uint8Array(200000).fill(7);
+  await escribir(cv, ses, "informes_airbnb", "prueba", { tipo: "pagos", archivo: { tipo: "image/jpeg", bytes: datos } });
+  assert.equal(deFirestore(BASE.informes_airbnb.prueba.archivo).bytes.length > 200000, true, "el documento lleva los bytes");
+  const h = Object.values(BASE._historial || {}).map((f) => deFirestore({ mapValue: { fields: f } })).find((e) => e.docId === "prueba");
+  assert.ok(h, "dejó su copia"); assert.ok(h.pedido.length < 1000, "el pedido mide " + h.pedido.length); assert.match(h.pedido, /"\$bytes":200000/);
+});
+
 /* ── La puerta a los calendarios de Airbnb (30-nov-2026) ─────────────────── */
 titulo("Calendarios de Airbnb (config/airbnb, una puerta angosta)");
 {

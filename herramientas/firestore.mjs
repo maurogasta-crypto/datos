@@ -342,6 +342,8 @@ const PROYECTOS = {
                   // no había copia. Las demás, chicas pero propias del sitio.
                   "sesiones", "estado_usuario", "airbnb_estado", "pedidos_busqueda",
                   "comunicaciones_lecturas", "recuerdos_contactos",
+                  // 30-nov-2026: los informes de ingresos de Airbnb, con el PDF adentro (informes-airbnb.html).
+                  "informes_airbnb", "tarifas",
                   "_historial"],
     /* Hasta el 29-sep-2026 eran tres familias selladas: credenciales, el
        libro del negocio y la gente. Ese día Mauro abrió las dos últimas
@@ -863,7 +865,10 @@ async function anotar(cfg, sesion, op, coleccion, id, cambio) {
   if ((cfg.efimeras || []).includes(String(coleccion || "").split("/")[0])) return null;
   const crudo = await pedir(cfg, sesion, `/${coleccion}/${encodeURIComponent(id)}`);
   const antes = crudo ? JSON.stringify(crudo.fields || {}) : null;
-  const pedido = cambio == null ? null : JSON.stringify(cambio);
+  // Los BYTES (un PDF o una foto adentro del documento, 30-nov-2026) no se copian en el pedido: el pedido
+  // dice qué se mandó, y un Uint8Array en JSON ocupa doce veces su tamaño (un JPG de 90 KB no entraba).
+  // La copia de «antes» sí los lleva, en base64, que es como los guarda Firestore.
+  const pedido = cambio == null ? null : JSON.stringify(cambio, (k, v) => (v instanceof Uint8Array ? { $bytes: v.length } : v));
   if ((antes || "").length + (pedido || "").length > TOPE_HISTORIAL)
     ex(`${coleccion}/${id} es demasiado grande para guardar su copia en el historial.\n`
      + `  No se cambió nada. Bajá un respaldo entero con «bajar» y cambialo a mano.`);

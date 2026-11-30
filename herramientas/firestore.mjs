@@ -369,6 +369,11 @@ const PROYECTOS = {
        el registro de los balances y la regla los hace inmutables para todos. */
     historial: true,
     soloLectura: ["cierres"],
+    /* Desde el 30-nov-2026 hay UNA puerta a `config/airbnb`
+       (que sigue en `selladas` para leer, listar y escribir por la línea de
+       comandos): los calendarios .ics de Airbnb de cada cabaña. Ver `calendariosAirbnb`
+       y `ponerCalendario`. La regla le da `get` y crear/editar, y nada más. */
+    calendarios: "config/airbnb",
     /* Desde el 19-oct-2026 (pizarra-42): TODAS las notificaciones del teléfono
        de captura, para que la ronda las clasifique (`notificaciones.mjs`). Sin
        copia en `_historial` al marcarlas o borrarlas, y fuera de `colecciones`
@@ -728,6 +733,83 @@ async function contactoAviso(cfg, sesion, uid) {
   }
 }
 
+/* ── Los calendarios .ics de Airbnb (30-nov-2026) ────────────────────────────
+   La puerta a `config/airbnb`, que sigue en `selladas`: leerla, listarla o
+   escribirla por la línea de comandos siguen frenando en el guardia.
+
+   Pedido de Mauro, 30-nov-2026: «haz la modificación en la base para modificar
+   y ordenar el calendario» (la Tiny no tenía calendario de Airbnb y el agente no
+   podía ni ver cuáles cabañas lo tienen). Es el mismo molde que
+   `contactoAviso`: una puerta angosta en vez de abrir la colección.
+
+   Lo que no se afloja, y por qué:
+   · NUNCA se imprime una dirección: el .ics de Airbnb lleva su propia clave
+     (`?s=…`) y el código de cada reserva. Esto devuelve sólo si hay una, de qué
+     sitio es y cuántos caracteres tiene; nada que se pueda copiar;
+   · sólo direcciones .ics de Airbnb, por https: sin ese filtro, la función
+     `airbnb-ical` del servidor sería un proxy abierto;
+   · cada cambio deja ANTES su copia en `_historial` (sin copia no hay cambio);
+   · sólo se toca UNA cabaña por vez y la cabaña tiene que existir.
+   La dirección la trae quien llama (de una variable de entorno, no de la línea
+   de comandos, para que no quede en el historial del intérprete). Lo mejor
+   sigue siendo cargarla desde el botón Airbnb del panel. */
+const ICS_ID = /^[A-Za-z0-9_-]{1,40}$/;
+const esIcsAirbnb = (u) => {
+  try {
+    const x = new URL(String(u));
+    return x.protocol === "https:" && /^(www\.)?airbnb\.(com(\.[a-z]{2})?|[a-z]{2,3})$/i.test(x.hostname) && /\.ics$/i.test(x.pathname);
+  } catch { return false; }
+};
+const sinClave = (u) => {
+  try { const x = new URL(String(u)); return { sitio: x.hostname, largo: String(u).length }; }
+  catch { return { sitio: "?", largo: String(u || "").length }; }
+};
+const ICAL_PROPIO = "https://serene-scone-76bd4e.netlify.app/.netlify/functions/ical-cabana?c=";
+
+async function leerIcsAirbnb(cfg, sesion) {
+  const r = await fetch(RAIZ(cfg.projectId) + "/config/airbnb", { headers: { Authorization: "Bearer " + sesion.token } });
+  if (r.status === 404) return { ok: true, motivo: "", ics: {}, resto: {} };
+  if (r.status === 403) return { ok: false, motivo: "las reglas dijeron que no (¿se publicó la regla de config/airbnb?)", ics: {}, resto: {} };
+  if (!r.ok) return { ok: false, motivo: `Firestore contestó ${r.status}`, ics: {}, resto: {} };
+  const d = objeto(((await r.json()) || {}).fields || {});
+  const { ics, ...resto } = d;
+  return { ok: true, motivo: "", ics: (ics && typeof ics === "object") ? ics : {}, resto };
+}
+
+/* El estado de cada cabaña, SIN direcciones: { id, nombre, tiene, sitio, largo,
+   propio, directas, bloqueadas, faltan, revisadoEn }. Nunca corta el proceso. */
+async function calendariosAirbnb(cfg, sesion) {
+  if (!cfg.calendarios) return { ok: false, motivo: `${cfg.projectId} no tiene calendarios de Airbnb`, cabanas: [] };
+  const lec = await leerIcsAirbnb(cfg, sesion);
+  const cabs = (await listar(cfg, sesion, "cabanas")).filter((c) => c.activa !== false)
+    .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
+  const out = [];
+  for (const c of cabs) {
+    const u = lec.ics[c.id];
+    const est = await leerUno(cfg, sesion, "airbnb_estado", c.id, true).catch(() => null);
+    out.push({ id: c.id, nombre: (c.nombre && (c.nombre.es || c.nombre.pt || c.nombre.en)) || c.id,
+      tiene: !!u, ...(u ? sinClave(u) : {}), propio: ICAL_PROPIO + c.id,
+      ...(est ? { directas: est.directas, bloqueadas: est.bloqueadas, faltan: (est.faltan || []).length, revisadoEn: est.revisadoEn } : {}) });
+  }
+  return { ok: lec.ok, motivo: lec.motivo, cabanas: out };
+}
+
+/* Pone (o saca, con url = null) la dirección de UNA cabaña. Antes, la copia. */
+async function ponerCalendario(cfg, sesion, cabanaId, url) {
+  if (!cfg.calendarios) ex(`${cfg.projectId} no tiene calendarios de Airbnb`);
+  if (!ICS_ID.test(String(cabanaId || ""))) ex("la cabaña tiene que ser un id como c1 o c4");
+  if (url != null && !esIcsAirbnb(url))
+    ex("eso no es una dirección .ics de Airbnb (https, sitio airbnb.*, termina en .ics). No se cambió nada.");
+  const cab = await leerUno(cfg, sesion, "cabanas", cabanaId, true).catch(() => null);
+  if (!cab) ex(`no existe la cabaña «${cabanaId}». No se cambió nada.`);
+  const lec = await leerIcsAirbnb(cfg, sesion);
+  if (!lec.ok) ex(lec.motivo);
+  const nuevo = { ...lec.resto, ics: { ...lec.ics, [cabanaId]: url == null ? null : String(url) } };
+  const hid = await anotar(cfg, sesion, url == null ? "calendario-quitar" : "calendario-poner", "config", "airbnb", { ics: { [cabanaId]: url == null ? null : "(dirección oculta)" } });
+  await pedir(cfg, sesion, "/config/airbnb", { method: "PATCH", body: JSON.stringify({ fields: campos(nuevo) }) });
+  return { cabanaId, puesto: url != null, historial: hid, ...(url != null ? sinClave(url) : {}) };
+}
+
 /* ── El historial: ningún cambio del agente sin su copia de antes ────────────
    Pedido de Mauro, 2026-09-29: «quiero que el agente pueda gestionar y editar
    todo, teniendo respaldos de los registros para evitar perder datos en caso
@@ -967,7 +1049,7 @@ async function deshacer(cfg, sesion, hid) {
   return e;
 }
 
-export { cuerpoFiltrado, filtroDe, HISTORIAL, deshacer, crearAviso, crearNuevo, invitarEnSitio, validarInvitacionSitio, fusionarRutas, rutaCampo, adondeAnota, contactoAviso, guardiaEscritura, PROYECTOS, MAIL_COMPARTIDO, CLAVE_COMPARTIDA, MAIL_HEREDADO, CLAVE_HEREDADA, credenciales,
+export { cuerpoFiltrado, filtroDe, HISTORIAL, deshacer, crearAviso, crearNuevo, invitarEnSitio, validarInvitacionSitio, fusionarRutas, rutaCampo, adondeAnota, contactoAviso, calendariosAirbnb, ponerCalendario, esIcsAirbnb, guardiaEscritura, PROYECTOS, MAIL_COMPARTIDO, CLAVE_COMPARTIDA, MAIL_HEREDADO, CLAVE_HEREDADA, credenciales,
          entrar, entrarSuave, listar, leerUno, leerCrudo, escribir, fusionar, copiar, borrar, guardia, aFirestore, deFirestore };
 
 /* ── La línea de comandos ────────────────────────────────────────────────────*/
@@ -1021,6 +1103,36 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!coleccion) ex("falta la colección");
     console.log(JSON.stringify(id ? await leerUno(cfg, sesion, coleccion, id)
                                   : await listar(cfg, sesion, coleccion), null, 2));
+
+  } else if (cmd === "calendarios") {
+    /* La puerta a config/airbnb. Sin direcciones en pantalla, nunca.
+         calendarios                          el estado de cada cabaña
+         calendarios poner <cabaña> <VARIABLE>   la dirección sale de esa variable de entorno
+         calendarios quitar <cabaña>          saca la dirección de esa cabaña */
+    const [sub, cab, variable] = args;
+    if (!cfg.calendarios) ex(`${proy} no tiene calendarios de Airbnb`);
+    if (!sub) {
+      const r = await calendariosAirbnb(cfg, sesion);
+      if (!r.ok) console.log(`\n  ⚠ no se pudo leer config/airbnb: ${r.motivo}`);
+      console.log("");
+      for (const c of r.cabanas) {
+        console.log(`  ${c.id.padEnd(4)} ${String(c.nombre).slice(0, 34).padEnd(35)} ${c.tiene ? `✓ dirección cargada (${c.sitio})` : "✖ SIN dirección de Airbnb"}`);
+        if (c.revisadoEn !== undefined) console.log(`       chequeo: ${c.directas} directas, ${c.bloqueadas} bloqueadas en Airbnb, ${c.faltan} sin bloquear (${String(c.revisadoEn).slice(0, 10)})`);
+        else console.log("       chequeo: todavía no hay (se sincroniza desde el botón Airbnb de Reservas)");
+        console.log(`       para pegar en Airbnb (importar): ${c.propio}`);
+      }
+      console.log("");
+    } else if (sub === "poner") {
+      if (!cab || !variable) ex("uso: calendarios poner <cabaña> <NOMBRE_DE_LA_VARIABLE_DE_ENTORNO>");
+      const url = process.env[variable];
+      if (!url) ex(`la variable ${variable} no existe o está vacía.`);
+      const r = await ponerCalendario(cfg, sesion, cab, url);
+      console.log(`  ${r.cabanaId}: dirección cargada (${r.sitio}, ${r.largo} caracteres). Copia previa: ${r.historial || "—"}`);
+    } else if (sub === "quitar") {
+      if (!cab) ex("uso: calendarios quitar <cabaña>");
+      const r = await ponerCalendario(cfg, sesion, cab, null);
+      console.log(`  ${r.cabanaId}: dirección quitada. Copia previa: ${r.historial || "—"}`);
+    } else ex("subcomandos: (nada) | poner <cabaña> <VARIABLE> | quitar <cabaña>");
 
   } else if (cmd === "deshacer") {
     const [hid] = args;

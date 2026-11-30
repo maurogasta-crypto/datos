@@ -86,9 +86,11 @@ globalThis.fetch = async (url, op = {}) => {
 
 const { PROYECTOS, MAIL_COMPARTIDO, CLAVE_COMPARTIDA, MAIL_HEREDADO, CLAVE_HEREDADA, credenciales,
         entrar, entrarSuave, listar, leerUno, escribir, fusionar, borrar, aFirestore, deFirestore,
-        deshacer, HISTORIAL, fusionarRutas, rutaCampo, crearAviso, adjuntoDe, MAXIMO_ADJUNTO } =
+        deshacer, HISTORIAL, fusionarRutas, rutaCampo, crearAviso, adjuntoDe, MAXIMO_ADJUNTO,
+        calendariosAirbnb, ponerCalendario, esIcsAirbnb } =
   await import("../../herramientas/firestore.mjs");
 const cfg = PROYECTOS.panel;
+const aFirestore2 = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, aFirestore(v)]));
 
 /* Corta la salida del guardia (llama a process.exit) y contesta si cortó. */
 const salidaReal = process.exit;
@@ -589,6 +591,76 @@ await prueba("los bytes viajan como bytesValue y vuelven en base64", () => {
   assert.ok(PROYECTOS.casayourte.adjuntos.includes("consultas"));
   assert.ok(PROYECTOS.casayourte.adjuntos.includes("presupuesto_pedidos"));
 });
+
+
+/* ── La puerta a los calendarios de Airbnb (30-nov-2026) ─────────────────── */
+titulo("Calendarios de Airbnb (config/airbnb, una puerta angosta)");
+{
+  const cv = PROYECTOS.casaverde;
+  const ses = await entrar(cv);
+  const ICS1 = "https://www.airbnb.com.br/calendar/ical/111.ics?s=SECRETO-UNO";
+  const ICS4 = "https://www.airbnb.com.br/calendar/ical/444.ics?s=SECRETO-CUATRO";
+  BASE.cabanas = { c1: aFirestore2({ nombre: { es: "Cabaña uno" }, orden: 1, activa: true }), c4: aFirestore2({ nombre: { es: "Tiny" }, orden: 4, activa: true }) };
+  BASE.config = { airbnb: { ics: aFirestore({ c1: ICS1 }) }, sitio: { x: aFirestore(1) } };
+  BASE.airbnb_estado = { c1: aFirestore2({ directas: 2, bloqueadas: 1, faltan: [{ id: "r1" }], revisadoEn: "2026-11-25T10:00:00Z" }) };
+  const salvo = (x) => assert.ok(!JSON.stringify(x).includes("SECRETO"), "se coló una clave: " + JSON.stringify(x));
+
+  await prueba("config/airbnb sigue sellada para leer, listar y escribir comunes", async () => {
+    assert.ok(await frena(() => leerUno(cv, ses, "config", "airbnb")));
+    assert.ok(await frena(() => escribir(cv, ses, "config", "airbnb", { ics: {} })));
+  });
+  await prueba("el resumen dice qué cabaña tiene dirección y cuál no, SIN mostrar ninguna dirección", async () => {
+    const r = await calendariosAirbnb(cv, ses);
+    assert.equal(r.ok, true);
+    const c1 = r.cabanas.find((c) => c.id === "c1"), c4 = r.cabanas.find((c) => c.id === "c4");
+    assert.equal(c1.tiene, true); assert.equal(c1.sitio, "www.airbnb.com.br"); assert.equal(c4.tiene, false);
+    assert.equal(c1.faltan, 1); assert.equal(c4.directas, undefined);
+    assert.ok(c4.propio.endsWith("/ical-cabana?c=c4"));
+    salvo(r);
+  });
+  await prueba("poner: guarda la dirección de UNA cabaña, deja las otras y los demás campos, y no devuelve la dirección", async () => {
+    BASE.config.airbnb.otro = aFirestore("dato");
+    const r = await ponerCalendario(cv, ses, "c4", ICS4);
+    salvo(r);
+    assert.equal(r.puesto, true); assert.equal(r.cabanaId, "c4");
+    const guardado = deFirestore(aFirestore(0)) === 0 && Object.fromEntries(Object.entries(BASE.config.airbnb).map(([k, v]) => [k, deFirestore(v)]));
+    assert.equal(guardado.ics.c4, ICS4); assert.equal(guardado.ics.c1, ICS1); assert.equal(guardado.otro, "dato");
+  });
+  await prueba("poner deja ANTES su copia en el historial, y el pedido guardado no lleva la dirección nueva", async () => {
+    const h = Object.values(BASE._historial || {}).map((f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, deFirestore(v)])))
+      .filter((e) => e.op === "calendario-poner");
+    assert.equal(h.length, 1); assert.equal(h[0].coleccion, "config"); assert.equal(h[0].docId, "airbnb");
+    assert.ok(!String(h[0].pedido).includes("SECRETO"), "el pedido guardó la clave nueva");
+  });
+  await prueba("rechaza lo que no es una dirección .ics de Airbnb (sería un proxy abierto)", async () => {
+    for (const mala of ["https://ejemplo.com/a.ics", "http://www.airbnb.com/a.ics", "https://www.airbnb.com/calendar/ical/1", "https://airbnb.com.evil.com/a.ics", "no es url"])
+      assert.ok(await frena(() => ponerCalendario(cv, ses, "c4", mala)), mala);
+    assert.equal(esIcsAirbnb(ICS4), true);
+  });
+  await prueba("rechaza una cabaña que no existe o un id raro, sin tocar nada", async () => {
+    const antes = JSON.stringify(BASE.config.airbnb);
+    assert.ok(await frena(() => ponerCalendario(cv, ses, "c99", ICS4)));
+    assert.ok(await frena(() => ponerCalendario(cv, ses, "c4/../x", ICS4)));
+    assert.equal(JSON.stringify(BASE.config.airbnb), antes);
+  });
+  await prueba("sin copia no hay cambio: si la base niega el historial, la dirección no se toca", async () => {
+    const antes = JSON.stringify(BASE.config.airbnb);
+    niegaHistorial = true;
+    try { assert.ok(await frena(() => ponerCalendario(cv, ses, "c1", ICS1.replace("SECRETO-UNO", "OTRA")))); }
+    finally { niegaHistorial = false; }
+    assert.equal(JSON.stringify(BASE.config.airbnb), antes);
+  });
+  await prueba("quitar saca la dirección de esa cabaña y deja la otra", async () => {
+    const r = await ponerCalendario(cv, ses, "c4", null);
+    assert.equal(r.puesto, false);
+    const ics = deFirestore(BASE.config.airbnb.ics);
+    assert.equal(ics.c4, null); assert.equal(ics.c1, ICS1);
+  });
+  await prueba("otras bases no tienen esta puerta", async () => {
+    assert.equal(PROYECTOS.panel.calendarios, undefined);
+    assert.ok(await frena(() => ponerCalendario(PROYECTOS.panel, sesion, "c1", ICS1)));
+  });
+}
 
 console.log(`\n${pasadas} pasadas, ${fallidas} fallidas\n`);
 process.exit(fallidas ? 1 : 0);

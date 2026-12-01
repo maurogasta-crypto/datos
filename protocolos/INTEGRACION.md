@@ -283,6 +283,22 @@ con `opciones` de los pendientes, que se mudan a «Hoy» en la etapa 5c. Para
 eso, Timón lee esos pendientes con la sesión de Mauro, y el toque escribe la
 `respuesta` en el panel, igual que la cola. Ningún dato se copia.
 
+### 4.11 Casa de Puntos — `maurogasta-crypto/casapuntos` · base `casapuntos-743e8` (1-dic-2026)
+
+La app de los chicos: puntos por actividades del hogar, premio compartido, calendario de tele y actividades. Una sola sesión (la cuenta de la casa) en cada teléfono.
+
+| Colección | Clase | Adónde va | Cómo lo ve Timón |
+|---|---|---|---|
+| `movimientos/` (cada tarea, premio y deshacer; nunca se edita) | **L** (el libro de los puntos) | Se queda | Lo LEE por `conector-1.js` de casapuntos: saldo y lo marcado hoy de cada chico (tarjeta ⭐ de la solapa Chicos) |
+| `hogar/config` (chicos, actividades, niveles de premio, días de juego, rotación de la tele) | L | Se queda | Lo lee por el conector (la cuenta vive ahí, una vez) |
+| `hogar/pin` (huella del código de los padres), `hogar/firma` | S | Se quedan | Nunca |
+| `actividades/` (propuestas de los chicos, aprobadas, especiales con puntos) | C de los chicos | Se queda: los teléfonos de los chicos no entran a Timón, que tiene plata y salud | Las **aprueba** o rechaza y **manda** nuevas por el conector |
+| `tele/{día}` | C de los chicos | Se queda | Lo lee por el conector (la tele de hoy) |
+| `agenda/timon` | Materializado (regla 3) | Lo ESCRIBE Timón desde `eventos/` (`agendaParaPuntos`, los próximos 14 días) | Es suyo: lo arma al abrir la solapa Chicos, sólo si cambió |
+| `usuarios/` | S | Se queda | Nunca |
+
+**Por qué no se muda a la base de Timón** (Mauro, 1-dic): los teléfonos de los chicos sólo tienen la sesión de Casa de Puntos; si su calendario viviera en Timón, necesitarían entrar a una base con la plata, la salud y los mensajes de la familia.
+
 ### 4.10 Lo que no es una base
 
 - **Bodega** (`maurogasta-crypto/bodega`, privada): copias de las bases,
@@ -302,6 +318,7 @@ eso, Timón lee esos pendientes con la sesión de Mauro, y el toque escribe la
 |---|---|---|---|
 | **Timón web** | Casa Verde | `conector-1.js`, bajado de `casaverdecanas.com.br/interno/` (`CONECTOR` en `firebase-init.js` de tiempos), con la **sesión de Casa Verde de la persona** | **Lee:** `actividades` (por `Core.consultaActividades`), `sesiones` (la propia en curso y las de una tarea), `usuarios` (nombres), `cabanas`, `reservas` (`checkOut ≥ hoy − 14`), `estado_usuario/{uid}` y `movimientos` (Plata → Proyectos, sólo con `finanzas`). **Actúa:** `Core.iniciar`, `finalizar`, `tildar`, `tildarCompra`; `CV2.subirImagen` (boletas). **Escribe directo** sólo `estado_usuario/{uid}.agenda`. El banco de tiempos falla si se usa algo que no está en `OFRECE` |
 | Timón web | El servidor | `servidor-1.js` de `datos` | La IA (`claude-proxy`) y despertar |
+| **Timón web** | **Casa de Puntos** | `conector-1.js` de `…github.io/casapuntos/` (`casaDePuntos()` de `firebase-init.js`), con la **cuenta de la casa** y el mismo SDK | **Lee:** el `resumen` de hoy (puntos, marcas, juego, tele, propuestas). **Actúa:** `aprobar`, `rechazar`, `crearActividad`. **Escribe** `agenda/timon` (`publicarAgenda`). El banco de tiempos falla si `puntos.js` usa algo fuera del `OFRECE` |
 | **Timón Android** | Timón | REST con el `refreshToken` de Timón | `hoy/{uid}`, tareas, agenda, mensajes, alertas |
 | Timón Android | Casa Verde | REST con la sesión de Casa Verde del teléfono | Crea `notificaciones/` y `pedidos_alquiler/` (13C); lee `avisos/` |
 | Timón Android | CasaYourte, remate | REST con su sesión (`SITIOS` de `Avisos.kt`) | Lee `avisos/`; en remate, las luces por el servidor |

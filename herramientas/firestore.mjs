@@ -459,7 +459,7 @@ const PROYECTOS = {
     apiKey: "AIzaSyD7N5xyOLqGQfT_UP-oJDWI5wUUusUjZNI",
     mail: "FB_CASAPUNTOS_MAIL",
     clave: "FB_CASAPUNTOS_CLAVE",
-    colecciones: ["hogar", "movimientos", "usuarios"],
+    colecciones: ["hogar", "movimientos", "usuarios", "tele", "actividades", "agenda"],
     reportesSon: "puntos",
     selladas: [],
     historial: false

@@ -13,7 +13,7 @@ coinciden, manda el archivo.
 
 | Pieza | Repositorio | Versión | Último cambio |
 |---|---|---|---|
-| **Timón** (app web; repo y base siguen llamándose «tiempos») | `maurogasta-crypto/tiempos` | `app-47` · `hoy-5` · `nucleo-50` · `agenda-23` · `compras-7` · `plata-18` · `proyecto-2` · `sugerir-25` · `estilos.css?v=36` · `sw tiempos-82` · reglas **v26** | 22-nov: Timón simplificado — «Hoy» y el widget muestran también las tareas de siempre (`tareasComoItems`), colores leves por proyecto (`colorDeProyecto`), un solo botón redondo y el ❓ dentro de «Más»; 275 pruebas. 19-nov: el proyecto de un ítem (v26) y la barra de abajo. 18-nov: las compras de Casa Verde (compras-7). Ver `ARQUITECTURA.md` § 6, etapas 4, 5 y 8 |
+| **Timón** (app web; repo y base siguen llamándose «tiempos») | `maurogasta-crypto/tiempos` | `app-47` · `hoy-5` · `nucleo-52` · `puntos-1` · `familia-8` · `init-8` · `sw tiempos-87` · `agenda-23` · `compras-7` · `plata-18` · `proyecto-2` · `sugerir-25` · `estilos.css?v=36` · `sw tiempos-82` · reglas **v26** | 22-nov: Timón simplificado — «Hoy» y el widget muestran también las tareas de siempre (`tareasComoItems`), colores leves por proyecto (`colorDeProyecto`), un solo botón redondo y el ❓ dentro de «Más»; 275 pruebas. 19-nov: el proyecto de un ítem (v26) y la barra de abajo. 18-nov: las compras de Casa Verde (compras-7). Ver `ARQUITECTURA.md` § 6, etapas 4, 5 y 8 |
 | **Timón Android** (repo `pizarra`) | `maurogasta-crypto/pizarra` | `pizarra-85` | 19-nov: el widget «Hoy» pinta el proyecto del renglón; 21-nov: `CONTEXTO.md` para una sesión nueva. pizarra-83 apaga lo congelado; pizarra-84 trae el widget «Hoy» |
 | **Casa Verde** (sitio y panel interno) | `casaverdecanas-blip/casaverdecanas` | `core-3` · `conector-1` (y `conector-2`) · `nucleo-avisos-26` · `sw cv2-shell-v145` | 18-nov: las compras en el motor y en el conector, para la solapa Compras de Timón (core-3) |
 | **CasaYourte** | `casayourte/casayourte` | `nucleo-34` · `geo-16` · `3d-19` · `calculo-36` · `propuesta-7` · `consultas-2` · `presupuestos-3` · `sw cy-shell-v103` | 18-nov: el anillo del piso de listones curvados (geo-16); antes, los montantes de ventana de piso a techo (geo-15) |
@@ -26,7 +26,7 @@ coinciden, manda el archivo.
 | **gestos** | `maurogasta-crypto/gestos` | `gestos-apk-4` | 15-nov: `CLAUDE.md` a reglas cortas |
 | **Paseo** (Primero de Mayo) | `maurogasta-crypto/paseo` | `portada-7` · `album-1` · `admin-1` · reglas v2 | 20-nov: subida de Mauro por la web |
 | **Roli** | `maurogasta-crypto/roli` | `jugar-2` · `index-2` · `registro-2` · `acceso-1` · reglas v2 | 21-nov: subida de Mauro por la web; 19-nov: lo aclarado al armar quedó en `docs/CABLEADO.md` |
-| **Casa de Puntos** (tablero de puntos de los chicos) | `maurogasta-crypto/casapuntos` | `casapuntos-9` · `sw casapuntos-shell-v9` · APK `android/` (release `ultimo`) · reglas **v5** publicadas · Pages activo | 1-dic: alta en el panel; una sola sesión y código de cuatro dígitos, registro por tarea en `movimientos/`, instalable (PWA) |
+| **Casa de Puntos** (tablero de puntos de los chicos) | `maurogasta-crypto/casapuntos` | `casapuntos-10` · `conector-1.1` · `sw casapuntos-shell-v10` · APK `android/` (release `ultimo`) · reglas **v5** publicadas · Pages activo | 1-dic: alta en el panel; una sola sesión y código de cuatro dígitos, registro por tarea en `movimientos/`, instalable (PWA) |
 
 ---
 

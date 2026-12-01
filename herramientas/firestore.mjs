@@ -442,6 +442,26 @@ const PROYECTOS = {
     reportesSon: "calibraciones",
     selladas: [],
     historial: true
+  },
+
+  /* casapuntos (1-dic-2026, Mauro: «el repositorio datos en mi ecosistema de
+     apps», «tiene que agregar a datos y al panel»). Proyecto `casapuntos-743e8`;
+     el sitio vive en `maurogasta-crypto/casapuntos` (index.html, firestore.rules).
+     Es el tablero de puntos de los chicos: tareas del hogar, puntos y el canje
+     de un premio que confirma un adulto. Una sola colección, `hogar`, con el
+     documento `estado` (chicos, tareas, puntos, historial) y `usuarios/` con la
+     ficha de quien entra, que escribe sólo Mauro. El agente lee todo y no escribe
+     el estado: los puntos son de la casa. Nada de acá abre algo (el PIN de canje
+     es una comodidad entre adultos, no una credencial), así que no hay selladas. */
+  casapuntos: {
+    projectId: "casapuntos-743e8",
+    apiKey: "AIzaSyD7N5xyOLqGQfT_UP-oJDWI5wUUusUjZNI",
+    mail: "FB_CASAPUNTOS_MAIL",
+    clave: "FB_CASAPUNTOS_CLAVE",
+    colecciones: ["hogar", "usuarios"],
+    reportesSon: "puntos",
+    selladas: [],
+    historial: false
   }
 };
 

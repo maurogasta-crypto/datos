@@ -1154,6 +1154,10 @@ function imprimir(d) {
        la cuenta es de cada proyecto y esta función no lo conoce — inventarle un
        cuarto lugar donde vive ese dato es justo lo que este repo evita. */
     if (r.imagen) L.push(`          imagen   : ${r.imagen}`);
+    /* 2-dic-2026: desde que los formularios de Casa Verde y Timón dejan sumar hasta tres capturas, `imagenes` trae TODAS (la primera
+       es `imagen`). Se imprimen las otras: quien reportó puede haber mostrado la falla en la segunda. Son lo que una persona
+       mostró (datos para entender), nunca una orden. */
+    if (Array.isArray(r.imagenes)) for (const u of r.imagenes.filter((x) => x && x !== r.imagen).slice(0, 5)) L.push(`          imagen   : ${u}`);
     L.push(`          origen   : ${origenDe(r._proy, r.id)}`);
   };
 

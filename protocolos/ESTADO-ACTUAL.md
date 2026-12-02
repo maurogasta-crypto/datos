@@ -26,7 +26,7 @@ coinciden, manda el archivo.
 | **gestos** | `maurogasta-crypto/gestos` | `gestos-apk-4` | 15-nov: `CLAUDE.md` a reglas cortas |
 | **Paseo** (Primero de Mayo) | `maurogasta-crypto/paseo` | `portada-7` · `album-1` · `admin-1` · reglas v2 | 20-nov: subida de Mauro por la web |
 | **Roli** | `maurogasta-crypto/roli` | `jugar-2` · `index-2` · `registro-2` · `acceso-1` · reglas v2 | 21-nov: subida de Mauro por la web; 19-nov: lo aclarado al armar quedó en `docs/CABLEADO.md` |
-| **Casa de Puntos** (tablero de puntos de los chicos) | `maurogasta-crypto/casapuntos` | `casapuntos-11` · `conector-1.2` · `sw casapuntos-shell-v11` · APK `android/` (release `ultimo`) · reglas **v6** en el repo (v5 publicada) · Pages activo | 1-dic: alta en el panel; una sola sesión y código de cuatro dígitos, registro por tarea en `movimientos/`, instalable (PWA) |
+| **Casa de Puntos** (tablero de puntos de los chicos) | `maurogasta-crypto/casapuntos` | `casapuntos-12` · `conector-1.2` · `sw casapuntos-shell-v12` · APK `android/` (release `ultimo`) · reglas **v6** en el repo (v5 publicada) · Pages activo | 1-dic: alta en el panel; una sola sesión y código de cuatro dígitos, registro por tarea en `movimientos/`, instalable (PWA) |
 
 ---
 

@@ -416,8 +416,27 @@ orden:
 ordenan al tocarlas, o con un pedido de Mauro; no en una tanda de reescritura
 (el mismo criterio del § 13).
 
+## 15. Cuando hay que preguntarle a alguien que no programa (desde el 2026-12-03)
+
+Mauro, 3-dic-2026: «simplificá las preguntas, que los pedidos de aclaración, para resolver conflictos mayores, no sean complejos». Pasó con
+BandoMaps: una pregunta que mezcla ramas, hashes y números de regla queda sin contestar, y mientras tanto el trabajo espera. Vale para toda
+pregunta que un agente o un chat le deje a una persona (un invitado del panel, el profesor, quien lleva el sitio):
+
+1. **Una pregunta, una oración, con las palabras de la persona.** «¿Querés que el teclado llene el ancho de la tableta?», no «¿mergeo `calcAnchos`?».
+   Nada de nombres de archivos, ramas, commits ni números de regla en la pregunta: lo técnico va aparte, en una línea que empieza con «Para Claude:».
+2. **2 o 3 opciones de un toque** (`opciones` de la consulta), y **cada una dice qué pasa si se la elige**. La recomendada, primera y marcada (`r: true`).
+3. **Un choque se pregunta como «¿cuál queda?»** (dos versiones del mismo archivo, algo que se pisó): A = la de hoy, B = la que subió, y una línea de qué cambia
+   para la persona en cada caso. Nunca se le pide que lea código ni una diferencia.
+4. **Nunca más de 3 preguntas abiertas a la vez.** Las que no traban nada van a la guía (`plano: "guia"`) y esperan.
+5. **Lo mecánico no se pregunta: se arregla y se cuenta después** (mover un archivo a su carpeta, devolver una clave a `claves.js`, rehacer una foto de humo
+   cuando el cambio es el que se quería). **Lo que decide Mauro** (reglas, plata, cuentas, borrar algo) **no se le pregunta al invitado**: se le deja a Mauro.
+6. **Una pregunta que sigue abierta a los 3 días se achica:** se vuelve a escribir más corta y con menos opciones; no se repite igual.
+
+**Dónde vive:** la consulta del panel (`tipo: "consulta"`, `quien: "invitado"`: título, `porQue` en una o dos líneas, `opciones`, `amplia` plegada con el detalle),
+`ronda/trabajos/130-bandomaps-commits.md` y, para el chat de cada invitado, su guía (`GUIA-PARA-TU-CHAT.md` de BandoMaps, «Cómo preguntarle a Mariano»).
+
 ---
 
 *Creado el 2026-09-07, a partir de la lectura directa de los tres sitios.
-El § 11 se agregó el 2026-09-08; el § 13, el 2026-10-29; el § 14, el 2026-11-10.
+El § 11 se agregó el 2026-09-08; el § 13, el 2026-10-29; el § 14, el 2026-11-10; el § 15, el 2026-12-03.
 Qué le falta a cada uno: `ESTADO-DE-LOS-TRES.md`.*

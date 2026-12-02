@@ -865,7 +865,7 @@ teléfono.
 | `chat.js` | `SELLO` | `chat-7` |
 | `esquema.js` | `VERSION` | `esquema-2` |
 | `hoja.css` | comentario | `hoja-2` |
-| `glosario.js` | `VERSION` | `glosario-1` |
+| `glosario.js` | `VERSION` | `glosario-2` |
 | `obra.html` | `P.PANEL` | `obra-12` |
 | `gemini.html` | `P.PANEL` | `gemini-2` |
 | `exportar.js` | `VERSION` | `exportar-1` |

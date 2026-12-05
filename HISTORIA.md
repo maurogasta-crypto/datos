@@ -918,3 +918,10 @@ quedó vacío y se borró.
 `herramientas/firestore.mjs` se mudó en la misma tanda, con el mismo nombre de
 carpeta a propósito: las 26 citas de esa ruta que hay en la documentación y en
 los `CLAUDE.md` de los cuatro proyectos siguen siendo ciertas sin tocar una.
+
+## 5-dic-2026 · La firma de los mails es «Claudea»
+
+Mauro pidió dejarlo grabado donde persista: desde hoy, todo mail que Claude redacte y mande desde la casilla de Mauro (siempre con su «sí» a ese mail, como
+dice `CLAUDE.md`) abre con «Te escribe Claudea, la asistente de Mauro» y firma **«Claudea (desde la casilla de Mauro)»**. Antes era «Claude». No cambia nada más
+de la regla: no es la firma de Mauro, no se manda sin consultar, y al explicarle a quien no programa qué es cada «Claude» (su chat y el de Mauro), «Claude»
+sigue siendo el nombre del producto. El texto de la regla está en la sección «La ronda» de `CLAUDE.md`.

@@ -15,7 +15,7 @@
    ═══════════════════════════════════════════════════════════ */
 
 // v72 (3-dic-2026) — glosario-2: la marca ✓/✗, el control de calidad, la ronda y la copia vieja (lo que ve Mariano en su sesión).
-const VERSION = 'panel-shell-v72';
+const VERSION = 'panel-shell-v73';
 
 /* Sin `?v=` a propósito. El panel pide `estilos.css?v=estilos-4` y
    `nucleo.js?v=nucleo-3`, y repetir esos números acá sería la TERCERA copia

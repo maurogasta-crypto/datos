@@ -840,7 +840,9 @@ después proceso de fabricación, accesible desde el panel».
   pruebas en la camioneta no se abren sin los pasos de seguridad (relés en
   reposo, watchdog, cortes por cable). El banco lo comprueba.
 - **El enlace sale de `sitio.guias`** de `proyectos/<id>` (`panel-46`):
-  `[{url, texto}]`, sólo direcciones de este mismo sitio (`./algo.html`).
+  `[{url, texto}]`: direcciones de este mismo sitio (`./algo.html`, con `?` o `#`),
+  en la misma pestaña, o desde `panel-57` páginas del sitio del proyecto
+  (`https://…`, p. ej. las apps instalables de la Escuela), que abren aparte.
   Genérico: otra guía de otro proyecto es un dato, no código.
 - El porqué de cada decisión de diseño está en `CRUCERO.md` de
   `maurogasta-crypto/sitd-hilux`; **si cambia allá, cambia `placa.js`** en la
@@ -858,7 +860,7 @@ teléfono.
 | `ojos.js` | `VERSION` | `ojos-1` |
 | `callmebot.js` | `VERSION` | `callmebot-1` |
 | `errores.js` | `VERSION` | `errores-1` |
-| `index.html` | `P.PANEL` | `panel-56` |
+| `index.html` | `P.PANEL` | `panel-57` |
 | `invitado.html` | `P.PANEL` | `invitado-23` |
 | `intervenir.js` | pedido con `?v=` | `intervenir-5` |
 | `paquete.js` · `semaforo.js` | — | `paquete-4` |

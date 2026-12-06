@@ -275,10 +275,13 @@ const PROYECTOS = {
        la que migran los tipos (hoy sólo `tarea`), en espacios `familia` y
        `p-<uid>`. Como `tareas`: el agente lee y respalda SÓLO lo de familia
        (consulta filtrada); lo personal es de su dueño y no sale. */
+    /* v28 (6-dic-2026): `comentarios`, lo que Mauro y Florencia (y el agente)
+       comentan en cada ficha de una exploración. Lo leen los tres: entra al
+       respaldo. */
     filtradas: { tareas: ["alcance", "comun"], items: ["espacio", "familia"] },
     colecciones: ["miembros", "solicitudes", "sesiones", "familia", "turnos", "eventos", "dias",
                   "bloques", "marcas", "movimientos", "recurrentes", "propuestas", "auditoria",
-                  "reportes", "_historial", "alertas", "deseos", "extractos", "mensajes", "tareas", "items"],
+                  "reportes", "_historial", "alertas", "deseos", "extractos", "mensajes", "tareas", "items", "comentarios"],
     /* v14 (10-oct-2026, tiempos:V12): `extractos`, lo que dice cada banco
        línea por línea. El agente las carga (`extractos.mjs`) y las clasifica
        mientras están pendientes; registrarlas es de una persona. */

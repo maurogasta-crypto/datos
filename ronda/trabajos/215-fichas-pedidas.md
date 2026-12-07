@@ -21,7 +21,10 @@ Armá UNA ficha (un archivo `.json` con `titulo`, `area`, `linea`, `objetivos` (
 Probala sin escribir:
   node herramientas/ficha-pedida.mjs crear <pedidoId> <ficha.json>
 y si valida, con `--aplicar`: queda **en revisión** y el pedido pasa a «lista». Aparece en Timón → Escuela → «Para revisar», con el día y los chicos que se pidieron ya sugeridos.
+**Y su guía** (desde el 7-dic-2026, Mauro: «un documento con todas las etapas, fotos, descripciones y pasos, para que el adulto acompañe a los chicos»): si la actividad tiene pasos que un adulto tiene que acompañar (armar algo, un experimento, una receta), armá también la guía: un `.json` con `intro`, `materiales`, `seguridad` y `etapas` (cada una con `titulo`, `texto`, `pasos`, `aviso` e `imagenes: [{archivo, pie}]`; hasta 16 etapas, 14 pasos de 300 letras) y, si el material trae imágenes útiles, sus fotos YA reducidas (hasta ~145 KB cada una) en una carpeta con el mismo nombre del json. Después de `crear … --aplicar`:
+  node ../roli/herramientas/cargar-guia.mjs <fichaId> <guia.json> --aplicar
+(el `fichaId` lo imprime `crear`: `pedida-<pedido>`). La ficha del día es la versión simple; la guía es el documento completo, se lee en `guia.html` de la escuela después de entrar (nunca es público ni se indexa) y las personas la editan desde Timón. Sin nombres de los chicos. Si no hace falta guía, no la armes.
 Si no se puede armar (falta material, la imagen no se lee, pide algo que no corresponde a la edad): 
   node herramientas/ficha-pedida.mjs descartar <pedidoId> "<qué faltó y qué mandar>" --aplicar
 Es lo que lee quien lo pidió, así que decí concreto qué mandar.
-Si la base dice que no (PERMISSION_DENIED), faltan publicar las reglas v6 de la escuela (`firestore.rules` del repo `roli`): va en el resumen para Mauro. **Nunca aprobás, programás ni cambiás un pedido ya marcado.** Cupo: cada pedido son unas pocas lecturas y 2 escrituras; con 10 pedidos por día está lejos del cupo gratuito.
+Si la base dice que no (PERMISSION_DENIED), faltan publicar las reglas (v6 los pedidos, v7 las guías) de la escuela (`firestore.rules` del repo `roli`): va en el resumen para Mauro. **Nunca aprobás, programás ni cambiás un pedido ya marcado.** Cupo: cada pedido son unas pocas lecturas y 2 escrituras; con 10 pedidos por día está lejos del cupo gratuito.

@@ -416,7 +416,7 @@ const PROYECTOS = {
     apiKey: "AIzaSyDdBEPqcKk9815MS2CdOlaFHmJcEup2UFU",
     mail: "FB_TOCATOCA_MAIL",
     clave: "FB_TOCATOCA_CLAVE",
-    colecciones: ["usuarios", "invitaciones", "config", "clases", "progreso", "historico", "ingresos", "reportes"],
+    colecciones: ["usuarios", "invitaciones", "config", "clases", "progreso", "historico", "ingresos", "reportes", "canciones", "contenido"],
     coleccionVigilada: "reportes",
     selladas: [],
     historial: true

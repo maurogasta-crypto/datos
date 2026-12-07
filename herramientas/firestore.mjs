@@ -349,6 +349,8 @@ const PROYECTOS = {
                   "informes_airbnb", "tarifas",
                   // 30-nov-2026: el control del MEI de Esteban (mei.html): los depósitos y los valores estimados del año. El agente LEE, no escribe.
                   "mei", "mei_depositos",
+                  // 7-dic-2026: las reservas del parrillero (la-casa-3). Públicas y sin nombres.
+                  "parrillero",
                   "_historial"],
     /* Hasta el 29-sep-2026 eran tres familias selladas: credenciales, el
        libro del negocio y la gente. Ese día Mauro abrió las dos últimas
@@ -362,8 +364,13 @@ const PROYECTOS = {
        · `avisos_contacto` — la clave de CallMeBot de cada persona.
        Lo que se abrió son datos de personas (LGPD): se leen para trabajar,
        no se copian enteros a un chat. */
+    /* 7-dic-2026 (Mauro: «que Claude pueda ordenar también las claves del QR»): `claves_recuerdos` sale de
+       `selladas`; la regla [HUESPEDES] de Casa Verde se la abre al agente (leer y escribir, con copia en
+       `_historial`). Una clave abre sólo escribir un recuerdo moderado o reservar el parrillero. NO entra a
+       `colecciones` a propósito: las claves no se depositan en la bodega (git no olvida); tampoco
+       `parrillero_claves`, que guarda la clave de cada reserva del parrillero. */
     selladas: [
-      "claves_recuerdos", "config/integraciones", "config/airbnb", "avisos_contacto"
+      "config/integraciones", "config/airbnb", "avisos_contacto"
     ],
     /* `avisos_contacto` sigue sellada para LISTAR, leer por la línea de
        comandos y escribir. Desde el 30-sep-2026 hay UNA puerta: el agente

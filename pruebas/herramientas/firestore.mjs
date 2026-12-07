@@ -368,10 +368,16 @@ await prueba("«productos» de remate se lee sin problema: es el catálogo públ
 // Casa Verde (pedido de Mauro, para gestionar y planificar). Lo que sigue
 // sellado es lo que ABRE algo.
 await prueba("casaverde: lo que abre algo sigue sellado", async () => {
-  for (const c of ["claves_recuerdos", "avisos_contacto"]) {
+  for (const c of ["avisos_contacto"]) {
     assert.ok(await frena(() => listar(cv, sesion, c)), `«${c}» pasó el guardia`);
   }
   assert.ok(await frena(() => leerUno(cv, sesion, "config", "airbnb")), "config/airbnb pasó el guardia");
+});
+// 7-dic-2026 (Mauro): las claves del QR las ordena también el agente; no se depositan en la bodega.
+await prueba("casaverde: las claves del QR se leen, pero NO van al respaldo de la bodega", async () => {
+  assert.ok(!(await frena(() => listar(cv, sesion, "claves_recuerdos"))), "«claves_recuerdos» se frenó y no debía");
+  assert.ok(!cv.colecciones.includes("claves_recuerdos"), "las claves no se depositan");
+  assert.ok(!cv.colecciones.includes("parrillero_claves"), "la clave de cada reserva del parrillero no se deposita");
 });
 await prueba("casaverde: la operación, la gente y la plata ya se leen", async () => {
   for (const c of ["reservas", "chequeos", "clientes", "huespedes", "comunicaciones",

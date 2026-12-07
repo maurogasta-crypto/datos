@@ -265,12 +265,44 @@ son plata de la familia, en la cuenta «la Hilux» de Plata. Los avisos de
 mantenimiento son ítems C del espacio personal de Mauro. El odómetro y el
 diagnóstico se miran en la app de la Hilux.
 
-### 4.8 Roli — `maurogasta-crypto/roli` · base `roli-467a4`
+### 4.8 La escuela en casa (y Roli) — `maurogasta-crypto/roli` · base `roli-467a4`
 
-`calibraciones/`, `partidas/`, `notas/` y los jugadores (nombres de chicos)
-son L y quedan; nada de eso sale a Timón. Preparar una clase o comprar piezas
-son ítems C del espacio de Mauro, o de un espacio `roli` si alguien más da
-las clases (D5).
+**La decisión** (7-dic-2026, Mauro: «la cabeza de los padres de la gestión está en Timón, ahí comienza… Timón es el eje que concentra toda la
+administración… padres.html es la ventana en la que se organiza todo lo referente a las decisiones y a las discusiones sobre la escuela… siempre
+regulado a partir del sistema general y la participación de la IA»). Tres lugares, cada uno con un solo trabajo:
+
+| Lugar | Su trabajo | Qué NO hace |
+|---|---|---|
+| **Timón** (cada adulto, su teléfono) | **Coordinar**: qué hay que hacer con los chicos, quién y cuándo. La tarjeta 📘 Escuela (aprobar, archivar, programar, pedir y editar fichas) y, desde nucleo-55, lo de la escuela **en el día del adulto que tiene a ese chico según el calendario de Chicos**: «Hoy», el widget y la Agenda | No guarda nada de la escuela: lo lee y actúa por `conector-1.js` de `roli`, con la cuenta de la escuela de cada persona |
+| **padres.html** (la sala de la escuela) | **Pensar, decidir y documentar**: programa y objetivos, decisiones, fichas (ver, aprobar, editar), Revisión (el logro de cada objetivo), Registro, Evolución, Informe y Carpeta; seguir el proceso de cada chico. Se abre desde Timón como «profundizar» (§ 6) | No reparte las tareas de la familia ni mira la agenda de los adultos |
+| **La APK de Casa de Puntos** (el teléfono de los chicos) | **Hacer**: la ficha del día y su guía, entregar (comentario, observación, fotos) | No ve objetivos, claves ni fundamentos |
+| **La IA** | **Proponer y resumir**: fichas en revisión con guía y fundamentos (corrida diaria), editar sólo a pedido en el chat, el informe (`herramientas/informe.mjs`) | No aprueba, no programa, no evalúa |
+
+**Por qué la escuela no se muda a la base de Timón:** (1) los teléfonos de los chicos entran con la cuenta de la casa: si la ficha viviera en Timón,
+tendrían que entrar a una base con la plata, la salud y los mensajes de la familia (la misma razón que Casa de Puntos, § 4.11); (2) la escuela tiene
+permisos finos que Timón no necesita conocer (el chico no ve el objetivo ni la clave; los fundamentos sólo los adultos); (3) su registro es un **libro**
+(clase L: `trabajos`, `evaluaciones`, versiones de fichas; nada se edita ni se borra), que es lo que la hace presentable ante un orientador o una
+inspección. **Por qué padres.html no se mete entera en Timón:** Timón muestra «mirar y hacer» de todo el ecosistema (`PROTOCOLO-INTERFAZ` § 14); el
+trabajo pedagógico de fondo (editar el programa, revisar con la tabla de objetivos, imprimir el informe) es «profundizar» y vive en el sitio del
+negocio, como las reservas de Casa Verde. Así cada cosa tiene un lugar, una puerta y una regla.
+
+**Cómo llega lo de la escuela a cada adulto** (`escuelaComoItems`, nucleo-55; el contrato 1.6 trae `hecha` y `porRevisar`): lo programado sin hacer es
+«Acompañar a … con «ficha»» el día de la ficha; lo entregado sin observar es «Revisar lo que entregó …». El **calendario de los chicos** (`chicosDelDia`:
+lo acordado en la semana y los cambios de un día) decide a quién: a quien tiene a ese chico ese día; si nadie lo tiene anotado, a Familia (lo ven los
+dos). Se da por hecho solo cuando el chico entrega o un adulto revisa. La agenda de los chicos (`eventos` de Timón) sigue yendo a la APK por
+`agenda/timon` de Casa de Puntos (§ 4.11), y la ficha del día sale de `asignadas` de la escuela: los chicos ven lo mismo que los adultos coordinan.
+
+| Colección | Clase | Adónde va | Cómo lo ve Timón |
+|---|---|---|---|
+| `programa/`, `objetivos/`, `fichas/` (+ `fichasVersiones`), `guias/`, `fundamentos/` | L (el contenido de la escuela) | Se quedan | Edita fichas, guía y fundamentos por el contrato; el programa, en padres.html |
+| `asignadas/` (lo programado) | C de los chicos | Se queda | Programa y quita por el contrato; lo pendiente llega al día del adulto a cargo |
+| `trabajos/`, `fotos/`, `evaluaciones/` | **L** (el libro de lo hecho y lo observado) | Se quedan | Sólo «por revisar» (lo reciente sin evaluación), para el adulto a cargo; la revisión, en padres.html |
+| `pedidosFichas/` | C | Se queda | Los crea (pedir una ficha) |
+| `cambios/`, `contenidoVersiones/`, `carpetas/` | T | Se quedan | Nunca |
+| `ninos/`, `usuarios/` | S | Se quedan | Sólo el nombre de cada chico, para mostrar |
+
+Roli: `calibraciones/`, `partidas/`, `notas/` y los jugadores (nombres de chicos) son L y quedan; nada de eso sale a Timón. Preparar una clase o
+comprar piezas son ítems C del espacio de Mauro, o de un espacio `roli` si alguien más da las clases (D5).
 
 ### 4.9 El panel — `maurogasta-crypto/datos` · base `datos-830f8`
 
@@ -349,7 +381,7 @@ Siguiendo `PROTOCOLO-INTERFAZ` § 14 (mirar, hacer, profundizar):
 
 | Pantalla | Hoy | Al terminar |
 |---|---|---|
-| **«Hoy»** (`hoy.js`; widget `Hoy.kt`) | Ítems de `familia` y `p-<uid>` y, desde el 22-nov, las tareas de siempre que se hacen; un chip por proyecto con su color leve (`colorDeProyecto`) y Mío/Familia al agregar | **Mirar:** lo de hoy de TODOS mis espacios, con un chip por espacio (Mío, Familia, Casa Verde, CasaYourte…). **Hacer:** tildar. **Señales** del libro, leídas por su conector. «Para decidir» (5c) |
+| **«Hoy»** (`hoy.js`; widget `Hoy.kt`) | Ítems de `familia` y `p-<uid>` y, desde el 22-nov, las tareas de siempre que se hacen; desde el 7-dic, lo de la escuela que le toca al adulto que tiene a los chicos ese día (§ 4.8); un chip por proyecto con su color leve (`colorDeProyecto`) y Mío/Familia al agregar | **Mirar:** lo de hoy de TODOS mis espacios, con un chip por espacio (Mío, Familia, Casa Verde, CasaYourte…). **Hacer:** tildar. **Señales** del libro, leídas por su conector. «Para decidir» (5c) |
 | **La pantalla de un espacio** (nueva, etapa 8: «sus pantallas simples») | — | **Mirar:** lo de hoy del espacio y dos o tres números del libro (ocupación, cobros del mes, si hay permiso). **Hacer:** los ítems (tareas, compras, limpiezas con su reloj). **Profundizar:** enlaces a las páginas del libro en el sitio del negocio. Sus flujos, dibujados (regla 5) |
 | **Tareas** | Familia, más la lista de Casa Verde por el conector; «Ahora» con el reloj que cobra | Se vacía hacia «Hoy» y las pantallas de espacio, de a un tipo por vez (regla 8). El reloj queda en la ficha del ítem que se cobra |
 | **Compras** | Listas de `familia/compras`, más la tarjeta **🏡 Casa Verde** (compras-7) | Una sola solapa: una tarjeta por espacio, modo súper y compartir en todas |
@@ -365,7 +397,7 @@ Siguiendo `PROTOCOLO-INTERFAZ` § 14 (mirar, hacer, profundizar):
 - lo T;
 - datos de personas de terceros más allá de un nombre en una señal;
 - coordenadas de la Hilux;
-- datos de los chicos de Roli.
+- datos de los chicos de Roli; de la escuela, sólo el nombre del chico y el título de la ficha (lo demás, en padres.html).
 
 ## 7. Cómo se muda un dato sin perder nada
 

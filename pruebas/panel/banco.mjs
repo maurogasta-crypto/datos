@@ -1780,6 +1780,20 @@ ok(inv.includes("where(\"proyecto\", \"in\", t)") && !/getDocs\(collection\(db, 
    "la página de invitados lee SÓLO lo de sus proyectos (por tandas de 10, invitado-22) y nunca lista la bóveda");
 ok(per().ownerDocument.getElementById("linkInvitado").textContent === "https://maurogasta-crypto.github.io/datos/invitado.html",
    "el link para invitados es el del panel, terminado en invitado.html");
+/* invitado-24: cada pregunta puede traer una explicación en profundidad y lo que cambia en el desarrollo según la opción. */
+{
+  const m = inv.match(/function htmlProfundo\(x, eligio\) \{[\s\S]*?\n\}\n/);
+  ok(!!m, "invitado-24: existe htmlProfundo");
+  const P = { esc: (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") };
+  const htmlProfundo = new Function("P", m[0] + "; return htmlProfundo;")(P);
+  ok(htmlProfundo({ id: "a" }, null) === "", "invitado-24: sin explicación, no dibuja nada");
+  const h = htmlProfundo({ id: "a", profundiza: "Primero.\n\nSegundo <b>x</b>.", consecuencias: [
+    { t: "Sí", efecto: "Se hace A", recomendada: true }, { t: "No", efecto: "Se hace B" }, { t: "Sin efecto" }] }, "No");
+  ok((h.match(/class="explica"/g) || []).length === 4, "invitado-24: dos párrafos y un efecto por opción (la que no tiene efecto no se dibuja)");
+  ok(h.includes("&lt;b&gt;") && !h.includes("<b>x</b>"), "invitado-24: el texto se escapa");
+  ok(h.includes("★ recomendada") && h.includes("✔ No") && !h.includes("✔ Sí"), "invitado-24: marca la recomendada y la elegida");
+  ok(inv.includes('P.PANEL = "invitado-24"'), "invitado-24: el sello subió");
+}
 redirigido = null; BASE.personas["uid-de-prueba"] = { proyectos: ["harmonia"], activo: true };
 BASE.niega = ["lineas"];   // a un invitado de verdad la base le niega lineas/ (panel-53)
 await api.arrancar(); await esperar(); await esperar();

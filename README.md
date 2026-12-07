@@ -357,7 +357,14 @@ lugar de un toque.
 1. **Las reglas sin publicar.** Primero porque son lo único de la lista que deja
    una base abierta mientras espera, y porque nadie más que vos puede hacerlas:
    publicar reglas es entrar a la consola de Firebase con tu cuenta.
-2. **Lo que frena y lo de más adelante** (`panel-55` e `invitado-23`, 17-nov-2026, Mauro: «resaltar las
+2. **Una pregunta que se puede ampliar** (`invitado-24`, 7-dic-2026, Mauro: «una explicación que se pueda ampliar,
+   más en profundidad cada pregunta y las consecuencias que tiene en el desarrollo»): además de `amplia`
+   («Por qué, en más detalle»), una consulta puede traer `profundiza` (texto; los párrafos se separan con una línea en
+   blanco) y `consecuencias` (`[{t, efecto, recomendada?}]`: `t` es el texto EXACTO de la opción y `efecto` lo que cambia
+   en el desarrollo si se la elige). Se ven plegadas en «En profundidad y qué cambia en el desarrollo»; la opción
+   que el invitado eligió se marca con ✔. Sin esos campos no se dibuja nada. Lo escribe la ronda con lenguaje llano, y
+   **tiene que decir la verdad de lo que está hecho** (se corrige si el código cambia).
+3. **Lo que frena y lo de más adelante** (`panel-55` e `invitado-23`, 17-nov-2026, Mauro: «resaltar las
    preguntas necesarias para continuar avanzando; las accesorias, del futuro desarrollo, en una pestaña de
    guía para el desarrollo»): un pendiente o una consulta con `plano: "guia"` no cuenta como pregunta ni en
    «Lo primero»; va al filtro «🧭 Guía» del panel, y en el de invitados a la pestaña «Guía para el
@@ -861,7 +868,7 @@ teléfono.
 | `callmebot.js` | `VERSION` | `callmebot-1` |
 | `errores.js` | `VERSION` | `errores-1` |
 | `index.html` | `P.PANEL` | `panel-57` |
-| `invitado.html` | `P.PANEL` | `invitado-23` |
+| `invitado.html` | `P.PANEL` | `invitado-24` |
 | `intervenir.js` | pedido con `?v=` | `intervenir-5` |
 | `paquete.js` · `semaforo.js` | — | `paquete-4` |
 | `chat.js` | `SELLO` | `chat-7` |
@@ -879,7 +886,7 @@ teléfono.
 | `roli-ronda.html` | redirige al sitio de Roli | — |
 | `roli.js` | `VERSION` | `roli-js-6` |
 | `placa.js` | `VERSION` | `placa-js-10` |
-| `sw.js` | `VERSION` | `panel-shell-v71` |
+| `sw.js` | `VERSION` | `panel-shell-v74` |
 
 > Esta tabla es derivada. Si no coincide con lo que muestra el panel, **manda el
 > panel**: la tabla se copia a mano y se desactualiza en silencio.

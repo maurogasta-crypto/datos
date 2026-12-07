@@ -188,7 +188,7 @@ import { nodosDe, svgEsquema, cajaDeAmpliar, mapaDe, svgMapa, svgArea, cajaDeAre
 import { doc, getDoc, setDoc, collection, getDocs, query, where, updateDoc, arrayUnion, sendEmailVerification }
   from "./firebase-init.js?v=init-6";
 
-P.PANEL = "invitado-23";
+P.PANEL = "invitado-24";
 let VISTA = false;
 document.addEventListener("click", (e) => {
   if (!VISTA) return;
@@ -654,6 +654,22 @@ function htmlGlosario() {
 /* Una pregunta y lo que contestaron: la respuesta llega como comentario. */
 /* invitado-14: una pregunta de Claude al invitado (`tipo: "consulta"`). Se
    contesta comentando: lo único que la regla le deja tocar de un pendiente. */
+/* invitado-24 (Mauro, 7-dic: «una explicación que se pueda ampliar… más en profundidad cada una de las preguntas y las
+   consecuencias que tiene en el desarrollo»). `profundiza` es texto (párrafos separados por una línea en blanco) y
+   `consecuencias` [{t, efecto, recomendada?}]: `t` es el texto de la opción (se compara con la elegida), `efecto` lo que pasa en el
+   desarrollo si se la elige. Todo escapado; si la pregunta no los trae, no se dibuja nada. */
+function htmlProfundo(x, eligio) {
+  const cons = Array.isArray(x.consecuencias) ? x.consecuencias.filter((c) => c && c.t && c.efecto) : [];
+  const prof = typeof x.profundiza === "string" ? x.profundiza.trim() : "";
+  if (!prof && !cons.length) return "";
+  const parrafos = prof ? prof.split(/\n\s*\n/).map((t) => `<p class="explica">${P.esc(t.trim())}</p>`).join("") : "";
+  const lista = cons.length ? `<p class="gris" style="margin:.5rem 0 .2rem"><b>Qué cambia en el desarrollo según lo que elijas</b></p>` +
+    cons.map((c) => `<div class="consecuencia" style="margin:.3rem 0;padding:.4rem .6rem;border-left:3px solid ${eligio === c.t ? "var(--ok,#2e7d32)" : "var(--borde,#ccc)"}">
+      <p style="margin:0"><b>${eligio === c.t ? "✔ " : ""}${P.esc(c.t)}</b>${c.recomendada ? " <small>★ recomendada</small>" : ""}</p>
+      <p class="explica" style="margin:.15rem 0 0">${P.esc(c.efecto)}</p></div>`).join("") : "";
+  return `<details class="sub"><summary>En profundidad y qué cambia en el desarrollo</summary>${parrafos}${lista}</details>`;
+}
+
 function htmlConsulta(x) {
   const ya = CH.contestada(x, yo.uid), ops = CH.opcionesDe(x), eligio = CH.eleccion(x, yo.uid);
   return `<div class="pend">
@@ -661,6 +677,7 @@ function htmlConsulta(x) {
     ${x.porQue ? `<p class="gris" style="margin:.1rem 0 .3rem">${P.esc(x.porQue)}</p>` : ""}
     ${x.amplia ? `<details class="sub"><summary>Por qué, en más detalle</summary><p class="explica">${P.esc(x.amplia)}</p>
       <p class="gris" style="font-size:.85rem">¿Querés más? Preguntá en «❓ Preguntar», más abajo.</p></details>` : ""}
+    ${htmlProfundo(x, eligio)}
     ${ops.length ? `<div class="fila-btn" style="flex-direction:column;align-items:stretch">${ops.map((o, i) =>
       `<button class="${eligio === o.t ? "btn p" : "btn"}" style="text-align:left" data-opcion="${P.esc(x.id)}" data-i="${i}">${eligio === o.t ? "✔ " : ""}${P.esc(o.t)}${o.r ? ' <small>★ recomendada</small>' : ""}</button>`).join("")}</div>` : ""}
     ${(x.comentarios || []).map((c) => `<p class="inv-com">${P.esc(c.nombre || "")} (${P.esc(c.fecha || "")}): ${P.esc(c.texto || "")}</p>`).join("")}

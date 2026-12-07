@@ -87,7 +87,7 @@ const COMANDOS = [
   "reservas.mjs estado", "reservas.mjs llegadas", "notificaciones.mjs pendientes", "notificaciones.mjs vencer",
   "charla.mjs nuevos", "charla.mjs salud", "charla.mjs revisado", "grabaciones.mjs listar",
   "consultas.mjs aprender", "consultas.mjs pendientes", "telefono.mjs depositar", "obras.mjs respaldar",
-  "ingresos.mjs", "avisos.mjs quienes", "novedades.mjs", "avisos.mjs enviar", "avisos.mjs buzon",
+  "ingresos.mjs", "avisos.mjs quienes", "novedades.mjs", "avisos.mjs enviar", "avisos.mjs buzon", "ficha-pedida.mjs listar", "ficha-pedida.mjs crear",
 ];
 for (const c of COMANDOS) ok(todo.includes(c), `algún trabajo corre ${c}`);
 

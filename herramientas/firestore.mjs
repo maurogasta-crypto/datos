@@ -447,7 +447,7 @@ const PROYECTOS = {
     apiKey: "AIzaSyBJHfPcCoYZkm7As--nMxeVieqFEKduAMk",
     mail: "FB_ROLI_MAIL",
     clave: "FB_ROLI_CLAVE",
-    colecciones: ["calibraciones", "partidas", "notas"],
+    colecciones: ["calibraciones", "partidas", "notas", "pedidosFichas"],
     coleccionVigilada: "calibraciones",
     reportesSon: "calibraciones",
     selladas: [],

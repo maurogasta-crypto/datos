@@ -514,6 +514,7 @@ vuelve.
 | `firebase-init.js` | **el único contacto con el SDK de Firebase**, que baja diferido: ver «El SDK no viene puesto» |
 | `estilos.css` | el sistema de diseño; los respiros son variables, no números |
 | `reglas.txt` | **la plantilla de las reglas de Firestore**, con marcadores en vez de UID. La lee el panel |
+| `reglas-sonda.js` | **la SONDA de las reglas** (sonda-1, 8-dic-2026): cada archivo de reglas lleva un sello (versión + huella) y la base contesta si lo tiene publicado y si el agente entra; el panel lo pregunta en «Publicadas» (y «Comprobar ahora») y la ronda con `herramientas/sonda-reglas.mjs comprobar --anotar` |
 | `pruebas-reglas.mjs` | el banco de pruebas de «La puerta»: `node pruebas-reglas.mjs`, sin npm |
 | `protocolos/` | **el reglamento del ecosistema**, desde el 2026-09-12: los `PROTOCOLO-*`, `ARQUITECTURA.md` (las reglas y las etapas de Timón), **`INTEGRACION.md`** (18-nov: cada colección de cada base, su clase, adónde va, cómo se accede y cómo se ve en Timón) y `ESTADO-*` |
 | `herramientas/` | `firestore.mjs`, con lo que una sesión de Claude lee y escribe las cuatro bases, y cómo darle de alta en una nueva; y `ronda.mjs`, que junta el panel y los reportes de los sitios para abrir una tanda |
@@ -867,7 +868,7 @@ teléfono.
 | `ojos.js` | `VERSION` | `ojos-1` |
 | `callmebot.js` | `VERSION` | `callmebot-1` |
 | `errores.js` | `VERSION` | `errores-1` |
-| `index.html` | `P.PANEL` | `panel-57` |
+| `index.html` | `P.PANEL` | `panel-58` |
 | `invitado.html` | `P.PANEL` | `invitado-24` |
 | `intervenir.js` | pedido con `?v=` | `intervenir-5` |
 | `paquete.js` · `semaforo.js` | — | `paquete-4` |
@@ -886,7 +887,7 @@ teléfono.
 | `roli-ronda.html` | redirige al sitio de Roli | — |
 | `roli.js` | `VERSION` | `roli-js-6` |
 | `placa.js` | `VERSION` | `placa-js-10` |
-| `sw.js` | `VERSION` | `panel-shell-v74` |
+| `sw.js` | `VERSION` | `panel-shell-v75` |
 
 > Esta tabla es derivada. Si no coincide con lo que muestra el panel, **manda el
 > panel**: la tabla se copia a mano y se desactualiza en silencio.

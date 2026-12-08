@@ -52,6 +52,7 @@ trabajo: está en el NUNCA de `TRASPASO.md` § 4. Después de la tabla, `## Crit
 | 215 | `215-fichas-pedidas.md` | roli | sólo la corrida de la mañana | Proponer |
 | 216 | `216-sellos-escuela.md` | roli | sólo la corrida de la mañana | Ejecutar |
 | 220 | `220-cierre.md` | panel | todas las corridas | Completar |
+| 225 | `225-reglas-vivas.md` | panel | sólo la corrida de la mañana | Completar |
 
 Notas de orden que no cambian: `060-mail` va **antes** que `070-reservas-casaverde` (así las reservas y los avisos de
 llegada salen con lo del mail); `080-notificaciones-13c` va **después** de 050, 060 y 070 (así lo que ya entró por su

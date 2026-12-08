@@ -104,9 +104,10 @@ caso("no queda ningún marcador sin reemplazar", () => {
   noTrae(r, "--8<--", "quedó un marcador de plantilla");
 });
 
-caso("los dos UID están adentro, cada uno una sola vez", () => {
+caso("los dos UID están adentro: el propio una vez, el del agente en esAgente() y en la sonda (v11)", () => {
   igual(r.split(MIO).length - 1, 1, "el UID propio");
-  igual(r.split(AGENTE).length - 1, 1, "el UID del agente");
+  igual(r.split(AGENTE).length - 1, 2, "el UID del agente");
+  trae(r, 'v == "agente" && request.auth != null && request.auth.uid == "' + AGENTE + '"', "la sonda del agente lleva su UID");
 });
 
 caso("el párrafo de plantilla se fue, y entró el que corresponde", () => {

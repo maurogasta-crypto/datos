@@ -565,7 +565,7 @@ import {
   doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp, firebaseConfig
 } from "./firebase-init.js?v=init-6";
 
-P.PANEL = "panel-57";
+P.PANEL = "panel-58";
 
 /* ═══════════════════════════════════════════════════════════
    EL TABLERO
@@ -2057,6 +2057,8 @@ $("lista").addEventListener("click", (e) => {
     if (pr) copiarReglasDe(pr, cp);
     return;
   }
+  const co = e.target.closest("[data-comprobar]");
+  if (co) { const pr = PROYECTOS.find((x) => x.id === co.dataset.comprobar); if (pr) comprobarVivo(pr, co); return; }
   const pu = e.target.closest("[data-publicadas]");
   if (pu) {
     const pr = PROYECTOS.find((x) => x.id === pu.dataset.publicadas);
@@ -3120,6 +3122,14 @@ function paraPegar(texto, quien) {
 function estadoReglas(pr) {
   const a = (pr && pr.acceso) || {};
   const pub = a.publicado || {}, rep = a.repo || {};
+  /* panel-58 (8-dic-2026, Mauro: «que avise cuál es la versión que está publicada … para no tener dudas, o evitar que alguien olvide tocar
+     "Ya las publiqué"»): si la base tiene SONDA (reglas-sonda.js), lo publicado se le PREGUNTA a la base y eso manda sobre el botón. */
+  const v = a.vivo;
+  if (v && v.al && v.sello && v.publicada !== null && v.publicada !== undefined) {
+    const nuevo = rep.sello && rep.sello !== v.sello;   // se copió un archivo más nuevo que lo que se comprobó
+    if (v.publicada && !nuevo) return { chip: "publicada " + v.version, mal: v.agente === false, comprobado: true, vivo: v, pub, rep };
+    if (!v.publicada) return { chip: (v.anterior ? "publicada " + v.anterior + " · falta la " : "falta publicar la ") + v.version, mal: true, comprobado: true, vivo: v, pub, rep };
+  }
   if (pub.huella && rep.huella) {
     const igual = pub.huella === rep.huella;
     return { chip: igual ? "al día" : "falta publicar", mal: !igual,
@@ -3148,6 +3158,12 @@ function estadoGuardable(acceso) {
 /* Qué está esperando, en un renglón. Sólo se dice cuando hay con qué: sin las
    dos huellas no se sabe, y decirlo igual sería inventar. */
 function queEspera(e) {
+  if (e.vivo) {
+    const v = e.vivo, cuando = new Date(v.al).toLocaleString("es-UY", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return "Comprobado en la base el " + cuando + (v.por ? " (" + v.por + ")" : "") + "."
+      + (v.agente === false ? " ✖ EL AGENTE NO ENTRA: lo publicado no lleva su UID (¿se pegó la plantilla?). Copialo de nuevo con «Copiar para publicar»." : v.agente === true ? " El agente entra." : "")
+      + (v.selloAlDia === false ? " Ojo: el archivo cambió después de sellarlo; hay que volver a sellarlo (sonda-reglas.mjs sellar)." : "");
+  }
   if (!e.comprobado) return "";
   if (!e.mal) return "Igual a lo que publicaste el " + (e.pub.fecha || "—") + ".";
   return "Lo que publicaste el " + (e.pub.fecha || "—") + " tenía " + e.pub.lineas
@@ -3274,7 +3290,7 @@ async function copiarReglasDe(pr, boton) {
     await copiar(pegable, "Copiadas sin comentarios: "
       + (pegable.split("\n").length - 1) + " renglones de los "
       + String(texto).split("\n").length + " del archivo. En la consola: pegar y Publicar.");
-    try { await anotarRepo(pr, medirReglas(texto)); }
+    try { await anotarRepo(pr, { ...medirReglas(texto), sello: await selloDeTexto(texto) }); }
     catch (e) {
       /* El copiado ya salió bien: que no se haya podido anotar el estado no se
          cuenta como que falló, pero tampoco se calla. */
@@ -3343,6 +3359,58 @@ async function marcarPublicadas(pr, pendienteId, boton) {
   } finally { boton.disabled = false; boton.textContent = antes; }
 }
 
+/* ── LA SONDA (panel-58) ─────────────────────────────────────────────────
+   Le pregunta a la base si tiene publicado el sello del archivo (y, si no, el último que se vio publicado). Sin cuenta: son dos `get` de un
+   documento que no existe (reglas-sonda.js lo explica). Lo que contesta se guarda en `acceso.vivo` —lo mismo que deja la ronda con
+   `herramientas/sonda-reglas.mjs comprobar --anotar`, que además prueba si el AGENTE entra— y, si está publicada, también `publicado`: el
+   botón «Ya las publiqué» deja de hacer falta. Se baja el archivo sólo con el botón; al abrir la ficha del sitio se pregunta por el sello ya
+   conocido (un pedido chiquito, una vez por sesión). */
+const SONDA = () => import("./reglas-sonda.js?v=sonda-1");
+async function selloDeTexto(texto) { try { const s = (await SONDA()).leerSello(texto); return s ? s.sello : ""; } catch { return ""; } }
+const PREGUNTADO = new Set();
+async function comprobarVivo(pr, boton) {
+  const a = pr.acceso || {};
+  if (!a.base) return;
+  const antes = boton ? boton.textContent : "";
+  if (boton) { boton.disabled = true; boton.textContent = "Preguntando…"; }
+  try {
+    const S = await SONDA();
+    let sello = (a.repo && a.repo.sello) || (a.vivo && a.vivo.sello) || "", alDia = a.vivo ? a.vivo.selloAlDia : undefined, m = null;
+    if (boton || !sello) {
+      const texto = esPropia(pr) ? await bajarPlantilla() : (await bajarReglasDe(pr)).texto;
+      const s = S.leerSello(texto);
+      if (!s) { if (boton) P.aviso("Las reglas de este sitio todavía no tienen la sonda: se sabe sólo por «Ya las publiqué».", "error"); return; }
+      sello = s.sello; alDia = S.selloAlDia(texto); m = medirReglas(esPropia(pr) ? (await bajarReglasDe(pr)).texto : texto);
+    }
+    const si = await S.sondear(a.base, sello);
+    if (si === null) { if (boton) P.aviso("No pude preguntarle a la base (¿sin señal?).", "error"); return; }
+    const previo = a.vivo || {};
+    const vivo = { al: Date.now(), por: "panel", sello, version: sello.slice(0, sello.lastIndexOf("-")), selloAlDia: alDia !== false, publicada: si, anterior: "", anteriorSello: "",
+      // si el agente entra lo prueba la ronda (con su cuenta); se conserva mientras sea el mismo sello
+      agente: previo.sello === sello ? (previo.agente ?? null) : null };
+    if (!si) {
+      const viejo = previo.sello && previo.sello !== sello ? (previo.publicada ? previo.sello : previo.anteriorSello) : previo.anteriorSello;
+      if (viejo && await S.sondear(a.base, viejo)) { vivo.anterior = viejo.slice(0, viejo.lastIndexOf("-")); vivo.anteriorSello = viejo; }
+    }
+    const acceso = { ...a, vivo };
+    if (m) acceso.repo = { ...m, sello, visto: P.hoy() };
+    if (si) acceso.publicado = { ...(acceso.repo || a.publicado || {}), fecha: (a.publicado && a.publicado.huella === (acceso.repo || {}).huella && a.publicado.fecha) || P.hoy() };
+    acceso.estado = si ? "publicada" : "sin publicar";
+    await setDoc(doc(db, "proyectos", pr.id), { acceso }, { merge: true });
+    pr.acceso = acceso;
+    if (boton) P.aviso(si ? "Publicada la " + vivo.version + ", comprobado en la base." : "En la base NO está la " + vivo.version + (vivo.anterior ? ": está la " + vivo.anterior + "." : "."), si ? "" : "error");
+    repintarReglas();
+  } catch (e) {
+    if (boton) P.aviso("No se pudo comprobar: " + P.explicar(e), "error");
+  } finally { if (boton) { boton.disabled = false; boton.textContent = antes; } }
+}
+function preguntarAlAbrir(pr) {
+  const a = (pr && pr.acceso) || {};
+  if (!a.base || PREGUNTADO.has(pr.id) || !((a.repo && a.repo.sello) || (a.vivo && a.vivo.sello))) return;
+  PREGUNTADO.add(pr.id);
+  setTimeout(() => comprobarVivo(pr, null), 0);
+}
+
 /* Las dos pantallas que muestran esto se repintan juntas. Repintar una sola
    dejaría el mismo hecho viejo en una y nuevo en la otra, que es el problema
    que esta tanda vino a cerrar. */
@@ -3399,7 +3467,8 @@ function botonesDeReglas(pr, pendienteId) {
     + (a.base ? '<a class="btn" target="_blank" rel="noopener" href="'
         + P.esc(consolaDeReglas(a.base)) + '">Abrir la consola</a>' : "")
     + "</div>"
-    + '<div class="fila-btn"><button class="btn" data-publicadas="' + P.esc(pr.id)
+    + '<div class="fila-btn"><button class="btn" data-comprobar="' + P.esc(pr.id) + '">Comprobar ahora</button>'
+    + '<button class="btn" data-publicadas="' + P.esc(pr.id)
     + '" data-pend="' + pend + '">Ya las publiqué</button></div>'
     + (faltaAgente
       ? '<p class="duro" style="margin:.2rem 0 0;font-size:.78rem">'
@@ -3411,8 +3480,8 @@ function botonesDeReglas(pr, pendienteId) {
     + '<p class="gris" style="margin:.2rem 0 0;font-size:.78rem">'
     + "Copia el <b>texto que hay que publicar</b>, entero"
     + (esPropia(pr) ? " y con los dos UID ya adentro" : "")
-    + ". Lo que está publicado no se puede leer desde acá — por eso el tercer "
-    + "botón, que es el que deja registrado que ya lo pegaste.</p>";
+    + ". «Comprobar ahora» le pregunta a la base qué versión tiene publicada (si sus reglas "
+    + "llevan la sonda); «Ya las publiqué» queda sólo para las que todavía no la tienen.</p>";
 }
 
 /* ¿Este pendiente es de los que piden publicar reglas? Dos caminos, y el
@@ -3754,6 +3823,7 @@ async function guardarClaveApp(pr, boton) {
 }
 
 function pintarUnSitio(pr) {
+  preguntarAlAbrir(pr);
   const s = pr.sitio || {};
   const a = pr.acceso || {};
   const c = cuentaDe(pr.id);
@@ -3852,8 +3922,10 @@ function pintarUnSitio(pr) {
     h += '<div class="tarj"><h2 style="margin:.1rem 0 .5rem">Quién entra a su base</h2>';
     if (a.base) h += '<div class="sit-fila"><div class="ft-k">Base</div>'
       + '<div class="ft-v mono">' + P.esc(a.base) + "</div></div>";
-    if (a.reglas) h += '<div class="sit-fila"><div class="ft-k">Reglas</div>'
-      + '<div class="ft-v">' + P.esc(a.reglas)
+    const verArch = (a.vivo && a.vivo.version) || "";
+    if (a.reglas || verArch) h += '<div class="sit-fila"><div class="ft-k">Reglas</div>'
+      + '<div class="ft-v">' + (verArch ? "versión <b>" + P.esc(verArch) + "</b> en el archivo del repositorio" : P.esc(a.reglas)
+        + '<div class="ft-nota">Descripción escrita a mano: puede estar vieja. Con la sonda en el archivo, acá se ve la versión real.</div>')
       + (a.reglasUrl ? '<div class="ft-nota">' + fuera(a.reglasUrl, "ver el texto completo") + "</div>" : "")
       + "</div></div>";
     /* ── PUBLICADAS: EL CHIP YA NO ES UNA FRASE TECLEADA ───────────────
@@ -4050,6 +4122,8 @@ $("s-cuerpo").addEventListener("click", (e) => {
     if (pr) copiarReglasDe(pr, rg);
     return;
   }
+  const cv = e.target.closest("[data-comprobar]");
+  if (cv) { const pr = PROYECTOS.find((x) => x.id === cv.dataset.comprobar); if (pr) comprobarVivo(pr, cv); return; }
   const pb = e.target.closest("[data-publicadas]");
   if (pb) {
     const pr = PROYECTOS.find((x) => x.id === pb.dataset.publicadas);
@@ -4193,7 +4267,7 @@ let plantillaReglas = null;
    por la copia vieja: `reglas.txt` está en el `SHELL` del service worker. */
 async function bajarPlantilla() {
   if (plantillaReglas) return plantillaReglas;
-  const r = await fetch("./reglas.txt?v=reglas-4", { cache: "no-cache" });
+  const r = await fetch("./reglas.txt?v=reglas-5", { cache: "no-cache" });
   if (!r.ok) throw new Error("HTTP " + r.status);
   const t = await r.text();
   if (!t.includes(MARCA_MIA)) throw new Error("la plantilla no trae " + MARCA_MIA);

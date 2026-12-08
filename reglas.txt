@@ -2,6 +2,7 @@ rules_version = '2';
 
 // ═══════════════════════════════════════════════════════════════
 //  PANEL DE DATOS — reglas de Firestore del proyecto datos-830f8
+//  v11 · 2026-12-08 · la SONDA `_reglas/{v}` (datos: reglas-sonda.js): el panel pregunta a la base qué versión está publicada y si el agente entra; no hay documentos ni datos.
 //  v10 · 2026-11-10 · entra `ediciones/`: el SEMÁFORO de quién está editando qué sección (un invitado deja un aviso al bajar un paquete, y lo levanta al traer la respuesta)
 //  v9 · 2026-11-07 · COLABORADORES por invitación: `invitaciones/` y la ficha que se crea sola; la bóveda, sólo con `claves: true` que pone Mauro
 //  v8 · 2026-10-25 · los ÁLBUMES públicos de un proyecto de inmueble (General Flores): se leen sin cuenta, de a uno
@@ -143,6 +144,9 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ── SONDA (datos: reglas-sonda.js): dice desde afuera qué versión está publicada y si el agente entra. No hay documentos ni datos.
+    match /_reglas/{v} { allow get: if v == "v11-82fbf2da" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+
 
     function soyYo() {
       return request.auth != null && request.auth.uid == 'TU-UID-ACA';

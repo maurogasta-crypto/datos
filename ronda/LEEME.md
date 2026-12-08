@@ -50,6 +50,7 @@ trabajo: está en el NUNCA de `TRASPASO.md` § 4. Después de la tabla, `## Crit
 | 200 | `200-trabajar-pendientes.md` | el repo que toque | sólo la corrida de la mañana | Ejecutar |
 | 210 | `210-avisos-whatsapp.md` | casaverde | todas las corridas | Ejecutar |
 | 215 | `215-fichas-pedidas.md` | roli | sólo la corrida de la mañana | Proponer |
+| 216 | `216-sellos-escuela.md` | roli | sólo la corrida de la mañana | Ejecutar |
 | 220 | `220-cierre.md` | panel | todas las corridas | Completar |
 
 Notas de orden que no cambian: `060-mail` va **antes** que `070-reservas-casaverde` (así las reservas y los avisos de

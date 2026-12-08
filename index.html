@@ -565,7 +565,7 @@ import {
   doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp, firebaseConfig
 } from "./firebase-init.js?v=init-6";
 
-P.PANEL = "panel-58";
+P.PANEL = "panel-59";
 
 /* ═══════════════════════════════════════════════════════════
    EL TABLERO
@@ -2969,7 +2969,9 @@ const fuera = (href, texto, clase) =>
    ofrecer un botón que no va a funcionar. */
 function crudoDeGithub(url) {
   const m = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/.exec(String(url || ""));
-  return m ? "https://raw.githubusercontent.com/" + m[1] + "/" + m[2] + "/" + m[3] + "/" + m[4] : "";
+  /* panel-59 (8-dic-2026): raw.githubusercontent guarda cada dirección 5 minutos (`max-age=300`) y `no-cache` no alcanza para saltearlo: tras publicar v15 el
+     panel siguió viendo la v14. Un parámetro cambiante hace que sea otra dirección, y GitHub ignora lo que no conoce. */
+  return m ? "https://raw.githubusercontent.com/" + m[1] + "/" + m[2] + "/" + m[3] + "/" + m[4] + "?t=" + Date.now() : "";
 }
 
 /* La consola de Firebase, parada en las reglas de esa base. Es la otra mitad

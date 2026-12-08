@@ -457,6 +457,40 @@ Y dos cosas más que no son de la forma pero se pagan igual si faltan:
 backend a un proyecto que no lo tiene es decisión de Mauro. Lo que dice esta
 sección es qué forma tiene que tener **cuando él lo decida**.
 
+### 4.10 · Qué versión está publicada se le PREGUNTA a la base: la sonda `[datos, 8-dic-2026]`
+Mauro, 8-dic-2026: «que avise cuál es la versión que está publicada … para no tener dudas, o evitar que alguien olvide tocar el botón de
+"Ya las publiqué"». Lo publicado en la consola no se puede leer sin permisos de Google Cloud, pero sí se le puede **preguntar** a la base.
+Cada archivo de reglas lleva, al principio de `match /databases/{database}/documents {`, este renglón (lo escribe la herramienta, no a mano):
+
+```
+    match /_reglas/{v} { allow get: if v == "v12-ebb48392" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+```
+
+- **El sello** es la versión de las reglas más una huella del texto del archivo (la plantilla del repo, con el sello en blanco).
+  `_reglas/<sello>` se deja leer y no existe: la base contesta «no existe» (404) si ESAS reglas están publicadas y «sin permiso» (403) si
+  no. No hay documentos ni datos; no se lista ni se escribe.
+- **`_reglas/agente`** se deja leer sólo con el UID del agente: dice si el agente entra (si se publicó la plantilla con los marcadores, no).
+- **Al cambiar las reglas de cualquier repo**, en la misma tanda y desde `datos`:
+  `node herramientas/sonda-reglas.mjs sellar ../<repo>/<archivo de reglas> vN` (la versión, sin guiones). Si el archivo todavía no tiene
+  sonda, la agrega. Si alguien cambia el texto y no vuelve a sellar, el panel y la ronda lo marcan («el archivo cambió después de sellarlo»):
+  `node herramientas/sonda-reglas.mjs revisar <archivo>` lo dice antes de subir.
+- **Los bancos de reglas**: el renglón usa el marcador `UID-DEL-AGENTE` una vez más, así que el emulador tiene que reemplazarlo con
+  `replaceAll` (no con `replace`), y un banco que cuente cuántas veces aparece el UID del agente cuenta también ésta. Conviene sumar los
+  casos de la sonda (cualquiera lee `_reglas/<sello>`; otro sello no; el agente lee `_reglas/agente` y nadie más; no se lista ni se escribe):
+  están de ejemplo en `pruebas/reglas.mjs` de BandoMaps (v13) y en `pruebas/reglas/emulador.mjs` de la Escuela (v12).
+- **Después de publicar**: `node herramientas/sonda-reglas.mjs comprobar [proyecto] --anotar` dice, por base, qué versión está publicada y si
+  el agente entra, y lo deja en `proyectos/<id>.acceso.vivo` del panel. El panel también pregunta solo al abrir el sitio y con «Comprobar
+  ahora». Lo comprobado manda sobre «Ya las publiqué», que queda sólo para las bases sin sonda. La ronda lo corre cada mañana
+  (`ronda/trabajos/225-reglas-vivas.md`).
+- La cuenta vive UNA vez, en `reglas-sonda.js` de `datos` (la usan el panel y la herramienta). **No es un `if true`**: deja leer un solo id que
+  no existe.
+
+Con sonda al 8-dic-2026: panel (v11), Timón (v29), Casa de Puntos (v7), Escuela (v12) y BandoMaps (v13), todas publicadas y comprobadas.
+**Les falta** a Casa Verde, CasaYourte, Hilux, Paseo y Remate: se agrega la próxima vez que un chat toque sus reglas (hay un pendiente en cada
+una). Esto no reemplaza la prueba de § 4.8: la sonda dice QUÉ texto está publicado; § 4.8 prueba que ese texto hace lo que dice.
+
+---
+
 ## 5. La app instalable (PWA)
 
 ### 5.1 · La PWA es del panel, no del sitio público `[Rematetaller]`
@@ -812,6 +846,7 @@ después cuesta diez veces más agregarla.
 | **`activo == true`, no solo sesión** (§ 4.2) | Sin esto, desactivar a alguien le corta el panel pero no los datos |
 | **Nadie se da permisos a sí mismo** (§ 4.3) | Es la diferencia entre un panel y un panel con un agujero |
 | **La copia de las reglas en el repo, y la prueba de que están vivas** (§ 4.7, § 4.8) | Un archivo sin la prueba es una copia sin autoridad. Los dos, o ninguno |
+| **La sonda en las reglas** (§ 4.10) | Sin ella, «¿qué está publicado?» depende de que alguien se acuerde de tocar un botón. Con ella, la base lo contesta |
 | **Un solo núcleo, y una sola fuente por dato** (§ 2.2, § 2.4) | Deduplicar código y retirar un estado paralelo son las dos refactorizaciones más caras que hizo este ecosistema |
 | **Sellos de versión visibles en la interfaz** (§ 6) | Sin sello, un archivo viejo subido se diagnostica como problema de configuración. Se pierde más tiempo buscándolo que el que cuesta ponerlo |
 | **Errores que muestran la causa** (§ 2.10) | Un problema de dos minutos convertido en tres días |

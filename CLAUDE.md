@@ -35,7 +35,7 @@ por Actions (`.github/workflows/pages.yml`, sin secretos).
 | `claves/` | lo que abre algo | Firestore; sólo el panel, en pantalla |
 | `fichas/` | titularidad, punteros; no abre nada | Firestore; el panel y el agente |
 | Contraseña del agente | entrar a las bases | variables de entorno de Claude Code (`FB_AGENTE_*` o `FB_PANEL_*`), cargadas por Mauro |
-| Reglas de Firestore | autoridad real de acceso | consola de Firebase. **Plantilla = `reglas.txt`** (v9), con los UID como marcadores `TU-UID-ACA` y `UID-DEL-AGENTE` |
+| Reglas de Firestore | autoridad real de acceso | consola de Firebase. **Plantilla = `reglas.txt`** (v11, con la sonda; publicada y comprobada el 8-dic-2026), con los UID como marcadores `TU-UID-ACA` y `UID-DEL-AGENTE` |
 
 **Un UID real no entra nunca a un archivo.** La titularidad de las cuentas no se documenta acá (es público): vive en `fichas/`.
 
@@ -83,8 +83,9 @@ funciones; el servidor vive en `servidor/` y se despliega desde Termux con `node
   con `opciones` [{t, r}] de un toque —la misma forma que las consultas de invitados—; el toque escribe la `respuesta` igual que la cola; se muda a «Hoy» de
   Timón en la etapa 5), preguntas sin responder, pendientes que lo esperan.
 - **Qué reglas están publicadas se le PREGUNTA a la base** (panel-58, 8-dic-2026, Mauro: «que avise cuál es la versión que está publicada… para no tener dudas, o evitar que alguien olvide tocar «Ya las publiqué»»): cada archivo de reglas lleva la **sonda** `match /_reglas/{v}` con su sello (versión + huella del texto; lo pone `node herramientas/sonda-reglas.mjs sellar <archivo> <versión>`, y **cada cambio de reglas se vuelve a sellar**). El panel pregunta al abrir el sitio y con «Comprobar ahora»; la ronda corre `sonda-reglas.mjs comprobar --anotar` (también prueba si **el agente entra**: `_reglas/agente` sólo con su UID) y lo deja en `acceso.vivo`. Lo comprobado manda sobre el botón, que queda para las bases sin sonda. La cuenta es `reglas-sonda.js` (una sola copia).
-- **Publicar reglas es UN solo mecanismo** (copiar, abrir consola, «Ya las publiqué», por `botonesDeReglas()`). **El estado se DERIVA** de comparar
-  `acceso.repo.huella` con `acceso.publicado.huella`; nadie más lo teclea. El panel **no puede leer** las reglas publicadas: sólo el archivo del repo.
+- **Publicar reglas es UN solo mecanismo** (copiar, abrir consola, «Comprobar ahora» / «Ya las publiqué», por `botonesDeReglas()`). **El estado se DERIVA**:
+  primero de lo que contesta la sonda (`acceso.vivo`); en una base sin sonda, de comparar `acceso.repo.huella` con `acceso.publicado.huella`. Nadie lo teclea.
+  El panel no puede LEER las reglas publicadas, pero sí PREGUNTAR si un sello está publicado (§ 4.10 de `PROTOCOLO-DESARROLLO`).
 - **No existe la pantalla de pegar JSON** («Parte»): no se vuelve a agregar.
 - **Un pedido de Mauro** entra por «Pedido» como pendiente (`tipo: "pedido"`, `quien: "claude"`), sin colección nueva. La ronda **no lo ejecuta a
   ciegas**: si es ambiguo, cruza sitios o choca con una regla, deja un plan como `pregunta` antes de tocar código.
@@ -146,6 +147,6 @@ vez). Un banco que prueba lo que **NO** hace (no manda, no duplica, no sale) es 
 ## Protocolos (en `protocolos/`)
 
 `PROTOCOLO-GENERAL` (git, sesiones, estructura del `CLAUDE.md`) · `PROTOCOLO-SECRETOS` (qué secreto va dónde) · `PROTOCOLO-DESARROLLO` (reglamento técnico común;
-§ 10 qué hereda una app nueva, § 13 cupos gratuitos) · `PROTOCOLO-INTERFAZ` (§ 14: mirar, hacer, profundizar) · `PROTOCOLO-AVISOS` · `PROTOCOLO-PLATA` · `PLAN-IDIOMAS-PAISES` (**pendiente**, 3-dic-2026: qué falta para registrar cada idioma en cada país en Paseo, Casa Verde y CasaYourte, en tandas) ·
+§ 4.10 la sonda de las reglas —léase antes de tocar reglas en CUALQUIER repo—, § 10 qué hereda una app nueva, § 13 cupos gratuitos) · `PROTOCOLO-INTERFAZ` (§ 14: mirar, hacer, profundizar) · `PROTOCOLO-AVISOS` · `PROTOCOLO-PLATA` · `PLAN-IDIOMAS-PAISES` (**pendiente**, 3-dic-2026: qué falta para registrar cada idioma en cada país en Paseo, Casa Verde y CasaYourte, en tandas) ·
 `ARQUITECTURA` (una app Timón con espacios, la Pizarra como cáscara, cada negocio en su app; **estado de cada etapa al final**) · `INTEGRACION` (el mapa: cada colección de cada base, su clase, adónde va, cómo se accede y cómo se ve en Timón; se lee antes de mudar un dato o mostrar algo de un negocio en Timón) · `ESTADO-DE-LOS-TRES` ·
 `ESTADO-ACTUAL` (versión de cada pieza). Son públicos a propósito: ni mails, ni UID, ni teléfonos.

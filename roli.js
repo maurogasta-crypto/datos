@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    roli.js — las actividades de Roli y lo que conviene comprarle.
-   Sello: roli-js-6 (14-nov-2026: la preparación de la ronda; roli-js-5: calibrar y desvio, el cero de Roli; roli-js-4: cuatro dinámicas colaborativas; roli-js-3 la primera versión colaborativa; roli-js-2 la primera, competitiva; roli-js-1, 10-nov)
+   Sello: roli-js-7 (9-dic-2026: rumbo; 14-nov-2026: la preparación de la ronda; roli-js-5: calibrar y desvio, el cero de Roli; roli-js-4: cuatro dinámicas colaborativas; roli-js-3 la primera versión colaborativa; roli-js-2 la primera, competitiva; roli-js-1, 10-nov)
 
    Mauro, 10-nov-2026: «la página con actividades que contemplen la
    integración del cuello (servo), el sensor ultrasónico delantero y
@@ -20,7 +20,7 @@ export const VERSION = "roli-js-6";
 export const NIVEL_DE = {
   hola: 1, info: 1, bateria: 1, di: 1, led: 1, parpadear: 1, ayuda: 1,
   adelante: 2, atras: 2, izquierda: 2, derecha: 2, parar: 2, probar: 2,
-  velocidad: 3, zigzag: 3, calibrar: 3, desvio: 3,
+  velocidad: 3, zigzag: 3, calibrar: 3, desvio: 3, rumbo: 3,
   programa: 4, fin: 4, listar: 4, ejecutar: 4, esperar: 4, borrar: 4,
   distancia: 5, escanear: 5, mirar: 5, proteccion: 5,
   cuando: 6, explorar: 6, girar: 6,

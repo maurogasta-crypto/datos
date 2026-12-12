@@ -98,6 +98,12 @@ En este orden, y en todos los casos:
    el movimiento, nunca los dos.
 5. **¿Es plata propia que se mueve?** Cargas, cambios de moneda,
    transferencias entre cuentas de uno: clase `interno`, no es gasto.
+   **Lo que sale de Prex hacia otra persona es un GASTO** (Mauro, 12-dic-2026):
+   «Prex a Prex a otra cuenta», «TRANSFERENCIA TRN» y «Envío Prex a Prex ARG»
+   van como `gasto`. Las «… ARG» se gastaron en Argentina y esa plata no volvió:
+   Timón las cuenta como Argentina (`paisDeGasto`: el país se deduce de lo que
+   dijo el banco, del medio o de la moneda, no es un campo nuevo). Los gastos de
+   Brasil (BTG) cuentan en el costo anual aunque sean en otra moneda.
 6. **¿Se compró y se devolvió?** Clase `devuelto`: neto cero.
 
 Lo que pasa estos seis controles entra. Lo que no, se anota en el panel con la

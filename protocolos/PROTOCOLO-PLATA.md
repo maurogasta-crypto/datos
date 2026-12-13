@@ -104,7 +104,12 @@ En este orden, y en todos los casos:
    Timón las cuenta como Argentina (`paisDeGasto`: el país se deduce de lo que
    dijo el banco, del medio o de la moneda, no es un campo nuevo). Los gastos de
    Brasil (BTG) cuentan en el costo anual aunque sean en otra moneda.
-6. **¿Se compró y se devolvió?** Clase `devuelto`: neto cero.
+   **Antes de dar por gasto una transferencia «a otra cuenta», se cruza con los estados de las cuentas propias**
+   (13-dic-2026): si el mismo monto entró a otra cuenta de la familia el mismo día o el siguiente, es el fondeo de esa
+   cuenta —`interno`— y lo que se gastó está en las compras de la cuenta que se fondeó. Si no, se cuenta dos veces.
+6. **¿Se compró y se devolvió?** Clase `devuelto`: neto cero. **Un reintegro parcial** (IVA devuelto, crédito directo,
+   cashback) también entra como `devuelto` que entra, y baja lo gastado en un rubro sólo si el tablero tiene una regla
+   «(reintegro)» que lo reclama por su texto; una devolución completa ya compensada no tiene regla y no se toca.
 
 Lo que pasa estos seis controles entra. Lo que no, se anota en el panel con la
 razón, para que no vuelva a evaluarse de cero.

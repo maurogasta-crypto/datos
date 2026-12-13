@@ -149,8 +149,12 @@ const PROYECTOS = {
        lo lee y lo crea o actualiza (Mauro: «incluye el agente»); CREAR uno
        pide la autorización de Mauro citada (`conAutorizacion`), porque sale
        hacia un cliente. Borrar, nunca. */
+    /* `carpetas` (13-dic-2026): la carpeta del CLIENTE de un proyecto (acuerdos, documentos compartidos y
+       pagos), que el cliente abre con su cuenta en cliente.html. El agente la lee y la crea o completa, con
+       copia en `_historial`; CREAR una pide la autorización de Mauro (`conAutorizacion`): sale hacia un
+       cliente. Lleva los mails de quien la abre: no se copia entera a un chat. */
     colecciones: ["sitio", "albums", "usuarios", "reportes", "consultas",
-                  "presupuestos", "proveedores", "presupuesto_pedidos", "entregas", "_historial"],
+                  "presupuestos", "proveedores", "presupuesto_pedidos", "entregas", "carpetas", "_historial"],
     /* `calculos`: datos de clientes y medidas de obra, y detrás costos,
        márgenes y tarifas — lo que el CLAUDE.md del proyecto prohíbe publicar.
        `invitaciones`: mails de gente que todavía no entró.
@@ -162,6 +166,10 @@ const PROYECTOS = {
        agente CREA una de colaborador por `invitarEnSitio`, con la autorización
        de Mauro escrita adentro. La regla lo deja sólo así (REGLAS.txt). */
     invita: { coleccion: "invitaciones", permisos: ["albumes", "contenido", "taller", "publicar", "calculo", "consultas", "presupuestos"] },
+    /* 13-dic-2026: `calculos` sigue sellada (ni listar ni leer), pero el agente CREA un proyecto por
+       `crearEnSellada` (Mauro: «Lo creas vos quiere decir vos claude»), con la autorización escrita adentro
+       y `creadoPor: "Claude"`. La regla (REGLAS.txt v15) deja sólo eso: crear, con estos campos. */
+    creaEnSellada: { calculos: ["nombre", "cliente", "lugar", "notas", "datos", "forma", "creadoISO", "actualizadoISO"] },
     /* Desde el 19-oct-2026 el agente escribe también `sitio/publicado`
        (Mauro: «quiero que desde el chat puedas modificar el sitio público»),
        así que cada cambio deja antes su copia en `_historial`, como en Casa
@@ -172,7 +180,7 @@ const PROYECTOS = {
        eliminar bajo mi autorización»). La regla no puede leer el chat, así
        que lo frena esta herramienta: sin `--autorizado "<lo que dijo>"` no
        crea ni borra, y lo que dijo queda en la entrada del historial. */
-    conAutorizacion: ["albums", "entregas"],
+    conAutorizacion: ["albums", "entregas", "carpetas"],
     /* Las capturas y los audios de una consulta (consultas-2, 27-oct-2026,
        Mauro: «sacar fotos de las conversaciones de WhatsApp… copiar también
        los audios»): `adjuntar consultas <id> <archivo>` los guarda como bytes
@@ -1077,6 +1085,37 @@ async function invitarEnSitio(cfg, sesion, mail, { permisos = [], nombre = "", a
   }
 }
 
+/* ── Crear en una colección SELLADA (13-dic-2026) ────────────────────────────
+   La única puerta para escribir en `calculos` de CasaYourte, que sigue en `selladas`
+   (Mauro: «Lo creas vos quiere decir vos claude»). Sólo CREA (no pisa ni lee lo que hay),
+   con los campos que dice `creaEnSellada`, `creadoPor: "Claude"` y `autorizado`: lo que dijo
+   Mauro en el chat. Sin copia en `_historial` porque no hay «antes» (como un aviso); deshacerlo
+   es de una persona, que lo archiva o lo borra en Cálculos. */
+function validarCreaSellada(cfg, coleccion, id, datos, autorizado) {
+  const campos_ = (cfg.creaEnSellada || {})[coleccion];
+  if (!campos_) return `${cfg.projectId} no deja crear en «${coleccion}»`;
+  if (!/^[A-Za-z0-9_-]{6,60}$/.test(String(id || ""))) return "el id: 6 a 60 letras, números, - o _";
+  if (!String(autorizado || "").trim()) return "falta --autorizado \"<lo que dijo Mauro>\"";
+  if (!datos || typeof datos !== "object" || Array.isArray(datos)) return "el contenido tiene que ser un objeto";
+  const malos = Object.keys(datos).filter((k) => !campos_.includes(k));
+  if (malos.length) return "campos que la regla no deja: " + malos.join(", ") + " (son: " + campos_.join(", ") + ")";
+  return "";
+}
+async function crearEnSellada(cfg, sesion, coleccion, id, datos, autorizado) {
+  const falta = validarCreaSellada(cfg, coleccion, id, datos, autorizado);
+  if (falta) return { ok: false, motivo: falta };
+  const cuerpo = { ...datos, creadoPor: "Claude", autorizado: String(autorizado).slice(0, 300) };
+  try {
+    await pedir(cfg, sesion, `/${coleccion}/${encodeURIComponent(id)}?currentDocument.exists=false`,
+      { method: "PATCH", body: JSON.stringify({ fields: campos(cuerpo) }), suave: true });
+    return { ok: true };
+  } catch (e) {
+    if (e.codigo === 409 || /ALREADY_EXISTS|already exists/i.test(e.message)) return { ok: false, motivo: "ya existe uno con ese id: no se pisa" };
+    if (e.codigo === 403 || /PERMISSION|insufficient/i.test(e.message)) return { ok: false, motivo: "las reglas dijeron que no (¿se publicó REGLAS.txt v15?)" };
+    return { ok: false, motivo: e.message };
+  }
+}
+
 /* Devuelve un documento a como estaba antes de un cambio del historial. Se
    restaura CRUDO —con los tipos de Firestore— y deja su propia entrada: un
    deshacer también se puede deshacer. */
@@ -1097,7 +1136,7 @@ async function deshacer(cfg, sesion, hid) {
   return e;
 }
 
-export { cuerpoFiltrado, filtroDe, HISTORIAL, deshacer, crearAviso, crearNuevo, invitarEnSitio, validarInvitacionSitio, fusionarRutas, rutaCampo, adondeAnota, contactoAviso, calendariosAirbnb, ponerCalendario, esIcsAirbnb, icsAirbnbParaSincronizar, guardiaEscritura, PROYECTOS, MAIL_COMPARTIDO, CLAVE_COMPARTIDA, MAIL_HEREDADO, CLAVE_HEREDADA, credenciales,
+export { cuerpoFiltrado, filtroDe, HISTORIAL, deshacer, crearAviso, crearNuevo, invitarEnSitio, validarInvitacionSitio, crearEnSellada, validarCreaSellada, fusionarRutas, rutaCampo, adondeAnota, contactoAviso, calendariosAirbnb, ponerCalendario, esIcsAirbnb, icsAirbnbParaSincronizar, guardiaEscritura, PROYECTOS, MAIL_COMPARTIDO, CLAVE_COMPARTIDA, MAIL_HEREDADO, CLAVE_HEREDADA, credenciales,
          entrar, entrarSuave, listar, leerUno, leerCrudo, escribir, fusionar, copiar, borrar, guardia, aFirestore, deFirestore };
 
 /* ── La línea de comandos ────────────────────────────────────────────────────*/
@@ -1181,6 +1220,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const r = await ponerCalendario(cfg, sesion, cab, null);
       console.log(`  ${r.cabanaId}: dirección quitada. Copia previa: ${r.historial || "—"}`);
     } else ex("subcomandos: (nada) | poner <cabaña> <VARIABLE> | quitar <cabaña>");
+
+  } else if (cmd === "crear-sellado") {
+    /* crear-sellado <coleccion> <id> <archivo.json> --autorizado "<lo que dijo Mauro>"  (sólo lo de `creaEnSellada`) */
+    const iA = args.indexOf("--autorizado"); let aut = "";
+    if (iA >= 0) { aut = String(args[iA + 1] || "").trim(); args.splice(iA, 2); }
+    const [coleccion, id, archivo] = args;
+    if (!coleccion || !id || !archivo) ex("uso: crear-sellado <coleccion> <id> <archivo.json> --autorizado \"…\"");
+    const r = await crearEnSellada(cfg, sesion, coleccion, id, JSON.parse(fs.readFileSync(archivo, "utf8")), aut);
+    if (!r.ok) ex(r.motivo);
+    console.log(`  creado ${coleccion}/${id} (sólo crear: no se lee ni se cambia desde acá)`);
 
   } else if (cmd === "deshacer") {
     const [hid] = args;
@@ -1272,6 +1321,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
                                    una captura o un audio, en <coleccion>/<id>/adjuntos/
       [--autorizado "<lo que dijo Mauro>"]   para crear o borrar donde la base lo
                                    pide (casayourte: los álbumes y sus fotos)
+    crear-sellado <coleccion> <id> <archivo.json> --autorizado "…"
+                                   sólo CREA en una sellada que lo permite
+                                   (casayourte: un proyecto de calculos)
     copiar <coleccion> <desde> <hacia>   un documento ENTERO sobre otro, con su
                                    copia previa (casayourte: sitio taller publicado
                                    es «Al sitio»)

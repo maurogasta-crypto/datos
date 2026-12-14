@@ -121,7 +121,7 @@ tienen cada una su cabecera con el porqué.
 ## Los bancos (se corren antes de subir lo que tocan)
 
 `pruebas-reglas.mjs` (reglas) · `pruebas/herramientas/` → `firestore`, `ronda`, `reservas`, `telefono`, `avisos`, `invitados`, `novedades`, `ingresos`,
-`analisis`, `extractos`, `grabaciones`, `notificaciones`, `facebook`, `latido`, `charla`, `consultas`, `desplegar` · `pruebas/` → `exportar`, `esquema`,
+`analisis`, `extractos`, `grabaciones`, `notificaciones`, `facebook`, `latido`, `charla`, `consultas`, `radar`, `desplegar` · `pruebas/` → `exportar`, `esquema`,
 `ojos`, `callmebot`, `errores`, `servidor`, `chat`, `paquete`, `placa`, `roli`, `reportes`, `trabajos` (la ronda por trabajos: formato, índice y cobertura) · `pruebas/panel/banco.mjs` (el panel entero; `npm install` una
 vez). Un banco que prueba lo que **NO** hace (no manda, no duplica, no sale) es el que no se afloja.
 
@@ -138,6 +138,7 @@ vez). Un banco que prueba lo que **NO** hace (no manda, no duplica, no sale) es 
 - **Avisos por WhatsApp** (`avisos.mjs`, `PROTOCOLO-AVISOS.md`): sólo a una persona del equipo que lo encendió, de a un contacto, tres por día como mucho,
   **nunca a huéspedes**; cada aviso queda también en el buzón de su base.
 - **La charla de las Pizarras** (`charla.mjs`): la ronda la lee y la escucha; no contesta ni guarda transcripciones; **limpiar sólo con `--autorizado`**.
+- **Radar de espacios para familias** (`radar.mjs`, trabajo `145-radar-familias`; 14-dic-2026, Mauro): una vez por semana la ronda busca en la web abierta, en 50 km de Canasvieiras, y deja **propuestas «deseo»** (exploración `radar-familias-canasvieiras`) que Mauro o Florencia aceptan o descartan; sin Facebook/Instagram, sin personas ni teléfonos, hasta 8 por corrida.
 - **Consultas de CasaYourte** (`consultas.mjs`): el agente prepara **borradores**, nunca le escribe a un cliente; criterio en la bodega.
 - **Roli**: `roli.html` + `roli.js` (actividades, compras, «Jugar hoy» colaborativo, preparación del adulto); su base privada `roli-467a4` y el sitio con
   login (`jugar.html`) viven en el repo `roli`. `roli-ronda.html` sólo redirige. Si cambia una palabra del firmware, cambia `roli.js` en la misma tanda.

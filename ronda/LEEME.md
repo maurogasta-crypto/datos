@@ -42,6 +42,7 @@ trabajo: está en el NUNCA de `TRASPASO.md` § 4. Después de la tabla, `## Crit
 | 120 | `120-plan-bandomaps.md` | harmonia | sólo la corrida de la mañana | Ejecutar |
 | 130 | `130-bandomaps-commits.md` | tocatoca | sólo la corrida de la mañana | Mirar |
 | 140 | `140-tiempos-propuestas.md` | tiempos | sólo la corrida de la mañana | Proponer |
+| 145 | `145-radar-familias.md` | tiempos | sólo la corrida de la mañana | Proponer |
 | 150 | `150-tiempos-auditoria.md` | tiempos | sólo la corrida de la mañana | Mirar |
 | 160 | `160-respaldo.md` | bodega | sólo la corrida de la mañana | Mirar |
 | 170 | `170-ingresos-familia.md` | tiempos | sólo la corrida de la mañana | Proponer |

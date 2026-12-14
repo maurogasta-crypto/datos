@@ -913,6 +913,7 @@ Y una trampa que ya casi pasa: `index.html` y `nucleo.js` piden
   |---|---|---|
   | `pruebas-reglas.mjs` | que `reglas.txt`, tal como está hoy, produzca reglas correctas — y que `claves` siga siendo de una sola persona | `node` a secas |
   | `pruebas/herramientas/firestore.mjs` | la herramienta de Firestore contra una nube de mentira: que la traducción de tipos no pierda datos, que un documento se pueda ACHICAR, y que lo sellado se frene antes de salir a la red, en las cuatro bases | `node` a secas |
+  | `pruebas/herramientas/radar.mjs` | el radar semanal de espacios para familias (50 km de Canasvieiras), 23 casos: que cada hallazgo lleve su fuente https, que caiga dentro del radio (por coordenadas o por el centro de un municipio, y entonces sin coordenadas), que no repita por id, título ni enlace, que no copie un teléfono ni un mail, que no pase de 8 por corrida, que corra una vez por semana y que sólo CREE propuestas | `node` a secas |
   | `pruebas/herramientas/ronda.mjs` | la ronda de apertura, 107 casos: que un reporte ya traído no vuelva, que dos bases con el mismo id no se confundan, que el semáforo no se rompa en rojo ni bloquee al propio chat, y —desde el § 2.1 octies— que QUÉ TOCAR AHORA elija lo mismo en dos sesiones distintas, descarte con el motivo al lado y nunca pase por arriba de la prioridad que puso Mauro | `node` a secas |
   | `pruebas/panel/banco.mjs` | este código, contra un DOM de verdad y un Firestore de mentira | `npm install` una vez, por `jsdom` |
 

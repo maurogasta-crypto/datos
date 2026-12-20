@@ -1734,7 +1734,7 @@ ok(api.idBoveda({ proyecto: "tiempos" }, { nombre: "FB TIEMPOS Clave" }) === "ac
 console.log("\n43 · el esquema: el plan de un sitio en pocos renglones (panel-34)");
 BASE.proyectos = {
   casaverde: { nombre: "Casa Verde", orden: 1, esquema: { fecha: "2026-10-03", resumen: "Reservas y avisos andando; falta cerrar dos decisiones.",
-    pasos: [{ titulo: "Notas en las reservas de Morini", quien: "mauro", riesgo: "alto", ids: ["casaverde:R10"] }],
+    pasos: [{ titulo: "Notas en las reservas de un cliente", quien: "mauro", riesgo: "alto", ids: ["casaverde:R10"] }],
     alertas: ["El zip de Netlify ahora lleva las luces de remate"] } },
   remate: { nombre: "remate", orden: 2 },
   panel: { nombre: "Panel", orden: 3, esquemaEcosistema: { fecha: "2026-10-03", alertas: ["Dos sitios tocan el mismo Netlify"] } }

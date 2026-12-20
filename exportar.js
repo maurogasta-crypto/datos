@@ -131,7 +131,7 @@ export function cabecera({ nivel, repos = [], ahora = new Date(), faltan = [] })
 }
 
 /* Lo que habla de reservas, huéspedes o clientes suele nombrar a una persona
-   («los 2 niños de Darío»): de esos pendientes y renglones de tanda sale sólo
+   («los 2 niños de Dante»): de esos pendientes y renglones de tanda sale sólo
    el título, sin el detalle. Mejor perder un detalle que exportar un huésped. */
 export const DE_PERSONAS = /reserv|hu[ée]sped|h[óo]spede|cliente|inquilin|arrendatari|consulta de|llegada|check-?in/i;
 const tomadaPor = (t) => !t ? "" : typeof t === "string" ? t : (t.chat || t.por || t.quien || "");

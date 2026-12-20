@@ -121,7 +121,7 @@ tienen cada una su cabecera con el porqué.
 ## Los bancos (se corren antes de subir lo que tocan)
 
 `pruebas-reglas.mjs` (reglas) · `pruebas/herramientas/` → `firestore`, `ronda`, `reservas`, `telefono`, `avisos`, `invitados`, `novedades`, `ingresos`,
-`analisis`, `extractos`, `grabaciones`, `notificaciones`, `facebook`, `latido`, `charla`, `consultas`, `radar`, `desplegar` · `pruebas/` → `exportar`, `esquema`,
+`analisis`, `extractos`, `grabaciones`, `notificaciones`, `facebook`, `latido`, `charla`, `consultas`, `radar`, `desplegar`, `privacidad` · `pruebas/` → `exportar`, `esquema`,
 `ojos`, `callmebot`, `errores`, `servidor`, `chat`, `paquete`, `placa`, `roli`, `reportes`, `trabajos` (la ronda por trabajos: formato, índice y cobertura) · `pruebas/panel/banco.mjs` (el panel entero; `npm install` una
 vez). Un banco que prueba lo que **NO** hace (no manda, no duplica, no sale) es el que no se afloja.
 
@@ -147,7 +147,7 @@ vez). Un banco que prueba lo que **NO** hace (no manda, no duplica, no sale) es 
 
 ## Protocolos (en `protocolos/`)
 
-`PROTOCOLO-GENERAL` (git, sesiones, estructura del `CLAUDE.md`) · `PROTOCOLO-SECRETOS` (qué secreto va dónde) · `PROTOCOLO-DESARROLLO` (reglamento técnico común;
+`PROTOCOLO-GENERAL` (git, sesiones, estructura del `CLAUDE.md`) · `PROTOCOLO-SECRETOS` (qué secreto va dónde) · `PROTOCOLO-PRIVACIDAD` (20-dic-2026: ningún dato que identifique a una persona en un repo público; datos de prueba inventados; búsqueda `herramientas/privacidad.mjs` antes de empujar) · `PROTOCOLO-DESARROLLO` (reglamento técnico común;
 § 4.10 la sonda de las reglas —léase antes de tocar reglas en CUALQUIER repo—, § 10 qué hereda una app nueva, § 13 cupos gratuitos) · `PROTOCOLO-INTERFAZ` (§ 14: mirar, hacer, profundizar) · `PROTOCOLO-AVISOS` · `PROTOCOLO-PLATA` · `PLAN-IDIOMAS-PAISES` (**pendiente**, 3-dic-2026: qué falta para registrar cada idioma en cada país en Paseo, Casa Verde y CasaYourte, en tandas) ·
 `ARQUITECTURA` (una app Timón con espacios, la Pizarra como cáscara, cada negocio en su app; **estado de cada etapa al final**) · `INTEGRACION` (el mapa: cada colección de cada base, su clase, adónde va, cómo se accede y cómo se ve en Timón; se lee antes de mudar un dato o mostrar algo de un negocio en Timón) · `ESTADO-DE-LOS-TRES` ·
 `ESTADO-ACTUAL` (versión de cada pieza). Son públicos a propósito: ni mails, ni UID, ni teléfonos.

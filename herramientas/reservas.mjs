@@ -125,7 +125,7 @@ export function paisDeTelefono(tel) {
 /* El código de una reserva de Airbnb (HM…), si aparece. */
 export const codigoAirbnb = (t) => ((limpiar(t).match(/\b(HM[A-Z0-9]{6,12})\b/) || [])[1] || "");
 
-/* El nombre que Airbnb dejó en `clienteNombre` («Airbnb · HMKAYYR3FJ Amparo»). */
+/* El nombre que Airbnb dejó en `clienteNombre` («Airbnb · HMPRUEBA02 Ana»). */
 export function nombreDeAirbnb(clienteNombre) {
   const t = limpiar(clienteNombre).replace(/^Airbnb\s*·?\s*/i, "").replace(/\bHM[A-Z0-9]{6,12}\b/, "").trim();
   return t;
@@ -169,7 +169,7 @@ export function faltantes(r, cliente, { grupo = null, hoy } = {}) {
 
 /* ── Los avisos de Airbnb (reservas-2, 29-sep-2026) ──────────────────────────
    Un aviso de Airbnb no trae el teléfono: trae el ANUNCIO y las FECHAS
-   («Natalia ha reservado «Loft en Canasvieiras…» para el periodo del 20 de
+   («Nadia Ejemplo ha reservado «Loft en Canasvieiras…» para el periodo del 20 de
    noviembre de 2026 al 22 de noviembre de 2026»). Se leen esas dos cosas. */
 const MES = { ene: 1, jan: 1, feb: 2, fev: 2, mar: 3, abr: 4, apr: 4, may: 5, mai: 5, jun: 6, jul: 7,
   ago: 8, aug: 8, sep: 9, set: 9, oct: 10, out: 10, nov: 11, dic: 12, dez: 12, dec: 12 };
@@ -401,7 +401,7 @@ export function planCompletar(r, cliente, cambios, { fuente = "mensaje", ahora =
       if (Object.keys(cam).length) { clienteCambios = cam; lineas.push("cliente completado: " + Object.entries(cam).map(([k, v]) => `${k} ${v}`).join(", ")); }
     }
   }
-  // Una reserva de Airbnb entra sólo con el código («Airbnb · HM2DNEZXSP»):
+  // Una reserva de Airbnb entra sólo con el código («Airbnb · HMPRUEBA01»):
   // se le agrega el nombre, conservando el código, que es con lo que se la
   // busca en Airbnb. Es lo que se ve en la lista de reservas de Casa Verde.
   const nombreNuevo = (clienteNuevo && clienteNuevo.nombre) || (clienteCambios && clienteCambios.nombre) || (c && c.nombre && limpiar(c.nombre));
@@ -618,8 +618,8 @@ async function revisarCli(arreglar) {
   } else if (l.length) console.log(`\n  Con --arreglar se escriben.`);
   // La IDA hacia Airbnb (reservas-10): lo que dejó la última sincronización
   // de Casa Verde en airbnb_estado/. OJO (18-oct): Airbnb CIERRA las fechas que
-  // importa pero no siempre las vuelve a publicar en su .ics —las de Darío y
-  // Ximena estaban tachadas en la app y no figuraban—, así que esto es un dato,
+  // importa pero no siempre las vuelve a publicar en su .ics —las de Dante y
+  // otra huésped estaban tachadas en la app y no figuraban—, así que esto es un dato,
   // no una alarma.
   try {
     const ida = await F.listar(cfg, sesion, "airbnb_estado");

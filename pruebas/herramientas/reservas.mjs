@@ -23,36 +23,36 @@ const titulo = (t) => console.log("\n" + t);
 
 // Datos con la forma de la base real (las marcas invisibles incluidas).
 const AIRBNB = { id: "a1", origen: "airbnb", estado: "confirmada", cabanaId: "c2", checkIn: "2027-01-03", checkOut: "2027-01-12",
-  clienteId: null, clienteNombre: "Airbnb · HMKAYYR3FJ Amparo Gualadupe", notas: "‪+54 342 516-5677‬", adultos: 5, ninos: 0, horaEntrada: "14:00" };
+  clienteId: null, clienteNombre: "Airbnb · HMPRUEBA02 Amalia Ejemplo", notas: "‪+54 342 999-0000‬", adultos: 5, ninos: 0, horaEntrada: "14:00" };
 const DIRECTA = { id: "d1", origen: "directa", estado: "confirmada", cabanaId: "c3", checkIn: "2026-12-20", checkOut: "2026-12-28",
-  clienteId: "cD", clienteNombre: "Darío Américo Morini", notas: "Hay 2 niños en esta reserva", adultos: 4, ninos: 0, horaEntrada: "14:00" };
-const CLI_D = { id: "cD", nombre: "Darío Américo Morini", telefono: "+54 9 3547 55-1234", pais: "Argentina" };
+  clienteId: "cD", clienteNombre: "Dante Ezequiel Prueba", notas: "Hay 2 niños en esta reserva", adultos: 4, ninos: 0, horaEntrada: "14:00" };
+const CLI_D = { id: "cD", nombre: "Dante Ezequiel Prueba", telefono: "+54 9 3547 99-1234", pais: "Argentina" };
 
 titulo("Los teléfonos y los códigos");
 prueba("las marcas invisibles de Airbnb/WhatsApp no rompen nada", () => {
   assert.equal(limpiar("‪+54 342‬"), "+54 342");
-  assert.equal(digitos("⁦+55 (32) 99926-4723⁩"), "553299926472" + "3");
+  assert.equal(digitos("⁦+55 (32) 99999-4723⁩"), "553299999472" + "3");
 });
 prueba("un teléfono se encuentra dentro de un texto, y un número corto no es un teléfono", () => {
-  assert.equal(telefonoEn("llamame al ‪+54 351 246-8459‬ gracias"), "+54 351 246-8459");
+  assert.equal(telefonoEn("llamame al ‪+54 351 999-8459‬ gracias"), "+54 351 999-8459");
   assert.equal(telefonoEn("somos 4 adultos y 2 niños"), "");
   assert.equal(telefonoEn("099 123 456"), "099 123 456");
 });
 prueba("el mismo teléfono con y sin el 9 o el código de país es el mismo", () => {
-  assert.ok(mismoTelefono("+54 9 342 516-5677", "3425165677"));
-  assert.ok(!mismoTelefono("+54 342 516-5677", "+54 342 516-9999"));
+  assert.ok(mismoTelefono("+54 9 342 999-0000", "3429990000"));
+  assert.ok(!mismoTelefono("+54 342 999-0000", "+54 342 516-9999"));
   assert.ok(!mismoTelefono("1234", "1234"));
 });
 prueba("el país sale del prefijo, y sin + no se adivina", () => {
   assert.equal(paisDeTelefono("+598 99 123 456"), "Uruguay");
-  assert.equal(paisDeTelefono("+54 342 516-5677"), "Argentina");
-  assert.equal(paisDeTelefono("+55 32 99926-4723"), "Brasil");
+  assert.equal(paisDeTelefono("+54 342 999-0000"), "Argentina");
+  assert.equal(paisDeTelefono("+55 32 99999-4723"), "Brasil");
   assert.equal(paisDeTelefono("342 516 5677"), "");
 });
 prueba("el código de Airbnb y el nombre que dejó el sincronizador", () => {
-  assert.equal(codigoAirbnb("tu reserva HMKAYYR3FJ está confirmada"), "HMKAYYR3FJ");
-  assert.equal(nombreDeAirbnb("Airbnb · HMKAYYR3FJ Amparo Gualadupe"), "Amparo Gualadupe");
-  assert.equal(nombreDeAirbnb("Airbnb · HM34N3C4W8"), "");
+  assert.equal(codigoAirbnb("tu reserva HMPRUEBA02 está confirmada"), "HMPRUEBA02");
+  assert.equal(nombreDeAirbnb("Airbnb · HMPRUEBA02 Amalia Ejemplo"), "Amalia Ejemplo");
+  assert.equal(nombreDeAirbnb("Airbnb · HMPRUEBA03"), "");
 });
 
 titulo("Lo que le falta a una reserva");
@@ -71,7 +71,7 @@ prueba("la hora de llegada se pide sólo cuando faltan tres semanas o menos", ()
   assert.ok(!faltantes({ ...DIRECTA, horaEntrada: "18:00" }, CLI_D, { hoy: "2026-12-05" }).some((x) => x.campo === "llegada"));
 });
 prueba("un nombre con «?» es dudoso aunque tenga cliente", () => {
-  assert.ok(faltantes({ ...DIRECTA, clienteNombre: "Alejandro? Uruguay" }, { nombre: "Alejandro? Uruguay", telefono: "1" }, {}).some((x) => x.campo === "nombre"));
+  assert.ok(faltantes({ ...DIRECTA, clienteNombre: "Alberto? Uruguay" }, { nombre: "Alberto? Uruguay", telefono: "1" }, {}).some((x) => x.campo === "nombre"));
 });
 prueba("un acuerdo en cero avisa que falta el precio", () => {
   assert.ok(faltantes(DIRECTA, CLI_D, { grupo: { total: 0 } }).some((x) => x.campo === "precio"));
@@ -80,15 +80,15 @@ prueba("un acuerdo en cero avisa que falta el precio", () => {
 titulo("A qué reserva se refiere un chat");
 const RS = [AIRBNB, DIRECTA, { ...DIRECTA, id: "d2", cabanaId: "c2" }, { ...AIRBNB, id: "vieja", checkOut: "2026-01-01" }];
 prueba("por el teléfono del título del chat (WhatsApp sin agendar)", () => {
-  const v = vincular({ chat: "+54 9 342 516-5677", textos: ["hola, llegamos a las 19"] }, RS, [CLI_D], "2026-12-01");
+  const v = vincular({ chat: "+54 9 342 999-0000", textos: ["hola, llegamos a las 19"] }, RS, [CLI_D], "2026-12-01");
   assert.equal(v.reserva.id, "a1"); assert.ok(v.por.includes("teléfono"));
 });
 prueba("por el nombre (una notificación de Airbnb con el nombre del huésped)", () => {
-  const v = vincular({ chat: "Amparo", textos: ["¿hay toallas?"] }, RS, [CLI_D], "2026-12-01");
+  const v = vincular({ chat: "Amalia", textos: ["¿hay toallas?"] }, RS, [CLI_D], "2026-12-01");
   assert.equal(v.reserva.id, "a1");
 });
 prueba("las dos cabañas del mismo cliente son UNA estadía, no un empate", () => {
-  const v = vincular({ chat: "Darío Morini", textos: [] }, RS, [CLI_D], "2026-12-01");
+  const v = vincular({ chat: "Dante Prueba", textos: [] }, RS, [CLI_D], "2026-12-01");
   assert.equal(v.reserva.clienteId, "cD"); assert.equal(v.todas.length, 2);
 });
 prueba("un chat que no se parece a nada no se vincula, y lo dice", () => {
@@ -96,7 +96,7 @@ prueba("un chat que no se parece a nada no se vincula, y lo dice", () => {
   assert.equal(v.reserva, null); assert.ok(v.motivo);
 });
 prueba("una reserva que ya terminó hace días no se toma, y una anulada tampoco", () => {
-  const v = vincular({ chat: "Amparo", textos: [] }, [{ ...AIRBNB, checkOut: "2026-11-01" }, { ...AIRBNB, id: "x", estado: "anulada" }], [], "2026-12-01");
+  const v = vincular({ chat: "Amalia", textos: [] }, [{ ...AIRBNB, checkOut: "2026-11-01" }, { ...AIRBNB, id: "x", estado: "anulada" }], [], "2026-12-01");
   assert.equal(v.reserva, null);
 });
 
@@ -118,28 +118,28 @@ prueba("el anuncio de Airbnb se reconoce por una palabra del nombre de la cabañ
   assert.equal(cabanaDeAnuncio("Casa linda en la playa", CABS), null);
 });
 prueba("una consulta o una solicitud no son una reserva; «ha reservado» sí", () => {
-  assert.ok(esConfirmacion("Natalia ha reservado «Loft…»"));
-  assert.ok(!esConfirmacion("A Natalia le gustaría reservar tu espacio"));
+  assert.ok(esConfirmacion("Nadia Ejemplo ha reservado «Loft…»"));
+  assert.ok(!esConfirmacion("A Nadia Ejemplo le gustaría reservar tu espacio"));
   assert.ok(!esConfirmacion("Nueva consulta para una reserva"));
 });
 prueba("una reserva confirmada que Casa Verde no tiene se avisa como NUEVA, con fechas y cabaña", () => {
-  const v = vincular({ chat: "Nueva reserva confirmada", textos: ["Natalia ha reservado «Loft en Canasvieiras cerquita de la playa» para el periodo del 20 de noviembre de 2026 al 22 de noviembre de 2026 (2 noches)."] },
+  const v = vincular({ chat: "Nueva reserva confirmada", textos: ["Nadia Ejemplo ha reservado «Loft en Canasvieiras cerquita de la playa» para el periodo del 20 de noviembre de 2026 al 22 de noviembre de 2026 (2 noches)."] },
     RS, [CLI_D], "2026-09-29", CABS);
   assert.equal(v.reserva, null);
   assert.deepEqual(v.nueva, { desde: "2026-11-20", hasta: "2026-11-22", cabanaId: "c2" });
 });
 prueba("y cuando ya entró, el mismo aviso se vincula por fechas y alojamiento", () => {
   const NAT = { id: "n1", origen: "airbnb", estado: "confirmada", cabanaId: "c2", checkIn: "2026-11-20", checkOut: "2026-11-22", clienteId: null, clienteNombre: "Airbnb · HMABCDEF12" };
-  const v = vincular({ chat: "20–22 nov • Loft en Canasvieiras cerquita de la playa: Natalia", textos: ["¿A qué hora es el check-in?"] }, [...RS, NAT], [CLI_D], "2026-09-29", CABS);
+  const v = vincular({ chat: "20–22 nov • Loft en Canasvieiras cerquita de la playa: Nadia Ejemplo", textos: ["¿A qué hora es el check-in?"] }, [...RS, NAT], [CLI_D], "2026-09-29", CABS);
   assert.equal(v.reserva.id, "n1"); assert.ok(v.por.includes("fechas y alojamiento"));
   // La misma fecha en OTRA cabaña no es ésta.
   assert.equal(vincular({ chat: "20–22 nov • Loft", textos: [] }, [{ ...NAT, cabanaId: "c1" }], [], "2026-09-29", CABS).reserva, null);
 });
 
-titulo("Lo que trae el importador de Airbnb (el caso de Natalia)");
+titulo("Lo que trae el importador de Airbnb (el caso de Nadia Ejemplo)");
 const NATI = { id: "n1", origen: "airbnb", estado: "confirmada", cabanaId: "c2", checkIn: "2026-11-20", checkOut: "2026-11-22",
-  clienteId: null, clienteNombre: "Airbnb · HM2DNEZXSP", adultos: 2, ninos: 0, horaEntrada: "14:00",
-  notas: "Reservation URL: https://www.airbnb.com/hosting/reservations/details/HM2DNEZXSP\\nPhone Number (Last 4 Digits): 2041",
+  clienteId: null, clienteNombre: "Airbnb · HMPRUEBA01", adultos: 2, ninos: 0, horaEntrada: "14:00",
+  notas: "Reservation URL: https://www.airbnb.com/hosting/reservations/details/HMPRUEBA01\\nPhone Number (Last 4 Digits): 2041",
   historial: [{ autorNombre: "Sync Airbnb", cambio: "importada desde Airbnb" }] };
 prueba("los últimos 4 dígitos del teléfono salen de las notas del calendario", () => {
   assert.equal(ultimos4(NATI.notas), "2041");
@@ -151,13 +151,13 @@ prueba("los 2 adultos del importador se marcan como no confirmados; si alguien l
   assert.ok(!faltantes({ ...NATI, adultos: 4 }, null, {}).some((x) => x.campo === "personas"));
 });
 prueba("al darle cliente a una de Airbnb, el título suma el nombre y CONSERVA el código", () => {
-  const p = planCompletar(NATI, null, { cliente: { nombre: "Natalia" } });
-  assert.equal(p.reserva.clienteNombre, "Airbnb · HM2DNEZXSP Natalia");
+  const p = planCompletar(NATI, null, { cliente: { nombre: "Nadia Ejemplo" } });
+  assert.equal(p.reserva.clienteNombre, "Airbnb · HMPRUEBA01 Nadia Ejemplo");
   // Si ya tiene nombre, no se toca.
-  assert.equal(planCompletar({ ...NATI, clienteNombre: "Airbnb · HM2DNEZXSP Nati" }, null, { cliente: { nombre: "Natalia" } }).reserva.clienteNombre, undefined);
+  assert.equal(planCompletar({ ...NATI, clienteNombre: "Airbnb · HMPRUEBA01 Nati" }, null, { cliente: { nombre: "Nadia Ejemplo" } }).reserva.clienteNombre, undefined);
 });
 prueba("un teléfono que termina en esos 4 dígitos apunta a esa reserva", () => {
-  const v = vincular({ chat: "+55 48 99123-2041", textos: ["oi, chegamos às 16h"] }, [NATI], [], "2026-10-01", []);
+  const v = vincular({ chat: "+55 48 99999-2041", textos: ["oi, chegamos às 16h"] }, [NATI], [], "2026-10-01", []);
   assert.equal(v.reserva.id, "n1"); assert.ok(v.por.includes("últimos 4 del teléfono"));
 });
 
@@ -174,9 +174,9 @@ prueba("se listan las que no se leyeron; lo anotado en leidas.json no vuelve", (
 
 titulo("Completar: lo que sí y lo que NO");
 prueba("de un mensaje de Airbnb: crea el cliente con el país del prefijo, y la llegada", () => {
-  const p = planCompletar(AIRBNB, null, { cliente: { nombre: "Amparo Gualadupe", telefono: "‪+54 342 516-5677‬" }, llegada: "19:30" }, { fuente: "Airbnb", ahora: "2026-12-20T10:00:00Z" });
-  assert.equal(p.clienteNuevo.nombre, "Amparo Gualadupe");
-  assert.equal(p.clienteNuevo.telefono, "+54 342 516-5677");
+  const p = planCompletar(AIRBNB, null, { cliente: { nombre: "Amalia Ejemplo", telefono: "‪+54 342 999-0000‬" }, llegada: "19:30" }, { fuente: "Airbnb", ahora: "2026-12-20T10:00:00Z" });
+  assert.equal(p.clienteNuevo.nombre, "Amalia Ejemplo");
+  assert.equal(p.clienteNuevo.telefono, "+54 342 999-0000");
   assert.equal(p.clienteNuevo.pais, "Argentina");
   assert.equal(p.clienteNuevo.llegoPor, "airbnb");
   assert.equal(p.reserva.llegadaEstimada, "19:30");
@@ -195,12 +195,12 @@ prueba("un campo inventado tampoco pasa", () => {
   assert.ok(/no es un campo/.test(p.rechazados[0]));
 });
 prueba("lo que escribió una persona en el cliente no se pisa; lo vacío o dudoso sí se completa", () => {
-  const p = planCompletar(DIRECTA, CLI_D, { cliente: { nombre: "Dario M.", email: "d@x.com", telefono: "3547551234" } });
+  const p = planCompletar(DIRECTA, CLI_D, { cliente: { nombre: "Dante P.", email: "d@x.com", telefono: "3547991234" } });
   assert.deepEqual(p.clienteCambios, { email: "d@x.com" });
   assert.ok(p.rechazados.some((r) => /cliente\.nombre: ya dice/.test(r)));
   assert.ok(!p.rechazados.some((r) => /telefono/.test(r)), "el mismo teléfono escrito distinto no es un conflicto");
-  const q = planCompletar(DIRECTA, { nombre: "Alejandro? Uruguay" }, { cliente: { nombre: "Alejandro Pérez" } });
-  assert.deepEqual(q.clienteCambios, { nombre: "Alejandro Pérez" });
+  const q = planCompletar(DIRECTA, { nombre: "Alberto? Uruguay" }, { cliente: { nombre: "Alberto Ejemplo" } });
+  assert.deepEqual(q.clienteCambios, { nombre: "Alberto Ejemplo" });
 });
 prueba("niños y adultos: enteros razonables; una hora tiene que ser una hora", () => {
   const p = planCompletar(DIRECTA, CLI_D, { ninos: 2, adultos: 0, llegada: "a la tarde" });
@@ -251,8 +251,8 @@ prueba("cantidades y horas raras rebotan", () => {
   for (const k of ["bebes", "llegada", "contacto.canal", "contacto.idioma", "contacto.telefono"]) assert.ok(p.rechazados.some((x) => x.startsWith(k)), k);
 });
 prueba("el teléfono del chat va al contacto de la reserva Y a la ficha del cliente que no lo tiene", () => {
-  const cli = { id: "cN", nombre: "Natalia" };
-  const r = { ...AIRBNB, clienteId: "cN", clienteNombre: "Airbnb · HM2DNEZXSP Natalia" };
+  const cli = { id: "cN", nombre: "Nadia Ejemplo" };
+  const r = { ...AIRBNB, clienteId: "cN", clienteNombre: "Airbnb · HMPRUEBA01 Nadia Ejemplo" };
   const p = planCompletar(r, cli, { contacto: { telefono: "+55 48 99912-3456", canal: "whatsapp", idioma: "pt" } });
   assert.equal(p.reserva.contacto.telefono, "+55 48 99912-3456");
   assert.equal(p.reserva.contacto.canal, "whatsapp");
@@ -261,11 +261,11 @@ prueba("el teléfono del chat va al contacto de la reserva Y a la ficha del clie
   assert.equal(p.clienteCambios.pais, "Brasil");
 });
 prueba("un teléfono de contacto distinto al que ya está no se pisa; el mismo escrito distinto no es conflicto", () => {
-  const r = { ...DIRECTA, contacto: { telefono: "+54 9 3547 55-1234", canal: "whatsapp", idioma: "" } };
+  const r = { ...DIRECTA, contacto: { telefono: "+54 9 3547 99-1234", canal: "whatsapp", idioma: "" } };
   assert.ok(planCompletar(r, CLI_D, { contacto: { telefono: "+54 11 5555-0000" } }).rechazados.some((x) => /contacto.telefono/.test(x)));
-  const p = planCompletar(r, CLI_D, { contacto: { telefono: "3547551234", idioma: "es" } });
+  const p = planCompletar(r, CLI_D, { contacto: { telefono: "3547991234", idioma: "es" } });
   assert.deepEqual(p.rechazados, []);
-  assert.deepEqual(p.reserva.contacto, { telefono: "+54 9 3547 55-1234", canal: "whatsapp", idioma: "es" });
+  assert.deepEqual(p.reserva.contacto, { telefono: "+54 9 3547 99-1234", canal: "whatsapp", idioma: "es" });
 });
 prueba("sin teléfono en ningún lado, faltantes pide pedírselo; con el de contacto, no falta", () => {
   const r = { ...AIRBNB, notas: "sin nada" };
@@ -283,11 +283,11 @@ prueba("la llegada ya sabida (en llegadaEstimada) no se vuelve a pedir", () => {
   assert.ok(!faltantes({ ...DIRECTA, llegadaEstimada: "20:00" }, CLI_D, { hoy: "2026-12-05" }).some((x) => x.campo === "llegada"));
 });
 prueba("vincular devuelve el teléfono del chat sólo si la reserva no lo tiene; si el chat es agendado, lo dice", () => {
-  const r = { ...AIRBNB, id: "n1", clienteNombre: "Airbnb · HM2DNEZXSP Natalia", notas: "Phone Number (Last 4 Digits): 3456", checkIn: "2026-11-20", checkOut: "2026-11-22" };
-  const v = vincular({ app: "whatsapp", chat: "+55 48 99912-3456", textos: ["Oi, sou a Natalia"] }, [r], [], "2026-10-01");
+  const r = { ...AIRBNB, id: "n1", clienteNombre: "Airbnb · HMPRUEBA01 Nadia Ejemplo", notas: "Phone Number (Last 4 Digits): 3456", checkIn: "2026-11-20", checkOut: "2026-11-22" };
+  const v = vincular({ app: "whatsapp", chat: "+55 48 99912-3456", textos: ["Oi, sou a Nadia Ejemplo"] }, [r], [], "2026-10-01");
   assert.equal(v.reserva.id, "n1");
   assert.equal(v.telefono, "+55 48 99912-3456");
-  const v2 = vincular({ app: "whatsapp", chat: "Natalia Airbnb", textos: ["Oi"] }, [r], [], "2026-10-01");
+  const v2 = vincular({ app: "whatsapp", chat: "Nadia Ejemplo Airbnb", textos: ["Oi"] }, [r], [], "2026-10-01");
   assert.equal(v2.reserva.id, "n1"); assert.equal(v2.telefono, ""); assert.equal(v2.agendado, true);
   const v3 = vincular({ app: "whatsapp", chat: "+55 48 99912-3456", textos: [] }, [{ ...r, contacto: { telefono: "+55 48 99912-3456" } }], [], "2026-10-01");
   assert.equal(v3.telefono, "");
@@ -304,19 +304,19 @@ prueba("entran las confirmadas de los próximos 3 días que no se avisaron; un a
   assert.deepEqual(l.map((g) => g.map((r) => r.id)), [["g1", "g2"], ["a"]]);   // por fecha y cabaña
 });
 prueba("el aviso lleva nombre, cuándo, cabañas, gente, lo que falta y el enlace — y NO el teléfono", () => {
-  const r = LL({ id: "r1", clienteNombre: "Airbnb · HM2DNEZXSP Natalia", clienteId: null, notas: "+55 48 99912-3456", bebes: 1, mascotas: "perro",
+  const r = LL({ id: "r1", clienteNombre: "Airbnb · HMPRUEBA01 Nadia Ejemplo", clienteId: null, notas: "+55 48 99912-3456", bebes: 1, mascotas: "perro",
     pedidos: [{ texto: "cuna", estado: "pendiente" }, { texto: "x", estado: "resuelto" }] });
   const t = avisoDeLlegada([r], { cabanas: [{ id: "c2", nombre: { es: "Loft con terraza" } }], hoy: "2026-10-01" });
-  assert.ok(t.includes("llega Natalia mañana"), t);
+  assert.ok(t.includes("llega Nadia Ejemplo mañana"), t);
   assert.ok(t.includes("Loft con terraza · 2 noches · 2 adultos + 1 bebé + mascota · 1 pedido"), t);
   assert.ok(t.includes("a qué hora llegan"), t);
   assert.ok(t.endsWith("https://casaverdecanas.com.br/interno/llegada.html?r=r1"), t);
   assert.ok(!/\d{4}/.test(t.replace(/https:\S+/, "")), "ningún número largo fuera del enlace");
 });
 prueba("con teléfono y llegada sabidos, el aviso no pide nada", () => {
-  const t = avisoDeLlegada([LL({ clienteId: "cD", clienteNombre: "Darío", llegadaEstimada: "20:00" })], { clientes: [CLI_D], hoy: "2026-09-25" });
+  const t = avisoDeLlegada([LL({ clienteId: "cD", clienteNombre: "Dante", llegadaEstimada: "20:00" })], { clientes: [CLI_D], hoy: "2026-09-25" });
   assert.ok(!t.includes("Falta"), t);
-  assert.ok(t.includes("llega Darío Américo Morini el vie 02/10"), t);
+  assert.ok(t.includes("llega Dante Ezequiel Prueba el vie 02/10"), t);
 });
 prueba("cuándo: hoy, mañana, o el día con fecha", () => {
   assert.equal(cuandoLlega("2026-10-02", "2026-10-02"), "hoy");
@@ -325,7 +325,7 @@ prueba("cuándo: hoy, mañana, o el día con fecha", () => {
 });
 
 prueba("proponer: un cambio de fechas se propone, con el choque a la vista y un id estable", () => {
-  const r = { id: "R1", clienteNombre: "Airbnb · HM2 Natalia", cabanaId: "c2", checkIn: "2026-11-20", checkOut: "2026-11-22", estado: "confirmada", adultos: 2 };
+  const r = { id: "R1", clienteNombre: "Airbnb · HM2 Nadia Ejemplo", cabanaId: "c2", checkIn: "2026-11-20", checkOut: "2026-11-22", estado: "confirmada", adultos: 2 };
   const otras = [r, { id: "X", cabanaId: "c2", estado: "confirmada", checkIn: "2026-11-28", checkOut: "2026-11-30" },
     { id: "Y", cabanaId: "c2", estado: "anulada", checkIn: "2026-11-27", checkOut: "2026-11-29" }];
   const p = planPropuesta(r, { checkIn: "2026-11-27", checkOut: "2026-11-29", adultos: 2 }, { fuente: "mail", otras, ahora: "2026-10-18T00:00:00Z" });
@@ -353,7 +353,7 @@ prueba("proponer: la plata no, llenar un vacío no, fechas al revés no, y anula
 prueba("revisar: la disponibilidad y la limpieza tienen que decir lo mismo que la reserva", () => {
   const hoy = "2026-10-18";
   const reservas = [
-    { id: "N", clienteNombre: "Natalia", cabanaId: "c2", checkIn: "2026-11-27", checkOut: "2026-11-29", estado: "confirmada" },
+    { id: "N", clienteNombre: "Nadia Ejemplo", cabanaId: "c2", checkIn: "2026-11-27", checkOut: "2026-11-29", estado: "confirmada" },
     { id: "A", clienteNombre: "Anulada", cabanaId: "c1", checkIn: "2026-12-01", checkOut: "2026-12-03", estado: "anulada" },
     { id: "V", clienteNombre: "Vieja", cabanaId: "c1", checkIn: "2026-09-01", checkOut: "2026-09-03", estado: "confirmada" },
     { id: "B", clienteNombre: "Bien", cabanaId: "c3", checkIn: "2026-12-10", checkOut: "2026-12-12", estado: "confirmada" },
@@ -389,7 +389,7 @@ prueba("revisar: el espejo dice de dónde vino la reserva, para que Airbnb no re
   assert.deepEqual(l.map((x) => x.datos && x.datos.origen), ["airbnb"]);
 });
 
-prueba("los huéspedes de un acuerdo son el máximo a la vez, no la suma (Darío: 8 + 2, no 14 + 4)", () => {
+prueba("los huéspedes de un acuerdo son el máximo a la vez, no la suma (Dante: 8 + 2, no 14 + 4)", () => {
   const rs = [{ checkIn: "2026-12-20", checkOut: "2026-12-28", adultos: 4 },
     { checkIn: "2026-12-20", checkOut: "2026-12-28", adultos: 4, ninos: 2 },
     { checkIn: "2026-12-28", checkOut: "2026-12-30", adultos: 6, ninos: 2 }];

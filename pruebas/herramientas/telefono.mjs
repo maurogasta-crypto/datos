@@ -920,10 +920,10 @@ prueba("si no puede leer notificaciones, dice CUÁL paso falta, en una línea co
 
 prueba("los mensajes de Airbnb también entran, marcados como airbnb, y su resumen no", () => {
   const m = W.mensajesDe([
-    { packageName: "com.airbnb.android", title: "Amparo", content: "Llegamos a las 19:30, somos 5", when: "11:00" },
+    { packageName: "com.airbnb.android", title: "Ana", content: "Llegamos a las 19:30, somos 5", when: "11:00" },
     { packageName: "com.airbnb.android", title: "Airbnb", content: "Tenés 2 mensajes nuevos", when: "11:01" },
     { packageName: "com.airbnb.android.otra", title: "Otra", content: "no", when: "11:02" }]);
-  assert.deepEqual(m.map((x) => [x.app, x.chat]), [["airbnb", "Amparo"]]);
+  assert.deepEqual(m.map((x) => [x.app, x.chat]), [["airbnb", "Ana"]]);
 });
 
 prueba("lo ya visto no se manda dos veces, aunque la app le cambie la hora", () => {

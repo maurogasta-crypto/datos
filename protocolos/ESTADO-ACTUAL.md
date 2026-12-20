@@ -155,7 +155,7 @@ Montevideo; la de la mañana es la completa, las otras dos son extra). En cada
 una, sin preguntar: prueba que el 13C escucha (`latido.mjs`), lee el mail de
 Casa Verde (Airbnb, Facebook de alquiler —que trae el enlace exacto de la
 publicación—, Parairnos y lo directo; sólo leer) de la casilla de Mauro,
-maurogasta@gmail.com, desde el 1-nov-2026 —hasta el 31-oct era la de Florencia,
+la casilla de Mauro, desde el 1-nov-2026 —hasta el 31-oct era la de Florencia,
 que ahora le reenvía lo de Casa Verde con un filtro—, completa
 lo que FALTA en las reservas y prepara las respuestas de los pedidos de
 Facebook y los borradores de los huéspedes. **Lo que CAMBIA un dato que ya

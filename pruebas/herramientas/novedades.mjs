@@ -18,7 +18,7 @@ const prueba = (n, f) => { try { f(); pasadas++; console.log("  ✓ " + n); }
 
 const HOY = "2026-10-01";
 const CAB = [{ id: "c1", nombre: { es: "Cabaña con vista al bosque" } }, { id: "c2", nombre: "Loft con terraza" }];
-const R = (id, ci, co, extra = {}) => ({ id, estado: "confirmada", checkIn: ci, checkOut: co, cabanaId: "c2", clienteNombre: "Airbnb · HM2DNEZXSP Natalia", ...extra });
+const R = (id, ci, co, extra = {}) => ({ id, estado: "confirmada", checkIn: ci, checkOut: co, cabanaId: "c2", clienteNombre: "Airbnb · HMPRUEBA01 Nadia Ejemplo", ...extra });
 const base = { cabanas: CAB, reservas: [R("r1", "2026-11-20", "2026-11-22")], actividades: [], reportes: [], mensajes: [] };
 
 prueba("la primera corrida anota todo y no manda nada", () => {
@@ -29,14 +29,14 @@ prueba("la primera corrida anota todo y no manda nada", () => {
 prueba("pero un check-in de mañana que existía en la primera corrida se avisa en la segunda", () => {
   const d = { ...base, reservas: [R("m", "2026-10-02", "2026-10-05")] };
   const v = armarNovedades(d, null, HOY).visto;
-  assert.deepEqual(armarNovedades(d, v, HOY).items.map((i) => i.texto), ["Llega mañana: Natalia · Loft con terraza"]);
+  assert.deepEqual(armarNovedades(d, v, HOY).items.map((i) => i.texto), ["Llega mañana: Nadia Ejemplo · Loft con terraza"]);
 });
 prueba("una reserva nueva se avisa una vez, sin el código de Airbnb", () => {
   const v = armarNovedades(base, null, HOY).visto;
   const d = { ...base, reservas: [...base.reservas, R("r2", "2026-12-01", "2026-12-05")] };
   const r = armarNovedades(d, v, HOY);
   assert.equal(r.items.length, 1);
-  assert.match(r.items[0].texto, /^Reserva nueva: Natalia · Loft con terraza · 01\/12–05\/12$/);
+  assert.match(r.items[0].texto, /^Reserva nueva: Nadia Ejemplo · Loft con terraza · 01\/12–05\/12$/);
   assert.equal(armarNovedades(d, r.visto, HOY).items.length, 0, "la segunda vez no");
 });
 prueba("una anulada o una que ya se fue no es reserva nueva", () => {
@@ -49,8 +49,8 @@ prueba("check-in y check-out de hoy y mañana, una vez cada uno", () => {
   const v = armarNovedades(d, null, "2026-09-20").visto;          // ya conocidas como reservas
   const r = armarNovedades(d, v, HOY);
   const t = r.items.map((i) => i.texto);
-  assert.ok(t.includes("Llega hoy: Natalia · Loft con terraza"), t.join(" | "));
-  assert.ok(t.includes("Sale mañana: Natalia · Loft con terraza"), t.join(" | "));
+  assert.ok(t.includes("Llega hoy: Nadia Ejemplo · Loft con terraza"), t.join(" | "));
+  assert.ok(t.includes("Sale mañana: Nadia Ejemplo · Loft con terraza"), t.join(" | "));
   assert.ok(!t.some((x) => /03\/10|pasado/.test(x)), "la de pasado mañana todavía no");
   assert.equal(armarNovedades(d, r.visto, HOY).items.length, 0, "no se repite");
 });
@@ -85,8 +85,8 @@ prueba("mensajes: por chat, sólo los que llegaron después del último aviso, y
   const v = { ...vistoVacio(), mensajesHasta: "2026-09-30T10:00:00Z" };
   const d = { ...base, mensajes: [
     { app: "whatsapp", chat: "Flor Brasil", texto: "hola", captado: "2026-09-30T09:00:00Z" },
-    { app: "airbnb", chat: "Natalia", texto: "a qué hora?", captado: "2026-09-30T11:00:00Z" },
-    { app: "airbnb", chat: "Natalia", texto: "gracias", captado: "2026-09-30T11:05:00Z" },
+    { app: "airbnb", chat: "Nadia Ejemplo", texto: "a qué hora?", captado: "2026-09-30T11:00:00Z" },
+    { app: "airbnb", chat: "Nadia Ejemplo", texto: "gracias", captado: "2026-09-30T11:05:00Z" },
     { app: "whatsapp", chat: "CasaVerde Notificaciones", texto: "🔧 Claude · Casa Verde", captado: "2026-09-30T12:00:00Z" }] };
   const r = armarNovedades(d, v, HOY);
   const m = r.items.filter((i) => i.clase === "mensajes");
@@ -94,20 +94,20 @@ prueba("mensajes: por chat, sólo los que llegaron después del último aviso, y
   assert.equal(r.visto.mensajesHasta, "2026-09-30T12:00:00Z");
 });
 prueba("lo que trae plata, teléfonos o mails en el dato sale limpio", () => {
-  assert.equal(limpiarParaAviso("Pagar R$ 450 a Juan +55 48 99926-4723"), "Pagar [monto] a Juan …723");
+  assert.equal(limpiarParaAviso("Pagar R$ 450 a Juan +55 48 99999-4723"), "Pagar [monto] a Juan …723");
   assert.equal(limpiarParaAviso("escribile a juan@ejemplo.com"), "escribile a [mail]");
   assert.equal(limpiarParaAviso("Podrías ganar 637,94 R$ si hospedas"), "Podrías ganar [monto] si hospedas");
   assert.equal(limpiarParaAviso("x".repeat(80)).length, 60);
 });
 prueba("el texto armado pasa el control de avisos.mjs, aunque el dato venga sucio", () => {
   const items = [{ clase: "tarea", texto: "Tarea nueva: " + limpiarParaAviso("Cobrar 300 reales al +598 99 123 456") },
-                 { clase: "reserva", texto: "Reserva nueva: Natalia · Loft · 20/11–22/11" }];
+                 { clase: "reserva", texto: "Reserva nueva: Nadia Ejemplo · Loft · 20/11–22/11" }];
   const v = validarTexto(textoNovedades(items));
   assert.ok(v.ok, v.motivos.join("; "));
 });
 prueba("sólo Airbnb, y se cuenta sin nombrar (el «chat» puede ser un título con plata); WhatsApp no entra", () => {
   const d = { ...base, mensajes: [
-    { app: "airbnb", chat: "Podrías ganar 637,94 R$ si hospedas a Natalia", captado: "2026-09-30T11:00:00Z" },
+    { app: "airbnb", chat: "Podrías ganar 637,94 R$ si hospedas a Nadia Ejemplo", captado: "2026-09-30T11:00:00Z" },
     { app: "whatsapp", chat: "Flor Brasil", captado: "2026-09-30T11:01:00Z" }] };
   const t = armarNovedades(d, { ...vistoVacio(), mensajesHasta: "2026-09-30T10:00:00Z" }, HOY).items
     .filter((i) => i.clase === "mensajes").map((i) => i.texto);
@@ -117,7 +117,7 @@ prueba("los pedidos de alquiler de Facebook se cuentan aparte, sin nombrar a nad
   const d = { ...base, mensajes: [
     { app: "facebook", chat: "Aluguel Floripa", texto: "Ana: busco aluguel em Canasvieiras", captado: "2026-09-30T11:00:00Z" },
     { app: "facebook", chat: "Canasvieiras alquileres", texto: "alquiler enero", captado: "2026-09-30T11:02:00Z" },
-    { app: "airbnb", chat: "Natalia", captado: "2026-09-30T11:01:00Z" }] };
+    { app: "airbnb", chat: "Nadia Ejemplo", captado: "2026-09-30T11:01:00Z" }] };
   const t = armarNovedades(d, { ...vistoVacio(), mensajesHasta: "2026-09-30T10:00:00Z" }, HOY).items
     .filter((i) => i.clase === "mensajes").map((i) => i.texto);
   assert.deepEqual(t, ["Mensajes nuevos de Airbnb: 1", "Pedidos de alquiler en Canasvieiras (Facebook): 2"]);

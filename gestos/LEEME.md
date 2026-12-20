@@ -10,7 +10,7 @@ que se cruzaron el 2026-09-10:
 1. `harmonia:H1` — nadie sabe con qué cuenta de Vercel se despliega Harmonía, y
    Mauro es *colaborador* de ese repositorio, no dueño, así que no puede
    averiguarlo. De ahí salió la decisión de la **incubadora**: este tipo de app
-   se desarrolla en un repositorio de la cuenta `maurogasta@gmail.com`.
+   se desarrolla en un repositorio de la cuenta de Mauro (ver `fichas/`).
 2. Un agente **no puede crear un repositorio en `maurogasta-crypto`**: la sesión
    se autentica como `casaverdecanas-blip`, y `maurogasta-crypto` es una cuenta
    de usuario, no una organización. Crear el repo lo tiene que hacer Mauro.

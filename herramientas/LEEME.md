@@ -186,7 +186,7 @@ node herramientas/reservas.mjs llegadas [--dias N] [--bodega <dir>] [--enviar --
 ```
 
 El archivo dice de dónde salió y qué completar:
-`{"fuente": "WhatsApp de Amparo", "cliente": {"nombre", "telefono", "email",
+`{"fuente": "WhatsApp de Ana", "cliente": {"nombre", "telefono", "email",
 "pais", "idioma"}, "adultos": 5, "ninos": 1, "bebes": 1, "mascotas": "1 perrita",
 "llegada": "19:30", "contacto": {"telefono", "canal", "idioma"}, "pedidos":
 ["cuna"], "nota": "…"}`.
@@ -216,10 +216,10 @@ cambió y deja la IDA en `airbnb_estado/`; las direcciones salen de
 `config/airbnb` por la puerta de `firestore.mjs` y nunca se imprimen.
 Una consulta o una solicitud no son una reserva y no se marcan.
 
-**Las reservas de Airbnb entran con el código solo** (`Airbnb · HM2DNEZXSP`) y
+**Las reservas de Airbnb entran con el código solo** (`Airbnb · HMPRUEBA01`) y
 con 2 adultos de relleno: `estado` avisa que falta confirmar cuántos son, y al
 darle cliente, el título suma el nombre **conservando el código**
-(`Airbnb · HM2DNEZXSP Natalia`), también en su acuerdo. Del calendario sale
+(`Airbnb · HMPRUEBA01 Nadia Ejemplo`), también en su acuerdo. Del calendario sale
 además `ultimos4`, los últimos 4 dígitos del teléfono, que confirman un
 teléfono que llega por otro lado. Las **capturas de Airbnb** que sube el
 teléfono se leen en la sesión (son imágenes) y se anotan con `--leida`.

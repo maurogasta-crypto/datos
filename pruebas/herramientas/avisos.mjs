@@ -58,10 +58,10 @@ const bodega = () => fs.mkdtempSync(path.join(os.tmpdir(), "bodega-avisos-"));
 
 titulo("El texto");
 await prueba("un aviso corto con un enlace a un sitio del ecosistema pasa", () => {
-  assert.ok(validarTexto("Llega Natalia mañana. Ficha: https://casaverdecanas.com.br/interno/llegada.html?r=abc12345678").ok);
+  assert.ok(validarTexto("Llega Nadia Ejemplo mañana. Ficha: https://casaverdecanas.com.br/interno/llegada.html?r=abc12345678").ok);
 });
 await prueba("un teléfono no pasa, con o sin espacios", () => {
-  assert.ok(!validarTexto("Llamala al +55 48 99926-4723").ok);
+  assert.ok(!validarTexto("Llamala al +55 48 99999-4723").ok);
   assert.ok(!validarTexto("su número es 099123456").ok);
 });
 await prueba("un identificador largo DENTRO de un enlace no cuenta como teléfono", () => {
@@ -86,15 +86,15 @@ await prueba("vacío y demasiado largo no pasan, y el motivo dice qué hacer", (
 });
 await prueba("el aviso de llegada de reservas.mjs pasa el mismo control", () => {
   const t = avisoDeLlegada([{ id: "Rz8Kq1234567890", estado: "confirmada", cabanaId: "c1", checkIn: "2026-10-02",
-    checkOut: "2026-10-05", adultos: 2, clienteNombre: "Natalia" }], { cabanas: [{ id: "c1", nombre: "Colibrí" }], hoy: "2026-10-01" });
+    checkOut: "2026-10-05", adultos: 2, clienteNombre: "Nadia Ejemplo" }], { cabanas: [{ id: "c1", nombre: "Colibrí" }], hoy: "2026-10-01" });
   const v = validarTexto(t);
   assert.ok(v.ok, v.motivos.join("; "));
 });
 
 await prueba("al mandarlo, el aviso de llegada no repite «Casa Verde» debajo del encabezado", () => {
-  const t = textoParaEnviar("🏡 Casa Verde · llega Natalia mañana\nColibrí · 3 noches");
-  assert.equal(t.split("\n")[0], "Llega Natalia mañana");
-  assert.equal(armarMensaje("casaverde", "llegada", t).split("\n")[1], "Llega Natalia mañana");
+  const t = textoParaEnviar("🏡 Casa Verde · llega Nadia Ejemplo mañana\nColibrí · 3 noches");
+  assert.equal(t.split("\n")[0], "Llega Nadia Ejemplo mañana");
+  assert.equal(armarMensaje("casaverde", "llegada", t).split("\n")[1], "Llega Nadia Ejemplo mañana");
 });
 
 titulo("El mensaje que llega");

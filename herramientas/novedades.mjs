@@ -57,7 +57,7 @@ export function limpiarParaAviso(t, largo = 60) {
   return s.length > largo ? s.slice(0, largo - 1).trimEnd() + "…" : s;
 }
 
-/* Del título de Airbnb «Airbnb · HMXXXX Natalia» queda «Natalia». */
+/* Del título de Airbnb «Airbnb · HMXXXX Nadia Ejemplo» queda «Nadia Ejemplo». */
 const nombreHuesped = (r) => limpiarParaAviso(String(r.clienteNombre || "").replace(/^airbnb\s*·\s*/i, "")
   .replace(/\bHM[A-Z0-9]{6,}\b/g, "").trim() || "sin nombre", 30);
 

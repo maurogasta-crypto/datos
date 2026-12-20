@@ -1,5 +1,10 @@
 # panel de datos
 
+> **⚠ Desde el 20-dic-2026 este repo es sólo la COPIA PUBLICADA del sitio.** La fuente (sitio, herramientas, ronda, protocolos) es
+> `maurogasta-crypto/datos-taller`, PRIVADO: se trabaja ahí (en `/home/user/datos2`) y el sitio se publica acá con
+> `node herramientas/publicar-sitio.mjs copiar`. **No se edita este repo a mano.** Lo que todavía está acá además del sitio
+> (herramientas, protocolos, documentación) quedó viejo y se saca en la etapa 2.
+
 Tablero personal de Mauro: **qué está pendiente en cada proyecto, quién lo tiene
 que hacer y cómo fue cambiando**, más un lugar para los datos sensibles que no
 pueden estar en ningún repositorio ni en ningún chat.

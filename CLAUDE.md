@@ -1,5 +1,10 @@
 # panel de datos — CLAUDE.md
 
+> **⚠ Desde el 20-dic-2026 este repo es sólo la COPIA PUBLICADA del sitio.** La fuente (sitio, herramientas, ronda, protocolos) es
+> `maurogasta-crypto/datos-taller`, PRIVADO: se trabaja ahí (en `/home/user/datos2`) y el sitio se publica acá con
+> `node herramientas/publicar-sitio.mjs copiar`. **No se edita este repo a mano.** Lo que todavía está acá además del sitio
+> (herramientas, protocolos, documentación) quedó viejo y se saca en la etapa 2.
+
 > **Reglas cortas desde el 15-nov-2026** (plan «Timón», etapa 2 de `protocolos/ARQUITECTURA.md`). Acá está **qué se hace**. El **porqué**, las
 > fechas, los errores que costaron y las palabras de Mauro están en **`HISTORIA.md`** (el `CLAUDE.md` anterior, completo). Si una regla de
 > acá parece caprichosa, buscala ahí antes de deshacerla: casi todas costaron un error.

@@ -88,3 +88,46 @@ personales, teléfonos, nombres de huéspedes y códigos de Airbnb en los bancos
 2. Nombres de pila de huéspedes en la documentación y los bancos de `casaverdecanas` y `pizarra`; la búsqueda
    con `PRIV_NOMBRES` los encuentra.
 3. Limpiar el historial de los repos públicos (punto 5).
+
+## 8. Los secretos del negocio (20-dic-2026)
+
+Mauro: «me interesa que tampoco aparezcan los secretos del negocio, como técnicas de cálculo, formas de trabajo
+específicas, ideas en desarrollo, etc. que pueden vulnerar el potencial comercial del proyecto».
+
+**En un repo público queda sólo lo que el sitio necesita para andar**, con textos genéricos. Lo demás va a un repo
+**privado**:
+
+| Va al privado | Ejemplos |
+|---|---|
+| La documentación del proyecto | `README` largos con la historia de cada tanda, `HISTORIA.md`, `CONTEXTO.md`, los libros de `interno/`, guías |
+| Las técnicas y el código que las calcula | geometría, despieces, tornillería, criterios de presupuesto, prompts de la IA |
+| Las formas de trabajo y las ideas en desarrollo | planes, propuestas, estrategias de precios, procesos internos |
+| La historia escrita en comentarios | los registros de versiones dentro de `sw.js` y de cada archivo |
+
+Si el código con know-how tiene que correr en el navegador, **se sirve desde la base con sesión** (como
+`codigo/` de CasaYourte, que carga `codigo.js`), no desde el repo público. Un comentario en lo público dice **qué
+hace** el código, no **cómo se llegó** ni **por qué conviene** al negocio.
+
+Lo que se publica **a propósito** sigue público: los textos del sitio, las páginas de cada oferta y lo que se
+liberó con licencia (el doble techo, CC BY-SA 4.0).
+
+**Hecho el 20-dic-2026 en CasaYourte:** `README` (largo), `HISTORIA`, `CONTEXTO` y `GUIA-ANDROID` se mudaron a
+`casayourtePrivado/documentacion/`; en el público quedan un `README` corto, `CLAUDE.md` (que apunta allá) y
+`REGLAS.txt`; la historia de `sw.js` salió del archivo. El código del cálculo ya estaba en la base.
+
+**Lo que sigue, por orden de valor comercial:**
+
+1. **CasaYourte, el código que todavía está en el sitio:** `calculo.html` (≈180 KB, con criterios de despiece y
+   presupuesto), `presupuestos.js`, `carpeta.js`, `propuesta.html` y la hoja `octogono.html` → a `codigo/` de la
+   base, como la geometría. Es una mudanza grande: se hace en tandas, con sus bancos.
+2. **Casa Verde:** `interno/CASAVERDEDOCUMENTACION.md` (≈520 KB: procesos, tarifas, MEI, obras), `HISTORIA`,
+   `CONTEXTO` y los comentarios de historia del código → repo privado. La cuenta de tarifas (`tarifas-core.js`)
+   tiene que seguir pública porque el sitio la usa; la estrategia de precios no.
+3. **Rematetaller:** `interno/REMATETALLER-DOCUMENTACION.md`, `HISTORIA`, `LUCES.md` y `interno/prompt-libretas.md`
+   (el prompt de la IA) → privado.
+4. **`datos`, Pizarra y Tiempos:** sus protocolos y planes describen cómo se trabaja; **cuidado** con `datos`: la
+   ronda lee `TRASPASO.md`, `ronda/` y `protocolos/` desde este repo, así que mudarlos obliga a que la ronda tenga
+   también el privado.
+5. **El historial de git** de cada repo público (punto 5): sin limpiarlo, lo mudado se sigue pudiendo leer.
+
+Para los proyectos que no tienen repo privado propio hace falta uno (lo crea Mauro).

@@ -130,4 +130,17 @@ liberó con licencia (el doble techo, CC BY-SA 4.0).
    también el privado.
 5. **El historial de git** de cada repo público (punto 5): sin limpiarlo, lo mudado se sigue pudiendo leer.
 
-Para los proyectos que no tienen repo privado propio hace falta uno (lo crea Mauro).
+Para los proyectos que no tienen repo privado propio está **`maurogasta-crypto/documentacion`** (privado, creado por
+Mauro el 20-dic-2026), con una carpeta por proyecto.
+
+**Hecho el 20-dic-2026 (puntos 2 a 4, salvo `datos`):**
+- **Casa Verde** → `documentacion/casaverde/`: `CASAVERDEDOCUMENTACION.md`, `HISTORIA`, `CONTEXTO` y `SW-HISTORIA.md` (la historia
+  de `interno/sw.js`, que queda en `cv2-shell-v172` sin ella). `tarifas-core.js` sigue público.
+- **Rematetaller** → `documentacion/remate/`: `REMATETALLER-DOCUMENTACION.md`, `HISTORIA`, `LUCES.md`, `REPORTES.md` y
+  `prompt-libretas.md`; los textos de `luces.html` y `documentos.html` que los nombraban dicen ahora «documentación privada».
+- **Pizarra y Tiempos** → `documentacion/pizarra/` y `documentacion/tiempos/`: el `README` largo (el de Pizarra trae «La firma»
+  del APK), `HISTORIA` y `CONTEXTO`; en el público, un `README` corto.
+- En cada público, el `CLAUDE.md` apunta al privado y dice que la documentación **no vuelve**. Si cambia el código, la
+  documentación del privado sube en la misma tanda.
+
+**Queda:** el punto 1 (código de CasaYourte), `datos` (decisión de Mauro: la ronda lo lee) y el historial de git (punto 5).

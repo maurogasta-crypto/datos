@@ -153,8 +153,12 @@ const PROYECTOS = {
        pagos), que el cliente abre con su cuenta en cliente.html. El agente la lee y la crea o completa, con
        copia en `_historial`; CREAR una pide la autorización de Mauro (`conAutorizacion`): sale hacia un
        cliente. Lleva los mails de quien la abre: no se copia entera a un chat. */
+    /* `codigo` (20-dic-2026, REGLAS.txt v16): el código del cálculo (calculo-geo, calculo-3d, pieza3d, octogono),
+       que dejó el repo público. La fuente vive en el repo PRIVADO casayourtePrivado y su herramienta
+       `subir-codigo.mjs` lo escribe acá (con copia en `_historial`, nunca borra) y en las copias
+       `carpetas/<id>/codigo` y `entregas/<token>/codigo` (crearlas ahí pide `--autorizado`, como la carpeta). */
     colecciones: ["sitio", "albums", "usuarios", "reportes", "consultas",
-                  "presupuestos", "proveedores", "presupuesto_pedidos", "entregas", "carpetas", "_historial"],
+                  "presupuestos", "proveedores", "presupuesto_pedidos", "entregas", "carpetas", "codigo", "_historial"],
     /* `calculos`: datos de clientes y medidas de obra, y detrás costos,
        márgenes y tarifas — lo que el CLAUDE.md del proyecto prohíbe publicar.
        `invitaciones`: mails de gente que todavía no entró.

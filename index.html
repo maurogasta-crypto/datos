@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Panel</title>
-<link rel="stylesheet" href="estilos.css?v=estilos-15">
+<link rel="stylesheet" href="estilos.css?v=estilos-16">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <!-- hoja-1 (8-nov-2026): la estética de la página del plan de BandoMaps, para todo el panel. Va al final de los estilos, así manda. -->
@@ -565,7 +565,7 @@ import {
   doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp, firebaseConfig
 } from "./firebase-init.js?v=init-6";
 
-P.PANEL = "panel-59";
+P.PANEL = "panel-60";
 
 /* ═══════════════════════════════════════════════════════════
    EL TABLERO
@@ -651,6 +651,7 @@ async function entrarAlPanel() {
   pintarReglas();
   contarPidenAcceso();
   await leer();
+  revisarSiToca();
 }
 
 /* ---------- la puerta ---------- */
@@ -690,7 +691,7 @@ function irA(vista) {
      números salen de `pendientes`, y marcar un pendiente como hecho en el
      medio los cambia. Repintar es barato — no hay lectura nueva, es el mismo
      arreglo que ya tiene el tablero. */
-  if (vista === "sitios") pintarSitios();
+  if (vista === "sitios") { pintarSitios(); revisarSiToca(); }
   if (vista === "puerta") pintarPersonas();
   $("nav").querySelectorAll("button").forEach((x) =>
     x.setAttribute("aria-pressed", String(x.dataset.v === vista)));
@@ -955,6 +956,7 @@ function aplicarSitio() {
   if (!$("v-sitios").classList.contains("hide")) pintarSitios();
   if (tandasLeidas) pintarTandas();
   if (fichasLeidas) pintarFichas();
+  revisarSiToca();
 }
 $("cual-app").addEventListener("change", aplicarSitio);
 
@@ -1325,10 +1327,11 @@ function pintarTeToca() {
      escribe el panel, en vez de leer una frase que alguien tecleó al revisar.
      El día que se escribían a mano, el 2026-09-14, esta lista y el tablero
      dijeron cosas distintas del mismo hecho. */
-  const sinPublicar = PROYECTOS.filter((p) => {
-    if (APP && p.id !== APP) return false;
-    return estadoReglas(p).mal;
-  });
+  /* panel-60: TODOS_PROY y no PROYECTOS, que deja afuera a los sitios que viven dentro de otro. */
+  const sinPublicar = TODOS_PROY.filter((p) => (!APP || deApp(p.id) === APP) && estadoReglas(p).mal);
+  /* En el ecosistema completo, siempre a la vista cuándo se revisaron y el botón. */
+  const revisar = !APP && conReglas().length ? '<div class="tt-fila"><div class="tt-que"><b>' + (sinPublicar.length ? "Revisar las reglas de nuevo" : "Reglas: ninguna para actualizar") + "</b><span>"
+    + P.esc(cuandoReviso()) + "</span></div>" + botonRevisar() + "</div>" : "";
   const preguntas = mios.filter(sinResponder).length;
   const esperan = mios.filter((p) => abierto(p) && p.quien !== "claude" && !esGuiaP(p)).length;
   const ch = choques();
@@ -1336,7 +1339,7 @@ function pintarTeToca() {
   if (!PENDIENTES.length && !PROYECTOS.length) { caja.innerHTML = ""; return; }
   if (!ch.length && !sinPublicar.length && !preguntas && !esperan) {
     caja.innerHTML = '<div class="tarj"><p class="gris" style="margin:0">'
-      + "<b>Nada te está esperando.</b> Lo que queda abierto lo hago yo.</p></div>";
+      + "<b>Nada te está esperando.</b> Lo que queda abierto lo hago yo.</p>" + revisar + "</div>";
     return;
   }
 
@@ -1355,10 +1358,11 @@ function pintarTeToca() {
     h += '<div class="tt-fila tt-mal"><div class="tt-que"><b>'
       + sinPublicar.length + (sinPublicar.length === 1 ? " base tiene" : " bases tienen")
       + " las reglas sin publicar</b><span>"
-      + sinPublicar.map((p) => P.esc(p.nombre || p.id)).join(" · ")
+      + sinPublicar.map((p) => P.esc((p.nombre || p.id) + ": " + estadoReglas(p).chip)).join(" · ")
       + "</span></div>"
       + '<button class="btn" data-tt="sitios">Ir</button></div>';
   }
+  h += revisar;
   /* panel-54 (etapa 7b): las tres decisiones de arriba de la cola, acá mismo,
      con sus opciones si las traen. El total sigue abajo como puerta a la cola. */
   const decidir = paraDecidir(mios);
@@ -1391,6 +1395,7 @@ function pintarTeToca() {
 }
 
 $("te-toca").addEventListener("click", (e) => {
+  if (e.target.closest("[data-revisar-todas]")) { revisarReglas(conReglas(), true, true); return; }
   /* panel-54: una opción de «Para decidir» contesta con un toque; «Otra
      respuesta…» abre el pendiente para escribirla con sus palabras. */
   const dec = e.target.closest("[data-decidir]");
@@ -2053,12 +2058,12 @@ $("lista").addEventListener("click", (e) => {
 $("lista").addEventListener("click", (e) => {
   const cp = e.target.closest("[data-reglas]");
   if (cp) {
-    const pr = PROYECTOS.find((x) => x.id === cp.dataset.reglas);
+    const pr = TODOS_PROY.find((x) => x.id === cp.dataset.reglas);
     if (pr) copiarReglasDe(pr, cp);
     return;
   }
   const co = e.target.closest("[data-comprobar]");
-  if (co) { const pr = PROYECTOS.find((x) => x.id === co.dataset.comprobar); if (pr) comprobarVivo(pr, co); return; }
+  if (co) { const pr = TODOS_PROY.find((x) => x.id === co.dataset.comprobar); if (pr) comprobarVivo(pr, co); return; }
   const pu = e.target.closest("[data-publicadas]");
   if (pu) {
     const pr = PROYECTOS.find((x) => x.id === pu.dataset.publicadas);
@@ -3246,6 +3251,7 @@ async function bajarReglasDe(pr) {
         .split(MARCA_MIA).join(mio)
         .split(MARCA_MIA_VIEJA).join(mio)
         .split(MARCA_AGENTE).join(agente || SIN_AGENTE),
+      crudo: texto,   // el del repositorio, con los marcadores: el sello se calcula sobre éste
       propia: false,
       armada: true,
       sinAgente: !agente
@@ -3370,41 +3376,115 @@ async function marcarPublicadas(pr, pendienteId, boton) {
 const SONDA = () => import("./reglas-sonda.js?v=sonda-1");
 async function selloDeTexto(texto) { try { const s = (await SONDA()).leerSello(texto); return s ? s.sello : ""; } catch { return ""; } }
 const PREGUNTADO = new Set();
+/* Le pregunta a UNA base y deja `pr.acceso` al día. Devuelve "sin-sonda", "sin-senal" o el `vivo`. No pinta ni avisa: eso es de quien llama.
+   `conArchivo`: baja las reglas del repositorio (si no, usa el sello ya conocido). `siempre`: escribe aunque la respuesta sea la misma. */
+async function preguntarReglas(pr, conArchivo, siempre) {
+  const S = await SONDA(), a = pr.acceso || {}, previo = a.vivo || {};
+  let sello = (a.repo && a.repo.sello) || previo.sello || "", alDia = previo.selloAlDia, m = null;
+  if (conArchivo || !sello) {
+    const armado = (await bajarReglasDe(pr)), texto = esPropia(pr) ? await bajarPlantilla() : armado.crudo || armado.texto;
+    m = medirReglas(armado.texto);
+    const s = S.leerSello(texto);
+    if (!s) {
+      if (((a.repo || {}).huella) !== m.huella) await anotarRepo(pr, m);
+      return "sin-sonda";
+    }
+    sello = s.sello; alDia = S.selloAlDia(texto);
+  }
+  const si = await S.sondear(a.base, sello);
+  if (si === null) return "sin-senal";
+  const vivo = { al: Date.now(), por: "panel", sello, version: sello.slice(0, sello.lastIndexOf("-")), selloAlDia: alDia !== false, publicada: si, anterior: "", anteriorSello: "",
+    // si el agente entra lo prueba la ronda (con su cuenta); se conserva mientras sea el mismo sello
+    agente: previo.sello === sello ? (previo.agente ?? null) : null };
+  if (!si) {
+    const viejo = previo.sello && previo.sello !== sello ? (previo.publicada ? previo.sello : previo.anteriorSello) : previo.anteriorSello;
+    if (viejo && await S.sondear(a.base, viejo)) { vivo.anterior = viejo.slice(0, viejo.lastIndexOf("-")); vivo.anteriorSello = viejo; }
+  }
+  const acceso = { ...a, vivo };
+  if (m) acceso.repo = { ...m, sello, visto: P.hoy() };
+  if (si) acceso.publicado = { ...(acceso.repo || a.publicado || {}), fecha: (a.publicado && a.publicado.huella === (acceso.repo || {}).huella && a.publicado.fecha) || P.hoy() };
+  acceso.estado = si ? "publicada" : "sin publicar";
+  const igual = previo.sello === sello && previo.publicada === si && (previo.anterior || "") === vivo.anterior && (previo.selloAlDia !== false) === vivo.selloAlDia
+    && (!m || (a.repo || {}).huella === m.huella);
+  pr.acceso = acceso;
+  if (siempre || !igual) await setDoc(doc(db, "proyectos", pr.id), { acceso }, { merge: true });
+  return vivo;
+}
 async function comprobarVivo(pr, boton) {
-  const a = pr.acceso || {};
-  if (!a.base) return;
+  if (!(pr.acceso || {}).base) return;
   const antes = boton ? boton.textContent : "";
   if (boton) { boton.disabled = true; boton.textContent = "Preguntando…"; }
   try {
-    const S = await SONDA();
-    let sello = (a.repo && a.repo.sello) || (a.vivo && a.vivo.sello) || "", alDia = a.vivo ? a.vivo.selloAlDia : undefined, m = null;
-    if (boton || !sello) {
-      const texto = esPropia(pr) ? await bajarPlantilla() : (await bajarReglasDe(pr)).texto;
-      const s = S.leerSello(texto);
-      if (!s) { if (boton) P.aviso("Las reglas de este sitio todavía no tienen la sonda: se sabe sólo por «Ya las publiqué».", "error"); return; }
-      sello = s.sello; alDia = S.selloAlDia(texto); m = medirReglas(esPropia(pr) ? (await bajarReglasDe(pr)).texto : texto);
-    }
-    const si = await S.sondear(a.base, sello);
-    if (si === null) { if (boton) P.aviso("No pude preguntarle a la base (¿sin señal?).", "error"); return; }
-    const previo = a.vivo || {};
-    const vivo = { al: Date.now(), por: "panel", sello, version: sello.slice(0, sello.lastIndexOf("-")), selloAlDia: alDia !== false, publicada: si, anterior: "", anteriorSello: "",
-      // si el agente entra lo prueba la ronda (con su cuenta); se conserva mientras sea el mismo sello
-      agente: previo.sello === sello ? (previo.agente ?? null) : null };
-    if (!si) {
-      const viejo = previo.sello && previo.sello !== sello ? (previo.publicada ? previo.sello : previo.anteriorSello) : previo.anteriorSello;
-      if (viejo && await S.sondear(a.base, viejo)) { vivo.anterior = viejo.slice(0, viejo.lastIndexOf("-")); vivo.anteriorSello = viejo; }
-    }
-    const acceso = { ...a, vivo };
-    if (m) acceso.repo = { ...m, sello, visto: P.hoy() };
-    if (si) acceso.publicado = { ...(acceso.repo || a.publicado || {}), fecha: (a.publicado && a.publicado.huella === (acceso.repo || {}).huella && a.publicado.fecha) || P.hoy() };
-    acceso.estado = si ? "publicada" : "sin publicar";
-    await setDoc(doc(db, "proyectos", pr.id), { acceso }, { merge: true });
-    pr.acceso = acceso;
-    if (boton) P.aviso(si ? "Publicada la " + vivo.version + ", comprobado en la base." : "En la base NO está la " + vivo.version + (vivo.anterior ? ": está la " + vivo.anterior + "." : "."), si ? "" : "error");
+    const vivo = await preguntarReglas(pr, !!boton, true);
+    if (vivo === "sin-sonda") { if (boton) { P.aviso("Las reglas de este sitio todavía no tienen la sonda: se sabe sólo por «Ya las publiqué».", "error"); repintarReglas(); } return; }
+    if (vivo === "sin-senal") { if (boton) P.aviso("No pude preguntarle a la base (¿sin señal?).", "error"); return; }
+    if (boton) P.aviso(vivo.publicada ? "Publicada la " + vivo.version + ", comprobado en la base." : "En la base NO está la " + vivo.version + (vivo.anterior ? ": está la " + vivo.anterior + "." : "."), vivo.publicada ? "" : "error");
     repintarReglas();
   } catch (e) {
     if (boton) P.aviso("No se pudo comprobar: " + P.explicar(e), "error");
   } finally { if (boton) { boton.disabled = false; boton.textContent = antes; } }
+}
+/* ── TODAS JUNTAS (panel-60, 23-dic-2026) ────────────────────────────────
+   Mauro: «un botón para actualizar la revisión de las reglas en todos los repositorios […] que muestre automáticamente cuál de los
+   repositorios tiene reglas para actualizar». Se baja el archivo de cada repositorio y se le pregunta a cada base, todas a la vez. Corre sola
+   al estar en «Ecosistema completo» (a lo sumo cada 15 minutos por aparato), con el botón, y —sólo lo que falta, sin volver a bajar nada—
+   al volver de la consola. Una base sin sonda se compara con lo último que Mauro marcó, y la pantalla lo dice.
+   Uso: unos 300 KB y una docena de pedidos por revisión; escribe en la base sólo si algo cambió. */
+const conReglas = () => TODOS_PROY.filter((p) => p.acceso && p.acceso.base && tieneReglas(p));
+const CADA = 15 * 60 * 1000, REVISION = { enCurso: false, hechas: 0, total: 0, al: 0, errores: {} };
+try { REVISION.al = Number(localStorage.getItem("panel.reglas.al")) || 0; } catch (e) {}
+async function revisarReglas(lista, conArchivo, siempre) {
+  if (REVISION.enCurso || !lista.length) return;
+  Object.assign(REVISION, { enCurso: true, hechas: 0, total: lista.length });
+  pintarEcoReglas();
+  await Promise.all(lista.map(async (pr) => {
+    try { const v = await preguntarReglas(pr, conArchivo, siempre); if (v === "sin-senal") REVISION.errores[pr.id] = "la base no contestó"; else delete REVISION.errores[pr.id]; }
+    catch (e) { REVISION.errores[pr.id] = P.explicar(e); }
+    REVISION.hechas++; pintarEcoReglas();
+  }));
+  REVISION.enCurso = false;
+  if (conArchivo && lista.some((p) => !REVISION.errores[p.id])) { REVISION.al = Date.now(); try { localStorage.setItem("panel.reglas.al", String(REVISION.al)); } catch (e) {} }
+  pintarEcoReglas();
+  if (!APP && !$("v-sitios").classList.contains("hide")) pintarSitios();
+}
+/* Sola, cuando se mira el ecosistema completo. */
+function revisarSiToca() {
+  if (!APP && document.visibilityState !== "hidden" && Date.now() - REVISION.al > CADA) return revisarReglas(conReglas(), true, false);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") return;
+  const faltan = conReglas().filter((p) => estadoReglas(p).mal && ((p.acceso.vivo || {}).sello || (p.acceso.repo || {}).sello));
+  if (Date.now() - REVISION.al > CADA && !APP) revisarSiToca(); else revisarReglas(faltan, false, false);
+});
+/* Sólo los pedazos de reglas: esto corre solo, y no puede redibujar una pantalla donde alguien está escribiendo. */
+function pintarEcoReglas() {
+  const c = $("eco-reglas"); if (c) c.innerHTML = cuerpoEcoReglas();
+  pintarTeToca();
+}
+const cuandoReviso = () => REVISION.enCurso ? "Revisando: " + REVISION.hechas + " de " + REVISION.total + "…"
+  : REVISION.al ? "Revisado " + new Date(REVISION.al).toLocaleString("es-UY", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).replace(/\.$/, "") + "." : "Todavía no se revisó en este aparato.";
+const botonRevisar = (clase) => '<button class="btn ' + (clase || "") + '" data-revisar-todas' + (REVISION.enCurso ? " disabled" : "") + ">" + (REVISION.enCurso ? "Revisando…" : "Revisar todas") + "</button>";
+const tieneSonda = (p) => !!((p.acceso.vivo || {}).sello || (p.acceso.repo || {}).sello);
+/* Una base con las reglas para actualizar: qué le falta y los botones para hacerlo ahí mismo. */
+function filaDeReglas(p) {
+  const e = estadoReglas(p), a = p.acceso || {}, puede = a.base && tieneReglas(p);
+  return '<div class="eco-regla"><b>' + P.esc(p.nombre || p.id) + '</b> <span class="sit-chip mal">' + P.esc(e.chip) + "</span>"
+    + (queEspera(e) ? '<div class="ft-nota">' + P.esc(queEspera(e)) + "</div>" : "")
+    + (!puede ? "" : '<div class="fila-btn"><button class="btn p" data-reglas="' + P.esc(p.id) + '" data-pend="">Copiar para publicar</button>'
+    + '<a class="btn" target="_blank" rel="noopener" href="' + P.esc(consolaDeReglas(a.base)) + '">Abrir la consola</a>'
+    + (tieneSonda(p) ? '<button class="btn" data-comprobar="' + P.esc(p.id) + '">Comprobar</button>' : '<button class="btn" data-publicadas="' + P.esc(p.id) + '" data-pend="">Ya las publiqué</button>') + "</div>")
+    + "</div>";
+}
+function cuerpoEcoReglas() {
+  const todas = conReglas(), faltan = TODOS_PROY.filter((p) => estadoReglas(p).mal), bien = todas.filter((p) => !estadoReglas(p).mal);
+  const nom = (p) => P.esc(p.nombre || p.id), con = bien.filter(tieneSonda), sin = bien.filter((p) => !tieneSonda(p)), errores = todas.filter((p) => REVISION.errores[p.id]);
+  let h = '<h2 style="margin:.1rem 0 .3rem">Reglas para actualizar' + (faltan.length ? " · " + faltan.length : "") + "</h2>"
+    + '<p class="gris" style="margin:0 0 .3rem;font-size:.78rem" aria-live="polite">' + P.esc(cuandoReviso()) + "</p>"
+    + (faltan.length ? faltan.map(filaDeReglas).join("") : todas.length ? "<p style=\"margin:.3rem 0\">Ninguna. Todas las bases tienen lo último.</p>" : "")
+    + (errores.length ? '<div class="frena"><span class="k">⚠</span>No se pudo revisar: ' + errores.map((p) => nom(p) + " (" + P.esc(REVISION.errores[p.id]) + ")").join(" · ") + "</div>" : "")
+    + (con.length ? '<p class="gris" style="margin:.6rem 0 0;font-size:.78rem"><b>Al día, lo dijo la base:</b> ' + con.map((p) => nom(p) + " " + P.esc((p.acceso.vivo || {}).version || "")).join(" · ") + "</p>" : "")
+    + (sin.length ? '<p class="gris" style="margin:.3rem 0 0;font-size:.78rem"><b>Sin cambios desde lo último que marcaste</b> (todavía no se le puede preguntar a la base): ' + sin.map(nom).join(" · ") + "</p>" : "");
+  return h + '<div class="fila-btn">' + botonRevisar(faltan.length ? "" : "p") + "</div>";
 }
 function preguntarAlAbrir(pr) {
   const a = (pr && pr.acceso) || {};
@@ -4052,7 +4132,8 @@ function pintarTodosLosSitios() {
     preguntas: s.preguntas + f.c.preguntas
   }), { abiertos: 0, hechos: 0, mauro: 0, preguntas: 0 });
 
-  let h = '<div class="tarj"><h2 style="margin:.1rem 0 .5rem">Todo junto</h2>'
+  let h = '<div class="tarj" id="eco-reglas">' + cuerpoEcoReglas() + "</div>"
+    + '<div class="tarj"><h2 style="margin:.1rem 0 .5rem">Todo junto</h2>'
     + '<div class="sit-num">'
     + '<div><b>' + tot.abiertos + "</b><span>abiertos</span></div>"
     + '<div><b>' + tot.mauro + "</b><span>te esperan</span></div>"
@@ -4064,7 +4145,7 @@ function pintarTodosLosSitios() {
   h += filas.map(({ p, c }) => {
     const hechos = c.hechos, total = c.hechos + c.abiertos;
     const pct = total ? Math.round((hechos / total) * 100) : 0;
-    const reglasMal = estadoReglas(p).mal;
+    const reglasMal = TODOS_PROY.some((x) => deApp(x.id) === p.id && estadoReglas(x).mal);
     return '<div class="sit-res" data-ir="' + P.esc(p.id) + '">'
       + '<div class="sit-res-t"><b>' + P.esc(p.nombre || p.id) + "</b>"
       + '<span class="gris">' + c.abiertos + " abiertos</span></div>"
@@ -4116,19 +4197,20 @@ $("s-cuerpo").addEventListener("click", (e) => {
     if (l) { irA("tablero"); abrirLinea(l); }
     return;
   }
+  if (e.target.closest("[data-revisar-todas]")) { revisarReglas(conReglas(), true, true); return; }
   const ir = e.target.closest("[data-ir]");
   if (ir) { elegirSitio(ir.dataset.ir); return; }
   const rg = e.target.closest("[data-reglas]");
   if (rg) {
-    const pr = PROYECTOS.find((x) => x.id === rg.dataset.reglas);
+    const pr = TODOS_PROY.find((x) => x.id === rg.dataset.reglas);
     if (pr) copiarReglasDe(pr, rg);
     return;
   }
   const cv = e.target.closest("[data-comprobar]");
-  if (cv) { const pr = PROYECTOS.find((x) => x.id === cv.dataset.comprobar); if (pr) comprobarVivo(pr, cv); return; }
+  if (cv) { const pr = TODOS_PROY.find((x) => x.id === cv.dataset.comprobar); if (pr) comprobarVivo(pr, cv); return; }
   const pb = e.target.closest("[data-publicadas]");
   if (pb) {
-    const pr = PROYECTOS.find((x) => x.id === pb.dataset.publicadas);
+    const pr = TODOS_PROY.find((x) => x.id === pb.dataset.publicadas);
     if (pr) marcarPublicadas(pr, pb.dataset.pend || "", pb);
     return;
   }

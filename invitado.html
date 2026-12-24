@@ -188,7 +188,7 @@ import { nodosDe, svgEsquema, cajaDeAmpliar, mapaDe, svgMapa, svgArea, cajaDeAre
 import { doc, getDoc, setDoc, collection, getDocs, query, where, updateDoc, arrayUnion, sendEmailVerification }
   from "./firebase-init.js?v=init-6";
 
-P.PANEL = "invitado-24";
+P.PANEL = "invitado-25";
 let VISTA = false;
 document.addEventListener("click", (e) => {
   if (!VISTA) return;
@@ -203,8 +203,7 @@ P.pintarSello();
 // resolver —un pedido de más espera a la ronda del día siguiente—; acá sólo
 // se muestra, para que quien pide sepa qué esperar.
 const CUPO_DIA = 12;
-const SITIOS_EN_DESARROLLO = ["casaverde", "casayourte", "remate", "tiempos", "hilux", "harmonia"];
-const CUPO_SITIO = Math.max(1, Math.floor(CUPO_DIA / SITIOS_EN_DESARROLLO.length));
+const CUPO_SITIO = 2;   // «2 por sitio, 12 en total» (TRASPASO § 4 bis). Fijo desde invitado-25: dividir por la lista bajaba a 1 al sumar un sitio.
 // La función que despierta a la «Consulta en vivo» de Claude (timon-servidor, desde invitado-13).
 const AVISAR = "https://timon-servidor.netlify.app/.netlify/functions/avisar-claude";
 
@@ -410,25 +409,32 @@ function pintar() {
        GUÍA — lo de más adelante, lo ya contestado, cómo va, cómo funciona, las partes. */
     const faltan = CH.faltanDe(PEND, pr.id, yo.uid), guia = CH.guiaDe(PEND, pr.id, yo.uid), hechas = CH.contestadasDe(PEND, pr.id, yo.uid);
     const gente = pa.gente || [];
+    /* invitado-25 (24-dic-2026, Mauro: «un panel invitado para ella también… en coordinación con la interfaz administrador que tendrá
+       ella dentro del sitio» y «que tenga el acceso total, así como Mariano con BandoMaps»). `proyectos/<id>.suPanel: true` es para
+       quien además edita su sitio desde adentro: tiene TODO lo de siempre y cambia el orden. Arriba, su sitio y su panel de edición
+       (`sitio.url` y `sitio.panel`, cuando existen); después pedir y preguntar; y lo de trabajar con su propio chat, plegado. */
+    const simple = pr.suPanel === true;
+    const https = (u) => /^https:\/\//.test(String(u || "")) ? String(u) : "";
+    const suSitio = https((pr.sitio || {}).url), suPanel = https((pr.sitio || {}).panel);
+    const accesosSimple = !simple ? "" : `
+      <div class="tarj" data-su-sitio="${P.esc(pr.id)}">
+        <div class="rotulo" style="margin-top:0">Tu sitio</div>
+        ${suSitio || suPanel ? `<p class="gris" style="margin:.2rem 0 0">Lo que es contenido lo cambiás vos desde tu panel de edición. Lo que todavía no existe o no anda, pedilo acá abajo, o cambialo con tu propio chat de Claude.</p>
+        <div class="fila-btn">${suPanel ? `<a class="btn p" style="text-decoration:none" target="_blank" rel="noopener" href="${P.esc(suPanel)}">Editar mi sitio</a>` : ""}
+          ${suSitio ? `<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="${P.esc(suSitio)}">Ver mi sitio</a>` : ""}</div>`
+          : `<p style="margin:.2rem 0 0">Todavía lo estamos armando. Cuando esté en línea, acá van a aparecer los botones para verlo y editarlo.</p>`}
+      </div>`;
     const s1 = sub(pr.id);
     const contestadaHtml = (x) => `<div class="pend" style="opacity:.85"><p class="cola-de"><b>${P.esc(x.titulo || "")}</b></p>
       <p class="gris" style="margin:.1rem 0 0">${P.esc(CH.decision(x) || "Contestada.")}</p></div>`;
-    const ahora = `
-      <div class="tarj" style="border-color:var(--acento,#0f766e)">
-        <div class="rotulo" style="margin-top:0">${faltan.length ? `Falta tu respuesta · ${faltan.length}` : "Preguntas"}</div>
-        ${faltan.length ? `<p class="gris" style="margin:.2rem 0 .6rem">Esto frena el desarrollo hasta que lo contestes. Tocá una opción o escribí con tus palabras, aunque sea corto.</p>
-          ${faltan.map(htmlConsulta).join("")}`
-          : `<p style="margin:.2rem 0 0">✔ No hay preguntas esperando tu respuesta.${hechas.length ? ` Las ${hechas.length} que contestaste están en «Guía para el desarrollo».` : ""}</p>`}
-      </div>
-
-      <details class="nivel" open data-capa-chat="${P.esc(pr.id)}"><summary>🤖 Trabajar con tu chat gratuito de Claude</summary>
+    const conSuChat = `<details class="nivel"${simple ? "" : " open"} data-capa-chat="${P.esc(pr.id)}"><summary>🤖 Trabajar con tu chat gratuito de Claude</summary>
         <ol class="pasos-chat">
           <li><b>Elegí qué querés cambiar</b> y tocá su botón abajo: se baja un <b>.zip</b> con los archivos de esa parte y una guía (LEEME) para tu Claude.</li>
           <li>Abrí un <b>chat nuevo en claude.ai</b> (gratis), subí el .zip y contale el cambio con tus palabras.</li>
           <li>Tu Claude te devuelve el archivo <b>entero, ya cambiado</b>. Bajalo.</li>
           <li><b>Subilo</b>: si tenés cuenta de colaborador en GitHub, con «Add file → Upload files» en la misma carpeta, reemplazando el viejo (los pasos están en la guía del .zip). Si no, pegalo o subilo acá abajo y lo sube Claude.</li>
         </ol>
-        <p class="gris">Nada llega a los alumnos sin que Mauro lo pase del sitio de desarrollo al estable. Antes de cada cambio, bajá el .zip de nuevo: así trabajás siempre sobre la versión de hoy.</p>
+        <p class="gris">${pr.id === "harmonia" ? "Nada llega a los alumnos sin que Mauro lo pase del sitio de desarrollo al estable. " : ""}Antes de cada cambio, bajá el .zip de nuevo: así trabajás siempre sobre la versión de hoy.</p>
         <div data-areas="${P.esc(pr.id)}"></div>
         <div data-secciones="${P.esc(pr.id)}"></div>
         <div class="fila-btn"><button class="btn" data-md="${P.esc(pr.id)}">⬇ Resumen del proyecto (.md)</button></div>
@@ -438,12 +444,21 @@ function pintar() {
           <button class="btn p" data-chat-mandar="${P.esc(pr.id)}">Mandar a Claude</button>
         </div>
         <p class="gris" data-chat-estado="${P.esc(pr.id)}"></p>
-      </details>
+      </details>`;
+    const ahora = `${accesosSimple}
+      <div class="tarj" style="border-color:var(--acento,#0f766e)">
+        <div class="rotulo" style="margin-top:0">${faltan.length ? `Falta tu respuesta · ${faltan.length}` : "Preguntas"}</div>
+        ${faltan.length ? `<p class="gris" style="margin:.2rem 0 .6rem">Esto frena el desarrollo hasta que lo contestes. Tocá una opción o escribí con tus palabras, aunque sea corto.</p>
+          ${faltan.map(htmlConsulta).join("")}`
+          : `<p style="margin:.2rem 0 0">✔ No hay preguntas esperando tu respuesta.${hechas.length ? ` ${hechas.length === 1 ? "La que contestaste está" : `Las ${hechas.length} que contestaste están`} en «Guía para el desarrollo».` : ""}</p>`}
+      </div>
 
-      <details class="nivel"><summary>Hacer un pedido</summary>
+      ${simple ? "" : conSuChat}
+
+      <details class="nivel"${simple ? " open" : ""}><summary>${simple ? "Pedir un cambio" : "Hacer un pedido"}</summary>
         <p class="inv-cupo">Hoy: ${n} de ${CUPO_SITIO} pedidos de este proyecto.${n >= CUPO_SITIO ? " Lo que mandes ahora se resuelve mañana." : ""}</p>
         <label>Qué pasa o qué querés (una línea)</label>
-        <input data-titulo="${P.esc(pr.id)}" maxlength="120" placeholder="El botón de la rueda no suena en el iPhone">
+        <input data-titulo="${P.esc(pr.id)}" maxlength="120" placeholder="${simple ? "Las fotos se ven cortadas en el teléfono" : "El botón de la rueda no suena en el iPhone"}">
         <label>Contalo con tus palabras</label>
         <textarea data-texto="${P.esc(pr.id)}" rows="3" maxlength="2000" placeholder="Qué hiciste, qué esperabas y qué pasó."></textarea>
         <div class="fila-btn">
@@ -457,10 +472,11 @@ function pintar() {
 
       <details class="nivel" data-capa-preg="${P.esc(pr.id)}"><summary>❓ Preguntar${misPreg.length ? ` (${misPreg.length})` : ""}</summary>
         <p class="gris">Cualquier duda, por básica que sea: qué es algo, por qué se hace así, cómo se usa. Contesta Claude acá mismo, abajo de tu pregunta.</p>
-        <textarea data-preg="${P.esc(pr.id)}" rows="3" maxlength="1500" placeholder="¿Qué es la base de datos y qué guarda?"></textarea>
+        <textarea data-preg="${P.esc(pr.id)}" rows="3" maxlength="1500" placeholder="${simple ? "¿Cómo cambio el orden de las obras?" : "¿Qué es la base de datos y qué guarda?"}"></textarea>
         <div class="fila-btn"><button class="btn p" data-mandar-preg="${P.esc(pr.id)}">Preguntar</button></div>
         ${misPreg.map(htmlPregunta).join("")}
-      </details>`;
+      </details>
+      ${simple ? conSuChat : ""}`;
     const laGuia = `
       ${guia.length ? `<div class="tarj"><div class="rotulo" style="margin-top:0">Para más adelante · ${guia.length}</div>
         <p class="gris" style="margin:.2rem 0 .6rem">No frenan nada hoy: contestalas cuando quieras.</p>${guia.map(htmlConsulta).join("")}</div>` : ""}

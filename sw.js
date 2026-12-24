@@ -14,10 +14,11 @@
    parece que el despliegue no hizo nada y en realidad hizo la mitad.
    ═══════════════════════════════════════════════════════════ */
 
+// v80 (24-dic-2026) — panel-61: «Copiar para publicar» relee la ficha antes de decir que faltan los UID.
 // v77 (23-dic-2026) — panel-60: las reglas de todos los sitios se revisan juntas, solas y con un botón.
 // v72 (3-dic-2026) — glosario-2: la marca ✓/✗, el control de calidad, la ronda y la copia vieja (lo que ve Mariano en su sesión).
 // v79 (24-dic-2026) — invitado-25: quien edita su sitio desde adentro ve primero su sitio y su panel.
-const VERSION = 'panel-shell-v79';
+const VERSION = 'panel-shell-v80';
 
 /* Sin `?v=` a propósito. El panel pide `estilos.css?v=estilos-4` y
    `nucleo.js?v=nucleo-3`, y repetir esos números acá sería la TERCERA copia

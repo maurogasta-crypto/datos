@@ -565,7 +565,7 @@ import {
   doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp, firebaseConfig
 } from "./firebase-init.js?v=init-6";
 
-P.PANEL = "panel-60";
+P.PANEL = "panel-61";
 
 /* ═══════════════════════════════════════════════════════════
    EL TABLERO
@@ -3230,7 +3230,18 @@ async function bajarReglasDe(pr) {
      vez de cortar. Es la diferencia entre un cartel rojo y una instrucción. */
   if (texto.includes(MARCA_MIA) || texto.includes(MARCA_MIA_VIEJA)
       || texto.includes(MARCA_AGENTE)) {
-    const u = a.uids || {};
+    /* panel-61 (24-dic-2026): los UID los anota un chat mientras esta pantalla
+       sigue abierta, con la ficha leída al entrar. Antes de decir que faltan
+       se le vuelve a preguntar a la base: el cartel mandaba a anotar algo que
+       ya estaba anotado. */
+    let u = a.uids || {};
+    if (!u.mio || !u.agente) {
+      try {
+        const fresco = await getDoc(doc(db, "proyectos", pr.id));
+        const nuevos = fresco.exists() && (fresco.data().acceso || {}).uids;
+        if (nuevos) { u = nuevos; pr.acceso = { ...a, uids: nuevos }; }
+      } catch { /* sin señal: se sigue con lo que hay */ }
+    }
     const mio = String(u.mio || "").trim();
     const agente = String(u.agente || "").trim();
     /* panel-47 (7-nov-2026): el UID de Mauro se pide SÓLO si la plantilla lo
@@ -3239,12 +3250,8 @@ async function bajarReglasDe(pr) {
        tiene pantalla: Mauro quedaba en un bucle. */
     const pideMio = texto.includes(MARCA_MIA) || texto.includes(MARCA_MIA_VIEJA);
     if (pideMio && !mio) {
-      throw new Error("esa plantilla lleva los UID como marcadores y este proyecto "
-        + "todavía no los tiene anotados. Los UID de Firebase son distintos en cada "
-        + "proyecto, así que el panel no puede adivinarlos. Creá los usuarios en "
-        + "Firebase → " + (a.base || "esa base") + " → Authentication, copiá los dos "
-        + "UID, y anotalos en `acceso.uids` de este proyecto. Ahí el botón arma el "
-        + "texto solo, como con el del panel.");
+      throw new Error("falta anotar tu usuario en esta base. Crealo en Firebase → "
+        + (a.base || "esa base") + " → Authentication y pasale el UID al chat: lo anota y el botón anda.");
     }
     return {
       texto: sacarNotaDePlantilla(texto)

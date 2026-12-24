@@ -16,7 +16,7 @@
 
 // v77 (23-dic-2026) — panel-60: las reglas de todos los sitios se revisan juntas, solas y con un botón.
 // v72 (3-dic-2026) — glosario-2: la marca ✓/✗, el control de calidad, la ronda y la copia vieja (lo que ve Mariano en su sesión).
-const VERSION = 'panel-shell-v77';
+const VERSION = 'panel-shell-v78';
 
 /* Sin `?v=` a propósito. El panel pide `estilos.css?v=estilos-4` y
    `nucleo.js?v=nucleo-3`, y repetir esos números acá sería la TERCERA copia
@@ -32,6 +32,7 @@ const SHELL = [
   './nucleo.js',
   './ojos.js',
   './errores.js',
+  './alta.js',
   './firebase-init.js',
   './glosario.js',
   './esquema.js',

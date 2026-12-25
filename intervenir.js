@@ -75,7 +75,7 @@ export async function montar(ctx) {
 
   // las operaciones de Firestore que no trae la página, las pide al módulo de conexión
   let F = ctx.F;
-  try { const M = await import("./firebase-init.js?v=init-6"); F = { ...ctx.F, deleteDoc: M.deleteDoc, serverTimestamp: M.serverTimestamp, Timestamp: M.Timestamp }; } catch (e) { /* abajo se avisa */ }
+  try { const M = await import("./firebase-init.js?v=init-7"); F = { ...ctx.F, deleteDoc: M.deleteDoc, serverTimestamp: M.serverTimestamp, Timestamp: M.Timestamp }; } catch (e) { /* abajo se avisa */ }
   const faltan = ["deleteDoc", "serverTimestamp", "Timestamp", "setDoc", "getDocs"].filter((n) => !F || !F[n]);
 
   caja.innerHTML = `<div class="rotulo">🛠 Intervenir una sección</div>

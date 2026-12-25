@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    firebase-init.js — EL ÚNICO CONTACTO CON EL SDK DE FIREBASE.
-   Sello: init-6
+   Sello: init-7
 
    Ninguna otra página importa nada de firebase directamente. Si mañana
    cambia la versión del SDK, o el proyecto, o hay que agregar una función,
@@ -66,6 +66,12 @@ export let doc, getDoc, setDoc, deleteDoc, collection, getDocs,
 /* `null` mientras no se intentó; `true` si anduvo. Lo mira el diagnóstico. */
 export let cargado = false;
 
+/* init-7: «Abrir sin lo guardado». Safari a veces deja trabado su almacén
+   (IndexedDB) y no contesta nunca, ni con un error. En esta pestaña, y sólo si la
+   persona lo pide, la sesión va a localStorage y los datos salen de la red. */
+export const SIN_ALMACEN = "panel:sin-almacen";
+const sinAlmacen = (() => { try { return sessionStorage.getItem(SIN_ALMACEN) === "1"; } catch (e) { return false; } })();
+
 let _promesa = null;
 
 /* Idempotente a propósito: si dos pantallas la llaman a la vez, el SDK se
@@ -96,7 +102,15 @@ export function cargarFirebase() {
     }
 
     app = modApp.initializeApp(firebaseConfig);
-    auth = modAuth.getAuth(app);
+    /* init-7 (25-dic-2026, Mauro, en el iPad: «queda así en Safari», el panel en
+       blanco). `getAuth` trae puesto el «entrar con una ventanita» de Google, que
+       acá no se usa, y en Safari y en los teléfonos ESPERA a que baje de
+       apis.google.com antes de decir si hay sesión: si un bloqueador o la red lo
+       traba, queda esperando para siempre. Con `initializeAuth` se pide sólo dónde
+       se guarda la sesión, en el mismo lugar de siempre: nadie vuelve a entrar. */
+    auth = modAuth.initializeAuth(app, { persistence: sinAlmacen
+      ? [modAuth.browserLocalPersistence]
+      : [modAuth.indexedDBLocalPersistence, modAuth.browserLocalPersistence, modAuth.browserSessionPersistence] });
 
     ({ onAuthStateChanged, signInWithEmailAndPassword, signOut,
        sendPasswordResetEmail, createUserWithEmailAndPassword, sendEmailVerification } = modAuth);
@@ -121,7 +135,7 @@ export function cargarFirebase() {
        cualquiera de esos casos vale más un panel que anda sin caché que uno
        que no abre. */
     try {
-      db = modFs.initializeFirestore(app, {
+      db = sinAlmacen ? modFs.getFirestore(app) : modFs.initializeFirestore(app, {
         localCache: modFs.persistentLocalCache({
           tabManager: modFs.persistentMultipleTabManager()
         })

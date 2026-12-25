@@ -60,6 +60,23 @@
   </div>
 </div>
 
+<!-- ── ABRIENDO (panel-62) ────────────────────────────────
+     Nunca más una pantalla vacía: mientras se espera la sesión o los datos se
+     dice, y si tarda de más se ofrece qué hacer. -->
+<div id="abriendo" class="contenedor">
+  <p class="gris">Abriendo el panel…</p>
+  <div class="tarj hide" id="abriendo-tarda">
+    <p><b>Está tardando más de lo normal.</b></p>
+    <p class="gris">Puede ser la señal, o que el navegador tenga trabado lo que guardó
+      de esta página. Si «Reintentar» no alcanza, abrilo sin lo guardado: puede pedirte
+      la contraseña una vez.</p>
+    <div class="fila-btn">
+      <button class="btn" id="btnSinAlmacen">Abrir sin lo guardado</button>
+      <button class="btn p" id="btnRecargar">Reintentar</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── LA PUERTA ─────────────────────────────────────────── -->
 <div id="puerta" class="contenedor hide">
   <h1>Entrar</h1>
@@ -555,17 +572,17 @@
 </div>
 
 <script type="module">
-import { P, $, db, auth } from "./nucleo.js?v=nucleo-13";
+import { P, $, db, auth } from "./nucleo.js?v=nucleo-14";
 /* `writeBatch` se fue con el parte: era lo único que escribía de a cientos.
    Lo que queda escribe de a un documento. */
 /* `getDoc` entró en `panel-29`, y para UNA sola cosa: leer la contraseña de la
    app de su documento de `claves/` en el momento de copiarla. Se trae ese
    documento y no la colección: la bóveda no se lista para buscar algo. */
 import {
-  doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp, firebaseConfig
-} from "./firebase-init.js?v=init-6";
+  doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp, firebaseConfig, SIN_ALMACEN
+} from "./firebase-init.js?v=init-7";
 
-P.PANEL = "panel-61";
+P.PANEL = "panel-62";
 
 /* ═══════════════════════════════════════════════════════════
    EL TABLERO
@@ -608,6 +625,19 @@ P.pintarSello();
 /* Lo primero es el SDK, que desde init-3 se baja acá y no al importar. Nada
    de lo de abajo puede correr antes: `db` y `auth` valen `undefined` hasta
    que esto resuelve. */
+let _tarda = 0;
+function esperando(si) {
+  clearTimeout(_tarda);
+  $("abriendo").classList.toggle("hide", !si);
+  $("abriendo-tarda").classList.add("hide");
+  if (si) _tarda = setTimeout(() => $("abriendo-tarda").classList.remove("hide"), 10000);
+}
+$("btnRecargar").addEventListener("click", () => location.reload());
+$("btnSinAlmacen").addEventListener("click", () => {
+  try { sessionStorage.setItem(SIN_ALMACEN, "1"); } catch (e) { /* sin sessionStorage, se recarga igual */ }
+  location.reload();
+});
+
 async function arrancar() {
   /* Se limpian las tres, no sólo el cartel: `arrancar()` vuelve a correr al
      tocar «Reintentar», y dejar visible lo de la pasada anterior mostraría un
@@ -615,7 +645,9 @@ async function arrancar() {
   $("sin-sdk").classList.add("hide");
   $("puerta").classList.add("hide");
   $("app").classList.add("hide");
+  esperando(true);
   if (!(await P.arrancarFirebase())) {
+    esperando(false);
     $("sin-sdk-que").textContent = P.fallaFirebase
       ? P.fallaFirebase.message
       : "No se pudo cargar el SDK de Firebase.";
@@ -630,7 +662,7 @@ arrancar();
 
 async function entrarAlPanel() {
   yo = await P.quienEntra();
-  if (!yo) { $("puerta").classList.remove("hide"); return; }
+  if (!yo) { esperando(false); $("puerta").classList.remove("hide"); return; }
   /* panel-35: un INVITADO (ficha en `personas/`) va a su página. Este panel
      lee todo, y para alguien que no es Mauro la base dice que no. */
   const ficha = await getDoc(doc(db, "personas", yo.uid)).catch(() => null);
@@ -644,6 +676,7 @@ async function entrarAlPanel() {
       .catch((e) => !(e && e.code === "permission-denied"));
     if (!esEquipo) { location.replace("invitado.html"); return; }
   }
+  esperando(false);
   $("app").classList.remove("hide");
   $("miUid").value = yo.uid;
   /* Sin `await`: baja `reglas.txt` por su cuenta y no tiene por qué demorar la

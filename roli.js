@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    roli.js — las actividades de Roli y lo que conviene comprarle.
-   Sello: roli-js-7 (9-dic-2026: rumbo; 14-nov-2026: la preparación de la ronda; roli-js-5: calibrar y desvio, el cero de Roli; roli-js-4: cuatro dinámicas colaborativas; roli-js-3 la primera versión colaborativa; roli-js-2 la primera, competitiva; roli-js-1, 10-nov)
+   Sello: roli-js-8 (25-dic-2026: los juegos y la preparación pasan al mando de Roli —teléfono o iPad—: una secuencia corta de pasos, giros en grados y «repetir», sin escribir «programa» ni «fin»); roli-js-7 (9-dic-2026: rumbo; 14-nov-2026: la preparación de la ronda; roli-js-5: calibrar y desvio, el cero de Roli; roli-js-4: cuatro dinámicas colaborativas; roli-js-3 la primera versión colaborativa; roli-js-2 la primera, competitiva; roli-js-1, 10-nov)
 
    Mauro, 10-nov-2026: «la página con actividades que contemplen la
    integración del cuello (servo), el sensor ultrasónico delantero y
@@ -14,13 +14,13 @@
    en la misma tanda (el banco falla si una actividad usa una palabra que
    todavía no existe en su nivel).
    ═══════════════════════════════════════════════════════════ */
-export const VERSION = "roli-js-6";
+export const VERSION = "roli-js-8";
 
 /* Desde qué nivel existe cada palabra. */
 export const NIVEL_DE = {
   hola: 1, info: 1, bateria: 1, di: 1, led: 1, parpadear: 1, ayuda: 1,
   adelante: 2, atras: 2, izquierda: 2, derecha: 2, parar: 2, probar: 2,
-  velocidad: 3, zigzag: 3, calibrar: 3, desvio: 3, rumbo: 3,
+  velocidad: 3, zigzag: 3, calibrar: 3, desvio: 3, rumbo: 3, bocina: 3,
   programa: 4, fin: 4, listar: 4, ejecutar: 4, esperar: 4, borrar: 4,
   distancia: 5, escanear: 5, mirar: 5, proteccion: 5,
   cuando: 6, explorar: 6, girar: 6,
@@ -40,10 +40,10 @@ export const AVISO_OJOS = "Los ojos y el cuello se están terminando de ajustar.
 /* Cada paso: t = qué hacer; escribi = lo que se teclea, en orden; ve = lo que tendría que pasar. */
 export const ACTIVIDADES = [
   { id: "hola", nivel: 1, ic: "👋", titulo: "Hola, Roli", meta: "Que Roli te salude y diga tu nombre.",
-    cosas: ["Roli prendido y conectado a la laptop"],
+    cosas: ["Roli prendido y conectado al mando"],
     pasos: [
       { t: "Saludalo.", escribi: ["hola"], ve: "Roli contesta con su nombre y su nivel." },
-      { t: "Pedile que diga tu nombre.", escribi: ["di Yacko"], ve: "Roli repite lo que escribiste (cambiá Yacko por tu nombre)." },
+      { t: "Pedile que diga tu nombre.", escribi: ["di hola equipo"], ve: "Roli repite lo que escribiste (cambialo por tu nombre)." },
       { t: "Prendé y apagá su luz.", escribi: ["led 1", "led 0"], ve: "La luz de la placa se enciende y se apaga." },
       { t: "Hacé que parpadee.", escribi: ["parpadear 5"], ve: "La luz titila cinco veces." } ],
     desafio: "Hacé que Roli diga una frase y parpadee tres veces sin que nadie te ayude." },
@@ -64,13 +64,13 @@ export const ACTIVIDADES = [
       { t: "Probá el zigzag.", escribi: ["zigzag 1", "adelante 3", "zigzag 0"], ve: "Avanza serpenteando suave." } ],
     desafio: "Encontrá cuántos segundos hacen falta para llegar justo a la cinta, y anotalo." },
   { id: "derecho", nivel: 3, ic: "🎯", titulo: "Que Roli vaya derecho", meta: "Calibrar a Roli sin volver a cargarle el programa.",
-    cosas: ["Cinta en el piso, un tramo de 2 metros despejado", "Roli con la consola conectada"],
+    cosas: ["Cinta en el piso, un tramo de 2 metros despejado", "Roli conectado al mando"],
     pasos: [
       { t: "Mirá cómo está calibrado hoy.", escribi: ["calibrar ver"], ve: "Roli lista sus valores: velocidades 90 y 84, empujón 160 y los golpes de enderezado." },
       { t: "Pedile que avance y fijate si se va de lado.", escribi: ["calibrar recto"], ve: "Avanza dos segundos y te pregunta si fue derecho." },
       { t: "Si se fue hacia un lado, corregilo y probá de nuevo.", escribi: ["desvio izq", "calibrar recto"], ve: "Cambia un poquito la fuerza de una rueda (usá «desvio der» si se fue a la derecha). Repetí hasta que vaya derecho." },
       { t: "Dejá guardado lo que aprendió.", escribi: ["calibrar guardar"], ve: "Queda en la memoria de Roli, aunque lo apagues." },
-      { t: "Pedí la lista para llevar al chat.", escribi: ["calibrar exportar"], ve: "Roli escribe una lista de texto; la consola la guarda en un archivo para que Mauro reajuste el programa por USB." } ],
+      { t: "Pedí la lista para llevar al chat.", escribi: ["calibrar exportar"], ve: "Roli escribe una lista de texto: copiala para que Mauro reajuste el programa por USB." } ],
     desafio: "Calibrá a Roli para que recorra 2 metros sobre la cinta sin salirse. Si algo sale mal, «calibrar cero» vuelve a empezar." },
   { id: "programa", nivel: 4, ic: "📝", titulo: "Mi primer programa", meta: "Que Roli dibuje un cuadrado solo.",
     cosas: ["Un lugar libre de 1,5 × 1,5 m"],
@@ -204,25 +204,19 @@ export function mensajeDeEquipo(total, max, meta) {
   return "Van " + total + " ⭐ de la meta de " + meta + ". Cada intento enseña algo: ¡a seguir juntos!";
 }
 
-/* ── Antes de cada ronda: la preparación que hace el ADULTO con los chicos (roli-js-6) ──
-   Tres pistas que se hacen en este orden: la laptop, el robot (Arduino) y la calibración.
-   Cada paso: t = qué hacer; escribi = lo que se teclea; nota = el porqué o el cuidado; desde = nivel mínimo
+/* ── Antes de cada ronda: la preparación que hace el ADULTO con los chicos (roli-js-8) ──
+   Tres pistas en este orden: Roli, el mando y la calibración. El programa por USB sólo se carga si Roli no lo tiene.
+   Cada paso: t = qué hacer; escribi = la orden en el mando → «⌨️ Órdenes»; nota = el porqué o el cuidado; desde = nivel mínimo
    del juego a partir del cual el paso tiene sentido (la calibración existe desde el nivel 3). */
 export const PREPARACION = [
-  { id: "laptop", ic: "💻", titulo: "La laptop", quien: "Adulto, con alguien mirando",
+  { id: "robot", ic: "🔋", titulo: "Roli", quien: "Adulto; los chicos miran",
     pasos: [
-      { t: "Abrí una terminal en la carpeta de Roli y bajá las últimas versiones.", escribi: ["git pull"], nota: "Así la laptop tiene el último programa y la última consola. Si dice «Already up to date», ya estaba." },
-      { t: "Probá que las pruebas del robot pasen (opcional, 30 segundos).", escribi: ["bash pruebas/correr.sh"], nota: "Tiene que terminar con «TODO BIEN»." } ] },
-  { id: "arduino", ic: "🔌", titulo: "El robot (Arduino)", quien: "Adulto; los chicos sostienen el cable y miran",
+      { t: "Poné las baterías cargadas y prendé a Roli en el piso.", nota: "Al despertar suenan dos pitidos. Cuatro pitidos largos quieren decir batería baja." } ] },
+  { id: "mando", ic: "📱", titulo: "El mando", quien: "Quien arma los pasos en la primera ronda",
     pasos: [
-      { t: "Conectá el cable USB azul de la laptop al Arduino y prendé las baterías de Roli.", nota: "Con el USB se carga el programa; con las baterías Roli se mueve." },
-      { t: "En el Arduino IDE abrí firmware/roli_programa.ino." },
-      { t: "Poné en NIVEL el número que pide el juego de hoy (se ve abajo) y elegí placa Arduino Uno y el puerto USB.", nota: "Es la línea «#define NIVEL» del principio del programa." },
-      { t: "Tocá «Subir» y esperá a que diga «Subido».", nota: "Mientras sube, Roli no se mueve. Cuando termina, se puede desenchufar el USB: le habla la laptop por Bluetooth." } ] },
-  { id: "consola", ic: "⌨️", titulo: "La consola", quien: "Quien opera la laptop en la primera ronda",
-    pasos: [
-      { t: "Con Roli prendido y el celular desconectado de su Bluetooth, abrí la consola.", escribi: ["bash laptop/roli.sh"], nota: "Si no conecta, probá `bash laptop/bt_arreglar.sh` y volvé a abrirla." },
-      { t: "Saludá a Roli para saber que se entienden.", escribi: ["hola"], ve: "Roli contesta con su nombre y su nivel. Si el nivel no es el del juego, hay que volver a subir el programa." } ] },
+      { t: "Abrí el mando de Roli y tocá «Conectar».", nota: "En Android: la app Casa de Puntos → «Jugar con Roli». En el iPad: maurogasta-crypto.github.io/roli/mando.html abierto en Bluefy (en Safari no anda). Un solo aparato conectado por vez." },
+      { t: "Saludá a Roli para saber que se entienden.", escribi: ["hola"], ve: "Roli contesta." },
+      { t: "Tocá «🔧 Preparar» y seguí los pasos: programa, ruedas, giros y freno.", nota: "Ahí dice si Roli tiene el programa nuevo. Sólo si no lo tiene, un adulto lo carga desde la laptop por USB, con las baterías sacadas." } ] },
   { id: "calibrar", ic: "🎯", titulo: "Calibrar a Roli", quien: "Todos: es la primera ronda del juego", desde: 3,
     pasos: [
       { t: "Mirá cómo está calibrado hoy.", escribi: ["calibrar ver"], desde: 3 },
@@ -232,7 +226,8 @@ export const PREPARACION = [
 ];
 
 /* El nivel que pide un juego: el más alto de sus rondas. */
-export const nivelDeJuego = (d) => Math.max(1, ...((d && d.rondas) || []).map((r) => r.nivel || 1));
+/** El programa que hay que tener cargado: el del nivel más alto de sus rondas, o el 6 si algún paso gira en grados. */
+export const nivelDeJuego = (d) => Math.max(1, ...((d && d.rondas) || []).flatMap((r) => [r.nivel || 1, ...(r.pasos || []).flatMap((p) => p.escribi || []).map((l) => (/^girar /.test(l) ? 6 : 1))]));
 
 /* Las pistas de preparación que valen para un juego: lo que pide calibrar sólo aparece desde el nivel 3. */
 export function preparacionDe(d) {
@@ -265,40 +260,39 @@ export function medidasParaMauro(m = {}, fecha = "") {
   return L.join("\n");
 }
 
-const R_OPERADOR = { id: "operador", ic: "⌨️", nombre: "Operador", hace: "Es el ÚNICO que escribe en la consola. Teclea lo que le dicen, ni una letra más." };
-const R_NAVEGANTE = { id: "navegante", ic: "🧭", nombre: "Navegante", hace: "Mira a Roli y dice en voz alta qué tiene que hacer, paso a paso. No toca el teclado." };
+const R_OPERADOR = { id: "operador", ic: "⌨️", nombre: "Operador", hace: "Es el ÚNICO que toca el mando. Pone los pasos que le dicen, ni uno más." };
+const R_NAVEGANTE = { id: "navegante", ic: "🧭", nombre: "Navegante", hace: "Mira a Roli y dice en voz alta qué tiene que hacer, paso a paso. No toca el mando." };
 const R_TERRENO = { id: "terreno", ic: "🏗", nombre: "Constructor del terreno", hace: "Prepara el piso con cinta, cajas y marcas antes de cada intento, y ayuda a medir." };
 
 const R_COREOGRAFO = { id: "coreografo", ic: "🩰", nombre: "Coreógrafo del movimiento", hace: "Decide SÓLO cómo se mueve Roli: adelante, atrás, giros y pausas." };
 const R_LUCES = { id: "luces", ic: "💡", nombre: "Director de luces y voz", hace: "Decide SÓLO lo que Roli enciende y dice: la luz, los parpadeos y las frases." };
 const R_ESCENARIO = { id: "escenario", ic: "🎪", nombre: "Escenógrafo", hace: "Prepara el escenario con cinta y marcas, y decide dónde empieza y dónde termina el baile." };
-const R_REDACTOR = { id: "redactor", ic: "📝", nombre: "Redactor de mensajes", hace: "Inventa lo que Roli le dice a cada casa y lo dicta para que el Operador lo escriba después de «di»." };
+const R_REDACTOR = { id: "redactor", ic: "📝", nombre: "Redactor de mensajes", hace: "Inventa lo que Roli le dice a cada casa y lo dicta para que el Operador lo ponga en «💬 Decir»." };
 
 export const DINAMICAS = [
   { id: "mision-equipo", fecha: "2026-11-14", ic: "🤝", titulo: "La misión de Roli: todos juntos", minutos: "40 a 50",
     meta: "Lograr entre todos cuatro misiones con Roli, y medirlo de paso para ajustarlo mejor.",
-    como: "No se compite: el equipo entero junta ESTRELLAS ⭐ y busca una meta común. En cada ronda cada persona tiene un ROL y ninguno puede hacer la misión solo: uno escribe en la consola, otro guía con la voz y otro prepara el terreno. Los roles rotan de a uno por ronda, para que todos hagan de todo. Menos intentos para lograrlo, más estrellas; equivocarse nunca resta.",
+    como: "No se compite: el equipo entero junta ESTRELLAS ⭐ y busca una meta común. En cada ronda cada persona tiene un ROL y ninguno puede hacer la misión solo: uno arma los pasos en el mando, otro guía con la voz y otro prepara el terreno. Los roles rotan de a uno por ronda, para que todos hagan de todo. Menos intentos para lograrlo, más estrellas; equivocarse nunca resta.",
     metaEstrellas: 8,
-    cosas: ["Roli con las baterías cargadas, prendido y conectado a la laptop", "Un piso liso y libre de 2 × 2 metros", "Cinta de pintor y unas cajas o libros", "Una regla o cinta métrica"],
+    cosas: ["Roli con las baterías cargadas y conectado al mando (teléfono o iPad)", "Un piso liso y libre de 2 × 2 metros", "Cinta de pintor y unas cajas o libros", "Una regla o cinta métrica"],
     rondas: [
-      { id: "despierta", ic: "👋", titulo: "Roli despierta", nivel: 1, minutos: 5, roles: [R_OPERADOR, R_NAVEGANTE],
-        que: "Calentamiento: el equipo hace que Roli salude, diga una frase y titile. El Navegante dicta, el Operador teclea.",
+      { id: "despierta", ic: "👋", titulo: "Roli despierta", nivel: 3, minutos: 5, roles: [R_OPERADOR, R_NAVEGANTE],
+        que: "Calentamiento: el equipo hace que Roli salude, diga una frase y titile. El Navegante dicta, el Operador pone los pasos.",
         logro: "Que Roli haga las tres cosas.",
         pasos: [
-          { t: "El Navegante dicta; el Operador escribe. Saludalo y pedile una frase de ustedes.", escribi: ["hola", "di Vamos Roli"], ve: "Roli contesta y repite la frase." },
-          { t: "Que parpadee tres veces.", escribi: ["parpadear 3"], ve: "La luz titila tres veces." },
-          { t: "Que prenda y apague su luz.", escribi: ["led 1", "led 0"], ve: "Se enciende y se apaga." } ] },
+          { t: "El Navegante dicta y el Operador arma los pasos: una frase de ustedes, la bocina y la luz.", escribi: ["di Vamos Roli", "bocina 300", "parpadear 3"], ve: "Roli dice la frase, suena y titila tres veces." },
+          { t: "Cambien UNA cosa: la frase o cuántas veces parpadea.", ve: "Hace lo mismo, con ese cambio." } ] },
       { id: "guia", ic: "🧭", titulo: "Guiá a Roli hasta la meta", nivel: 3, minutos: 12, roles: [R_TERRENO, R_NAVEGANTE, R_OPERADOR],
-        que: "El Constructor arma una pista de 1 metro con una curva suave: cinta de salida y cinta de meta. El Navegante MIRA a Roli y dice qué hacer («avanzá dos segundos… ahora girá un poquito»); el Operador teclea sólo lo que oye. Nadie más puede decirle nada a la consola.",
+        que: "El Constructor arma una pista de 1 metro con una curva suave: cinta de salida y cinta de meta. El Navegante MIRA a Roli y dice qué hacer («avanzá dos segundos… ahora girá un poquito»); el Operador pone sólo los pasos que oye. Nadie más toca el mando.",
         logro: "Que Roli llegue hasta la cinta de meta.",
         pasos: [
           { t: "Constructor: armen la pista (salida, curva, meta) y pongan a Roli en la salida.", ve: "Las ruedas justo sobre la cinta de salida." },
-          { t: "Navegante: dictá el primer tramo. Operador: escribilo.", escribi: ["velocidad 150", "adelante 2"], ve: "Roli avanza y se para solo." },
-          { t: "Sigan por la curva, de a un tramo por vez.", escribi: ["izquierda 0.5", "adelante 1"], ve: "El Navegante corrige con la voz: «un poco más», «menos»." },
+          { t: "Navegante: dictá el primer tramo. Operador: ponelo y tocá ▶.", escribi: ["adelante 2"], ve: "Roli avanza y se para solo." },
+          { t: "Sumen la curva, de a un paso por vez.", escribi: ["adelante 2", "girar izq 45", "adelante 1"], ve: "El Navegante corrige con la voz: «un poco más», «menos»." },
           { t: "Si no llegó, ajusten y cuenten un intento más.", ve: "Cada intento enseña algo: anótenlo en las medidas." } ],
         entrena: "Anoten en «Las medidas de hoy» la velocidad y cuántos segundos hicieron falta para 1 metro." },
       { id: "dosmanos", ic: "🕹", titulo: "Dos manos, un Roli", nivel: 3, minutos: 12,
-        roles: [{ id: "acelerador", ic: "⚡", nombre: "Acelerador", hace: "Controla SÓLO la velocidad: es el único que escribe `velocidad`." }, { id: "direccion", ic: "🕹", nombre: "Dirección", hace: "Controla SÓLO el rumbo: escribe adelante, atras, izquierda, derecha y parar." }, R_TERRENO],
+        roles: [{ id: "acelerador", ic: "⚡", nombre: "Acelerador", hace: "Controla SÓLO la velocidad: es el único que cambia el paso «Velocidad»." }, { id: "direccion", ic: "🕹", nombre: "Dirección", hace: "Controla SÓLO el rumbo: pone los pasos de adelante, atrás y girar." }, R_TERRENO],
         que: "Roli tiene dos aspectos y los manejan dos personas distintas: una la velocidad y otra la dirección. Tienen que hablarse todo el tiempo. El Constructor arma la pista con una ZONA LENTA marcada con cinta (ahí hay que ir despacio).",
         logro: "Recorrer la pista sin salir de la cinta, yendo despacio en la zona lenta.",
         pasos: [
@@ -307,83 +301,81 @@ export const DINAMICAS = [
           { t: "Antes de la zona lenta, el Acelerador baja la velocidad; la Dirección sigue.", escribi: ["velocidad 100", "adelante 1"], ve: "Entra despacio a la zona lenta." },
           { t: "Terminen en la meta.", escribi: ["parar"], ve: "Roli se detiene sobre la cinta de meta." } ] },
       { id: "ciegas", ic: "📝", titulo: "El programa a ciegas", nivel: 4, minutos: 12, roles: [R_TERRENO, R_OPERADOR, R_NAVEGANTE],
-        que: "El Constructor arma un recorrido con tres tramos, SIN mostrárselo al Operador (que se da vuelta) y se lo describe sólo con palabras. El Operador graba el programa. Antes de ejecutarlo, el Navegante lo lee en la lista y dice si coincide con lo que se describió.",
-        logro: "Que Roli haga el recorrido entero con el programa grabado.",
+        que: "El Constructor arma un recorrido con tres tramos, SIN mostrárselo al Operador (que se da vuelta) y se lo describe sólo con palabras. El Operador arma los pasos. Antes de probarlos, el Navegante los lee en la lista y dice si coincide con lo que se describió.",
+        logro: "Que Roli haga el recorrido entero con los pasos que armaron.",
         pasos: [
           { t: "Constructor: armá el recorrido y describilo con palabras. Operador: de espaldas.", ve: "El Operador no ve el piso: sólo escucha." },
-          { t: "Operador: grabá el programa que imaginás.", escribi: ["programa", "adelante 2", "izquierda 1", "adelante 2", "fin"], ve: "Roli dice «Grabando» y guarda los pasos." },
-          { t: "Navegante: mirá la lista y decí si coincide con el recorrido.", escribi: ["listar"], ve: "Aparece la lista numerada. Si hay que cambiar algo, se vuelve a grabar." },
-          { t: "Ejecuten juntos.", escribi: ["ejecutar"], ve: "Roli hace todo solo." },
-          { t: "Borren y prueben otro recorrido.", escribi: ["borrar"], ve: "Se borra el programa anterior." } ] },
+          { t: "Operador: armá los pasos que imaginás, sin tocar ▶.", escribi: ["adelante 2", "girar izq 90", "adelante 2"], ve: "La lista queda en el mando, con el dibujo del camino." },
+          { t: "Navegante: mirá la lista y el dibujo, y decí si coinciden con el recorrido.", ve: "Si hay que cambiar algo, se toca ese paso y se cambia." },
+          { t: "Toquen ▶ juntos.", ve: "Roli hace todo solo. Si no llegó, cambien UN paso y prueben otra vez." } ] },
       { id: "solo", ic: "🛑", titulo: "Bonus · Roli frena solo", nivel: 5, minutos: 5, ojos: true, roles: [R_TERRENO, R_OPERADOR, R_NAVEGANTE],
         que: "SÓLO si los ojos de Roli andan hoy. El Constructor pone una pared o caja grande a 1 metro; el Operador activa la protección; el Navegante vigila con la mano lista.",
         logro: "Que Roli se frene solo antes de tocar la pared.",
         pasos: [
-          { t: "Activá la protección y mandalo hacia la pared.", escribi: ["proteccion 20", "adelante 3"], ve: "Se frena solo antes de tocarla." },
-          { t: "Apagá la protección cuando terminen.", escribi: ["proteccion 0"], ve: "Ya no frena solo: usalo con la mano lista." } ] },
+          { t: "Poné el freno y mandalo hacia la pared.", escribi: ["proteccion 20", "adelante 3"], ve: "Se frena solo antes de tocarla." },
+          { t: "Cambien a cuántos centímetros frena y prueben otra vez.", escribi: ["proteccion 30", "adelante 3"], ve: "Se detiene más lejos." } ] },
     ],
     cierre: ["Cuenten las estrellas del equipo y celebren juntos, ganen las que ganen.", "Cada uno cuenta qué rol le gustó más y cuál le costó.", "Las medidas de hoy (abajo) se le pasan a Mauro para ajustar a Roli."],
   },
   { id: "baile", fecha: "2026-11-14", ic: "💃", titulo: "El baile de Roli", minutos: "30 a 40",
     meta: "Inventar entre todos un baile de Roli con movimiento, luces y voz, y mostrárselo a la familia.",
-    como: "Roli baila siguiendo un PROGRAMA, y el programa lo inventan entre varios: uno decide cómo se mueve, otro qué luces y frases tiene, otro arma el escenario y otro lo teclea. Nadie baila solo y nadie decide por los demás. Las estrellas son del equipo: menos intentos para que salga bien, más estrellas. Si una línea no hace lo esperado dentro del programa, se prueba suelta y se vuelve a grabar.",
+    como: "Roli baila siguiendo un PROGRAMA, y el programa lo inventan entre varios: uno decide cómo se mueve, otro qué luces y frases tiene, otro arma el escenario y otro pone los pasos en el mando. Nadie baila solo y nadie decide por los demás. Las estrellas son del equipo: menos intentos para que salga bien, más estrellas. Si un paso no hace lo esperado, se prueba con «▶ Sólo éste» y se cambia.",
     metaEstrellas: 6,
-    cosas: ["Roli con las baterías cargadas y conectado a la laptop", "Un piso liso de 2 × 2 metros", "Cinta de pintor para marcar el escenario", "Papel y lápiz para anotar el baile"],
+    cosas: ["Roli con las baterías cargadas y conectado al mando (teléfono o iPad)", "Un piso liso de 2 × 2 metros", "Cinta de pintor para marcar el escenario", "Papel y lápiz para anotar el baile"],
     rondas: [
       { id: "acuerdo", ic: "🤝", titulo: "Ponerse de acuerdo", nivel: 4, minutos: 10, roles: [R_OPERADOR, R_COREOGRAFO, R_LUCES],
-        que: "Un baile cortito de tres momentos. El Coreógrafo dicta los movimientos, el Director las luces, y el Operador los va escribiendo EN ORDEN, un renglón por vez.",
+        que: "Un baile cortito de tres momentos. El Coreógrafo dicta los movimientos, el Director las luces, y el Operador los va poniendo EN ORDEN, de a un paso.",
         logro: "Que el baile de tres momentos salga a la primera.",
         pasos: [
-          { t: "Empiecen a grabar y escriban el primer momento: avanzar y encender la luz.", escribi: ["programa", "adelante 1", "led 1"], ve: "Roli dice «Grabando» y guarda los renglones." },
-          { t: "Segundo momento: una pausa y girar con la luz apagada.", escribi: ["esperar 1", "led 0", "izquierda 0.5"], ve: "Los renglones se guardan, todavía no se ejecutan." },
-          { t: "Tercer momento: avanzar, titilar y terminar. Cierren la grabación y miren la lista.", escribi: ["adelante 1", "parpadear 2", "fin", "listar"], ve: "Aparece la lista numerada de todos los pasos del baile." },
-          { t: "¡A bailar!", escribi: ["ejecutar"], ve: "Roli baila solo, de punta a punta." } ] },
+          { t: "Primer momento: avanzar y titilar.", escribi: ["adelante 1", "parpadear 2"], ve: "Quedan los dos primeros pasos." },
+          { t: "Segundo momento: una pausa y un giro.", escribi: ["adelante 1", "parpadear 2", "esperar 1", "girar izq 90"], ve: "Se suman abajo de los otros." },
+          { t: "Tercer momento: retroceder y sonar. Miren la lista y ¡a bailar!", escribi: ["adelante 1", "parpadear 2", "esperar 1", "girar izq 90", "atras 1", "bocina 300"], ve: "Roli baila solo, y en el mando se enciende el paso que está haciendo." } ] },
       { id: "voces", ic: "🎶", titulo: "A dos voces", nivel: 4, minutos: 12, roles: [R_OPERADOR, R_COREOGRAFO, R_LUCES, R_ESCENARIO],
-        que: "Ahora con voz. El Escenógrafo marca con cinta dónde empieza y dónde termina el baile; el Director de luces y voz inventa una frase para Roli; el Coreógrafo suma movimientos. Se graba de nuevo.",
+        que: "Ahora con voz. El Escenógrafo marca con cinta dónde empieza y dónde termina el baile; el Director de luces y voz inventa una frase para Roli; el Coreógrafo suma movimientos.",
         logro: "Que Roli baile con movimiento, luces y una frase, y termine dentro del escenario.",
         pasos: [
-          { t: "Borren el programa anterior y marquen el escenario.", escribi: ["borrar"], ve: "El programa queda vacío. Roli en la cinta de salida." },
-          { t: "Graben el baile con una frase en el medio (la inventa el Director de luces y voz).", escribi: ["programa", "adelante 1", "di Buenas tardes", "led 1", "izquierda 0.5", "parpadear 3", "fin"], ve: "Se guardan los pasos, con la frase adentro." },
-          { t: "Revisen la lista juntos y ejecuten.", escribi: ["listar", "ejecutar"], ve: "Roli baila y dice su frase. Si una línea no se ejecuta, pruébenla suelta." } ] },
+          { t: "Marquen el escenario y pongan a Roli en la salida.", ve: "Roli en la cinta de salida." },
+          { t: "Pongan una frase en el medio del baile (la inventa el Director de luces y voz).", escribi: ["adelante 1", "di Buenas tardes", "girar izq 90", "parpadear 3", "girar der 90", "atras 1"], ve: "La frase queda entre los otros pasos." },
+          { t: "Miren la lista juntos y toquen ▶.", ve: "Roli baila y dice su frase. Si un paso no sale, pruébenlo con «▶ Sólo éste»." } ] },
       { id: "funcion", ic: "🎭", titulo: "La función", nivel: 4, minutos: 8, roles: [R_OPERADOR, R_COREOGRAFO, R_LUCES, R_ESCENARIO],
         que: "El baile final, para mostrárselo a alguien de la familia. Cada uno presenta SU parte antes de que Roli baile: el movimiento, las luces y el escenario.",
         logro: "Que el baile se repita dos veces seguidas igual, para el público.",
         pasos: [
           { t: "Presenten el baile: cada uno cuenta qué hizo.", ve: "El público sabe quién hizo qué." },
-          { t: "Ejecútenlo dos veces seguidas.", escribi: ["ejecutar 2"], ve: "Roli repite el baile completo dos veces." } ],
+          { t: "En «🔁 Hacer todo» pongan 2 veces y toquen ▶.", escribi: ["adelante 1", "di Buenas tardes", "girar izq 90", "parpadear 3", "girar der 90", "atras 1", "ejecutar 2"], ve: "Roli repite el baile completo dos veces." } ],
         entrena: "Si la segunda vuelta no empieza donde empezó la primera, anoten cuánto se corrió: sirve para ajustar los giros." },
     ],
     cierre: ["Muéstrenle el baile a alguien y cuenten juntos cómo lo inventaron.", "Cada uno cuenta qué parte del baile fue idea suya y cuál fue idea de otro.", "Las medidas de hoy se le pasan a Mauro."],
   },
   { id: "laberinto", fecha: "2026-11-14", ic: "🧩", titulo: "El laberinto del equipo", minutos: "35 a 45",
     meta: "Armar un laberinto de cajas y sacar a Roli del otro lado, primero guiándolo y después programándolo.",
-    como: "Un equipo, un laberinto. Quien lo construye conoce el camino, quien guía habla, y quien teclea sólo hace lo que le dicen. Cada ronda cambia la forma de pasarle el camino a Roli: con la voz, con tiempos medidos y, al final, con un programa. Las estrellas son del equipo.",
+    como: "Un equipo, un laberinto. Quien lo construye conoce el camino, quien guía habla, y quien tiene el mando sólo hace lo que le dicen. Cada ronda cambia la forma de pasarle el camino a Roli: con las flechas, con pasos medidos y, al final, con la secuencia entera. Las estrellas son del equipo.",
     metaEstrellas: 6,
-    cosas: ["Roli con las baterías cargadas y conectado a la laptop", "Cajas, libros y almohadones para las paredes", "Cinta de pintor para marcar la entrada y la salida", "Papel y lápiz para dibujar el mapa"],
+    cosas: ["Roli con las baterías cargadas y conectado al mando (teléfono o iPad)", "Cajas, libros y almohadones para las paredes", "Cinta de pintor para marcar la entrada y la salida", "Papel y lápiz para dibujar el mapa"],
     rondas: [
       { id: "mapa", ic: "🗺", titulo: "El mapa y la voz", nivel: 2, minutos: 12, roles: [R_TERRENO, R_NAVEGANTE, R_OPERADOR],
-        que: "El Constructor arma un laberinto de cajas con pasillos de unos 40 cm (que Roli pase cómodo) y dibuja el mapa en papel. El Navegante mira a Roli y lo guía con la voz, de a un movimiento; el Operador teclea sólo lo que oye.",
+        que: "El Constructor arma un laberinto de cajas con pasillos de unos 40 cm (que Roli pase cómodo) y dibuja el mapa en papel. El Navegante mira a Roli y lo guía con la voz, de a un movimiento; el Operador lo maneja con las flechas de «🕹️ Manejar».",
         logro: "Que Roli salga del laberinto sin tocar una caja.",
         pasos: [
           { t: "Constructor: armen el laberinto, marquen entrada y salida, y dibujen el mapa.", ve: "El mapa muestra el camino de la entrada a la salida." },
-          { t: "Navegante: guiá de a un movimiento. Operador: tecleá y frená.", escribi: ["d", "r", "i", "r"], ve: "Roli avanza, se frena, gira, se frena. d = adelante, i = izquierda, r = parar." },
-          { t: "Sigan hasta la salida. Si Roli toca una caja, cuenten un intento más y vuelvan a empezar.", escribi: ["e", "r", "d", "r"], ve: "Cada intento enseña dónde hay que frenar antes." } ] },
+          { t: "Navegante: guiá de a un movimiento. Operador: mantené apretada la flecha y soltala para frenar.", ve: "Roli avanza, se frena, gira, se frena." },
+          { t: "Sigan hasta la salida. Si Roli toca una caja, cuenten un intento más y vuelvan a empezar.", ve: "Cada intento enseña dónde hay que frenar antes." } ] },
       { id: "tiempos", ic: "⏱", titulo: "Con tiempos medidos", nivel: 3, minutos: 12,
-        roles: [{ id: "acelerador", ic: "⚡", nombre: "Acelerador", hace: "Controla SÓLO la velocidad: es el único que escribe `velocidad`." }, { id: "direccion", ic: "🕹", nombre: "Dirección", hace: "Controla SÓLO el rumbo y cuántos segundos dura cada tramo." }, R_TERRENO],
-        que: "El mismo laberinto, pero ahora cada tramo lleva su tiempo: «adelante 2» avanza dos segundos. El Acelerador elige la velocidad y Dirección elige el rumbo y los segundos; el Constructor cambia una pared de lugar para que haya que adaptarse.",
+        roles: [{ id: "acelerador", ic: "⚡", nombre: "Acelerador", hace: "Controla SÓLO la velocidad: es el único que cambia el paso «Velocidad»." }, { id: "direccion", ic: "🕹", nombre: "Dirección", hace: "Controla SÓLO el rumbo y cuántos segundos dura cada tramo." }, R_TERRENO],
+        que: "El mismo laberinto, pero ahora cada tramo es un paso con su número: «Adelante 2 segundos». El Acelerador elige la velocidad y Dirección elige el rumbo y los segundos; el Constructor cambia una pared de lugar para que haya que adaptarse.",
         logro: "Salir del laberinto cambiando el tiempo de cada tramo.",
         pasos: [
-          { t: "Constructor: cambien una pared de lugar. Acelerador: elegí una velocidad.", escribi: ["velocidad 130"], ve: "Roli recuerda la velocidad." },
-          { t: "Dirección: tramo por tramo, con su tiempo.", escribi: ["adelante 2", "izquierda 0.5", "adelante 1"], ve: "Roli avanza, gira y avanza, y se detiene solo al cumplirse el tiempo." },
+          { t: "Constructor: cambien una pared de lugar. Acelerador: elegí una velocidad.", escribi: ["velocidad 150"], ve: "Es el primer paso de la lista." },
+          { t: "Dirección: tramo por tramo, con su tiempo.", escribi: ["velocidad 150", "adelante 2", "girar izq 90", "adelante 1"], ve: "Roli avanza, gira, avanza y se detiene solo." },
           { t: "Si se pasó o se quedó corto, ajusten el tiempo y repitan.", ve: "Anoten en las medidas qué tiempo y qué velocidad hicieron falta." } ],
         entrena: "Anoten en «Las medidas de hoy» los segundos que hicieron falta para 1 metro." },
       { id: "salida", ic: "📝", titulo: "El programa de salida", nivel: 4, minutos: 12, roles: [R_TERRENO, R_OPERADOR, R_NAVEGANTE],
-        que: "Ahora Roli sale solo. Entre todos escriben el camino completo como un programa: el Constructor lo dicta mirando el mapa, el Operador lo graba y el Navegante lo revisa antes de ejecutar.",
+        que: "Ahora Roli sale solo. Entre todos arman el camino completo: el Constructor lo dicta mirando el mapa, el Operador pone los pasos y el Navegante los revisa antes de tocar ▶.",
         logro: "Que el programa saque a Roli del laberinto de una sola vez.",
         pasos: [
-          { t: "Operador: grabá el camino que dicta el Constructor.", escribi: ["programa", "adelante 2", "izquierda 0.5", "adelante 1", "derecha 0.5", "adelante 2", "fin"], ve: "Se guardan los pasos del camino." },
-          { t: "Navegante: mirá la lista y verificá contra el mapa.", escribi: ["listar"], ve: "Aparece la lista. Si algo no coincide, se borra y se graba de nuevo." },
-          { t: "Ejecuten.", escribi: ["ejecutar"], ve: "Roli sale solo. Para otro laberinto: borrar y empezar de nuevo." } ] },
+          { t: "Operador: poné los pasos que dicta el Constructor.", escribi: ["adelante 2", "girar izq 90", "adelante 1", "girar der 90", "adelante 2"], ve: "El dibujo del camino se parece al mapa." },
+          { t: "Navegante: compará la lista con el mapa.", ve: "Si un paso no coincide, se toca y se cambia." },
+          { t: "Toquen ▶.", ve: "Roli sale solo. Si chocó, miren qué paso quedó marcado y cambien sólo ése." } ] },
       { id: "explora", ic: "🧭", titulo: "Bonus · Roli explora solo", nivel: 6, minutos: 8, ojos: true, roles: [R_TERRENO, R_OPERADOR, R_NAVEGANTE],
         que: "SÓLO si los ojos y el cuello de Roli andan hoy. El Constructor arma un laberinto nuevo y NO lo cuenta; el Operador deja explorar a Roli; el Navegante tiene la mano lista para pararlo.",
         logro: "Que Roli encuentre solo por dónde ir, sin tocar las cajas.",
@@ -395,30 +387,30 @@ export const DINAMICAS = [
   },
   { id: "mensajero", fecha: "2026-11-14", ic: "📬", titulo: "El mensajero", minutos: "30 a 40",
     meta: "Que Roli lleve un mensaje a tres casas, en orden, y vuelva.",
-    como: "Roli es un mensajero. En el piso hay tres «casas» marcadas A, B y C, y Roli tiene que visitarlas en orden y decirle algo distinto a cada una, encendiendo su luz al llegar. Uno arma el mapa de casas, otro inventa los mensajes, otro guía y otro teclea. Las estrellas son del equipo.",
+    como: "Roli es un mensajero. En el piso hay tres «casas» marcadas A, B y C, y Roli tiene que visitarlas en orden y decirle algo distinto a cada una, encendiendo su luz al llegar. Uno arma el mapa de casas, otro inventa los mensajes, otro guía y otro pone los pasos. Las estrellas son del equipo.",
     metaEstrellas: 6,
-    cosas: ["Roli con las baterías cargadas y conectado a la laptop", "Tres marcas en el piso (A, B y C), con cinta o con una hoja cada una", "Papel y lápiz para el mapa y los mensajes"],
+    cosas: ["Roli con las baterías cargadas y conectado al mando (teléfono o iPad)", "Tres marcas en el piso (A, B y C), con cinta o con una hoja cada una", "Papel y lápiz para el mapa y los mensajes"],
     rondas: [
       { id: "una", ic: "🏠", titulo: "Una casa", nivel: 3, minutos: 8, roles: [R_TERRENO, R_REDACTOR, R_OPERADOR],
-        que: "Primero, una sola casa. El Constructor pone la casa A a un metro; el Redactor inventa el mensaje; el Operador teclea.",
-        logro: "Que Roli llegue a la casa A, la salude y encienda su luz.",
+        que: "Primero, una sola casa. El Constructor pone la casa A a un metro; el Redactor inventa el mensaje; el Operador pone los pasos.",
+        logro: "Que Roli llegue a la casa A, la salude y titile su luz.",
         pasos: [
           { t: "Constructor: pongan la casa A a un metro de Roli.", ve: "Todos saben dónde está la casa." },
-          { t: "Operador: mandalo hasta la casa y que diga el mensaje del Redactor.", escribi: ["adelante 2", "di Hola casa A", "led 1"], ve: "Roli avanza, se para, dice el mensaje y enciende la luz." },
-          { t: "Si no llegó justo, ajusten los segundos y repitan.", escribi: ["led 0"], ve: "La luz se apaga para volver a empezar." } ] },
+          { t: "Operador: mandalo hasta la casa y que diga el mensaje del Redactor.", escribi: ["adelante 2", "di Hola casa A", "parpadear 3"], ve: "Roli avanza, se para, dice el mensaje y titila." },
+          { t: "Si no llegó justo, cambien los segundos y repitan.", ve: "Se cambia un solo número por vez." } ] },
       { id: "tres", ic: "🏘", titulo: "Tres casas, en orden", nivel: 4, minutos: 14, roles: [R_TERRENO, R_REDACTOR, R_NAVEGANTE, R_OPERADOR],
-        que: "El recorrido completo: A, después B, después C. El Constructor dibuja el mapa; el Redactor inventa un mensaje distinto para cada casa; el Navegante planifica los giros y el Operador graba todo como un programa.",
+        que: "El recorrido completo: A, después B, después C. El Constructor dibuja el mapa; el Redactor inventa un mensaje distinto para cada casa; el Navegante planifica los giros y el Operador arma todos los pasos.",
         logro: "Que Roli visite las tres casas en orden y diga el mensaje correcto en cada una.",
         pasos: [
-          { t: "Grabá el recorrido: ir a la casa, mensaje, luz, y a la siguiente.", escribi: ["programa", "adelante 2", "di Mensaje para A", "led 1", "esperar 1", "led 0", "izquierda 0.5", "adelante 2", "di Mensaje para B", "led 1", "fin"], ve: "Se guarda el recorrido de las dos primeras casas. Sigan igual con la C." },
-          { t: "Navegante: revisá la lista contra el mapa.", escribi: ["listar"], ve: "Si el orden no es el del mapa, se borra y se vuelve a grabar." },
-          { t: "Ejecuten el recorrido.", escribi: ["ejecutar"], ve: "Roli recorre las casas solo, diciendo cada mensaje." } ] },
+          { t: "Armen los pasos: ir a la casa, mensaje, una pausa, y a la siguiente.", escribi: ["adelante 2", "di Mensaje para A", "esperar 1", "girar izq 90", "adelante 2", "di Mensaje para B", "esperar 1"], ve: "Es el recorrido de las dos primeras casas. Sigan igual con la C." },
+          { t: "Navegante: compará la lista con el mapa.", ve: "Si el orden no es el del mapa, se suben o se bajan pasos." },
+          { t: "Toquen ▶.", ve: "Roli recorre las casas solo, diciendo cada mensaje." } ] },
       { id: "vuelta", ic: "↩️", titulo: "Ida y vuelta", nivel: 4, minutos: 10, roles: [R_TERRENO, R_NAVEGANTE, R_OPERADOR],
-        que: "El mensajero tiene que volver a su base. El Navegante piensa cómo se hace el camino al revés (lo que fue adelante ahora es atrás, y los giros se invierten) y el Operador lo graba.",
+        que: "El mensajero tiene que volver a su base. El Navegante piensa cómo se hace el camino al revés (lo que fue adelante ahora es atrás, y los giros se invierten) y el Operador pone los pasos.",
         logro: "Que Roli vuelva a la salida después de visitar las casas.",
         pasos: [
-          { t: "Navegante: dictá el camino de vuelta, al revés.", escribi: ["programa", "atras 2", "derecha 0.5", "atras 2", "fin"], ve: "Se guarda el regreso." },
-          { t: "Revisen y ejecuten.", escribi: ["listar", "ejecutar"], ve: "Roli vuelve. Si no llega justo a la base, ajustan los tiempos y repiten." } ],
+          { t: "Navegante: dictá el camino de vuelta, al revés.", escribi: ["atras 2", "girar der 90", "atras 2"], ve: "Es el camino de ida, dado vuelta." },
+          { t: "Revisen la lista y toquen ▶.", ve: "Roli vuelve. Si no llega justo a la base, ajustan los tiempos y repiten." } ],
         entrena: "Anoten cuánto se corrió Roli de la base al volver: sirve para ajustar los tiempos." },
     ],
     cierre: ["Cuenten entre todos el recorrido que hizo Roli, casa por casa.", "Cada uno cuenta qué mensaje fue su favorito.", "Las medidas de hoy se le pasan a Mauro."],

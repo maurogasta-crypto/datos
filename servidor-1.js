@@ -69,12 +69,13 @@ export async function avisarClaude({ base, reporteId, token }, f = fetch) {
 
 /** Avisa a las Pizarras de una base que cambió algo («qué»), sin contenido.
  *  Nunca tira: si no llega, la Pizarra se pone al día sola a los 10 minutos. */
-export async function despertar({ base, que, token }, f = fetch) {
+/* `casa` (26-dic-2026): el uid de quien tiene su casa aparte en Timón; despierta sólo a sus teléfonos. */
+export async function despertar({ base, que, token, casa }, f = fetch) {
   if (!base || !que || !token) return false;
   try {
     const r = await f(url("despertar"), {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ base, que }),
+      body: JSON.stringify({ base, que, ...(casa ? { casa } : {}) }),
     });
     return !!r.ok;
   } catch { return false; }

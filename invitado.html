@@ -35,7 +35,7 @@
   details.nivel[open] > summary::before { content: "▾ "; }
   details.sub { margin: .45rem 0 .2rem .4rem; }
   details.sub > summary { cursor: pointer; }
-  .explica { line-height: 1.5; margin: .4rem 0; }
+  .explica { white-space: pre-line; line-height: 1.5; margin: .4rem 0; }
   .pestanas { display: flex; gap: .4rem; overflow-x: auto; padding: .2rem 0 .6rem; position: sticky; top: 0; background: var(--tinta); z-index: 2; }
   .pestana { flex: none; border: 1px solid var(--linea); background: var(--tinta2); color: var(--texto); border-radius: 999px; padding: .45rem .9rem; font: inherit; cursor: pointer; }
   .pestana.sel { background: var(--acento); color: var(--tinta); border-color: var(--acento); font-weight: 600; }
@@ -188,7 +188,7 @@ import { nodosDe, svgEsquema, cajaDeAmpliar, mapaDe, svgMapa, svgArea, cajaDeAre
 import { doc, getDoc, setDoc, collection, getDocs, query, where, updateDoc, arrayUnion, sendEmailVerification }
   from "./firebase-init.js?v=init-7";
 
-P.PANEL = "invitado-25";
+P.PANEL = "invitado-26";
 let VISTA = false;
 document.addEventListener("click", (e) => {
   if (!VISTA) return;

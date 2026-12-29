@@ -10,7 +10,7 @@
    sigue, cuánto falta, cuánto cuesta). La pantalla es `placa.html`, que sólo
    dibuja; el banco es `pruebas/placa.mjs`. El porqué de cada decisión está en
    `CRUCERO.md` (§ 6, 7 y 9) y `PLACA-FASE-1.md` de
-   `maurogasta-crypto/sitd-hilux`: si cambian allá, cambia acá en la misma tanda.
+   `hilux/` de `maurogasta-crypto/documentacion` (privado): si cambian allá, cambia acá en la misma tanda.
 
    LO QUE SE MARCA vive en `proyectos/hilux.placa` del panel —sin colección ni
    regla nueva: `proyectos/` ya lo escriben Mauro y el agente—, como MAPAS para

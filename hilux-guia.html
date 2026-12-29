@@ -27,6 +27,12 @@
   .hg-hoja.grande img { width: 220%; max-width: none; }
   .hg-corte { position: relative; overflow: hidden; background: #fff; border-radius: var(--r-s); margin: .6rem 0; }
   .hg-corte img { position: absolute; max-width: none; }
+  .hg-puerta { display: flex; gap: .9rem; align-items: center; border: 1px solid var(--linea); border-radius: var(--r-s); padding: .85rem 1rem; margin: .6rem 0; color: var(--texto); text-decoration: none; }
+  .hg-puerta > .ic { font-size: 1.6rem; }
+  .hg-puerta b { font-size: 1.1rem; }
+  .hg-puerta small { display: block; color: var(--gris); font-size: .85rem; }
+  .hg-antes { border: 1px solid var(--mal); border-radius: var(--r-s); padding: .6rem .8rem; margin: .7rem 0; }
+  .hg-antes ul { margin: .3rem 0 0; padding-left: 1.1rem; }
   .hg-traba { border: 1px solid var(--ojo); border-radius: var(--r-s); padding: .5rem .7rem; font-size: .88rem; margin: .5rem 0; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +41,7 @@
 </head>
 <body>
 <!--
-  hilux-guia.html — la guía de la Hilux en el panel. Sello: hilux-guia-2 (29-dic-2026)
+  hilux-guia.html — la guía de la Hilux en el panel. Sello: hilux-guia-3 (29-dic-2026)
   Esta página sólo DIBUJA; buscar y traer vive en hilux-guia.js. No trae una línea del manual: baja todo de la
   base de la camioneta con la cuenta de Mauro. Cada pantalla es una dirección (#p/05-73), así que el volver del
   teléfono anda y un chat puede mandar el enlace justo. Se llega desde la ficha de SITD-Hilux (`sitio.guias`).
@@ -64,7 +70,7 @@
 <script type="module">
 import { P, $, db } from "./nucleo.js?v=nucleo-14";
 import { doc, getDoc } from "./firebase-init.js?v=init-7";
-import { VERSION, TIPOS, BaseHilux } from "./hilux-guia.js?v=hilux-guia-2";
+import { VERSION, MODOS, BaseHilux } from "./hilux-guia.js?v=hilux-guia-3";
 P.PANEL = VERSION; P.pintarSello();
 const e = P.esc, V = $("vista"), ver = (id, si = true) => $(id).classList.toggle("hide", !si);
 let base = null, G = null, alEntrar = null;
@@ -101,39 +107,57 @@ async function traer() {
 const fila = (h, ic, t, chico, n) => `<a class="hg-fila" href="#${encodeURI(h)}"><span class="ic">${ic}</span><span class="t">${e(t)}${chico ? `<small>${e(chico)}</small>` : ""}</span>${n ? `<span class="n">${e(n)}</span>` : ""}</a>`;
 const mayus = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
 const temas = (l) => mayus((l || []).slice(0, 3).join(", "));
-const icono = (f) => (TIPOS.find((t) => t[0] === f.tipo) || [])[2] || "•";
-const nombreTipo = (f) => (TIPOS.find((t) => t[0] === f.tipo) || [])[1] || "";
+const ICONOS = { sintoma: "🤒", codigo: "⚠️", servicio: "🔧", cambio: "🛠️", mapa: "🕸️", paso: "☑️", valor: "📏", dato: "📟", terminal: "🔌", prueba: "🔒" };
+const icono = (f) => ICONOS[G.claseDe(f)[2]] || "📄";
+const nombreTipo = (f) => G.claseDe(f)[1];
 const tituloFicha = (f) => (f.codigo ? f.codigo + " · " : "") + f.titulo;
 const tituloFigura = ({ g, p }) => mayus(G.tipoDe(g)) + " · " + (temas(g.k) || (G.porPagina.get(p) || {}).s || "");
 const filaFicha = (f) => fila("f/" + f.id, icono(f), tituloFicha(f), f.patas || nombreTipo(f));
 const filaFigura = (x) => fila("g/" + x.g.c, "🖼️", tituloFigura(x), x.g.c + " · página " + x.p);
-const filaPagina = (p) => fila("p/" + p.p, "📖", temas(p.k) || p.s, (p.t || []).slice(0, 2).join(" / "), p.p);
+const filaPagina = (p) => fila("p/" + p.p, "📖", temas(p.k) || p.s, G.titulos(p).slice(0, 2).join(" / "), p.p);
 const grupo = (t, l, f, tope) => l.length ? `<h2>${t} · ${l.length}</h2>` + l.slice(0, tope).map(f).join("")
   + (l.length > tope ? `<details><summary class="gris" style="padding:.7rem 0">Ver los ${l.length}</summary>${l.slice(tope, 300).map(f).join("")}</details>` : "") : "";
 
+/** Se muestra en castellano; el original en inglés está a un toque. */
+const huella = (n) => G.es.get(n)?.h || "";
+const idioma = (n) => huella(n) ? `<a href="#" data-idioma>${original ? "🔤 Ver en castellano" : "🔤 Ver el original en inglés"}</a>` : "";
+const cuantas = (c) => G.fichas.filter((f) => f.tipo === c[0]).length;
+const porSistema = (k) => [...G.porSistema(k)].map(([s, l], i, t) => (t.length > 1 ? `<h3>${e(s)}</h3>` : "") + l.map(filaFicha).join("")).join("");
+const tiempo = (c) => [c.km && c.km.toLocaleString("es-UY") + " km", c.meses && (c.meses % 12 ? c.meses + " meses" : c.meses === 12 ? "1 año" : c.meses / 12 + " años")].filter(Boolean).join(" o ");
 const PANTALLAS = {
-  "": () => TIPOS.map(([k, n, ic]) => { const c = G.fichas.filter((f) => f.tipo === k).length; return c ? fila("t/" + k, ic, n, "", String(c)) : ""; }).join("")
+  "": () => MODOS.filter(([m]) => G.deModo(m).length).map(([m, ic, t, d]) => `<a class="hg-puerta" href="#m/${m}"><span class="ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></a>`).join("")
+    + (G.deModo("consulta").length ? "<h2>Para consultar</h2>" + G.deModo("consulta").map((c) => fila("t/" + c[0], ICONOS[c[2]] || "📄", c[1], "", String(cuantas(c)))).join("") : "")
     + (G.paginas.length ? "<h2>El manual</h2>" + [...G.sistemas].map(([s, l]) => fila("s/" + s, "📖", s, "", l.length + " pág.")).join("") : ""),
+  m: (m) => { const x = MODOS.find((k) => k[0] === m), l = G.deModo(m); if (!x) return "<p>Eso no está.</p>";
+    return `<h1>${x[2]}</h1>` + (m === "diagnostico" ? "" : `<p class="hg-sub">Lo que se fue haciendo, con fecha y kilómetros, y cuándo toca de nuevo, lo lleva la libreta de la app del teléfono.</p>`)
+      + (l.length === 1 ? porSistema(l[0][0]) : l.map((c) => cuantas(c) > 25 ? fila("t/" + c[0], ICONOS[c[2]] || "📄", c[1], "", String(cuantas(c))) : `<h2>${e(c[1])}</h2>` + G.fichas.filter((f) => f.tipo === c[0]).map(filaFicha).join("")).join("")); },
   q: (q) => { const h = G.buscar(q); return grupo("Fichas", h.fichas, filaFicha, 10) + grupo("Dibujos", h.figuras, filaFigura, 8) + grupo("Páginas", h.paginas, filaPagina, 15) || `<p class="gris">Nada con «${e(q)}». Probá con una sola palabra.</p>`; },
-  t: (k) => `<h2>${e((TIPOS.find((t) => t[0] === k) || [])[1])}</h2>` + [...G.porSistema(k)].map(([s, l], i, t) => (t.length > 1 ? `<h3>${e(s)}</h3>` : "") + l.map(filaFicha).join("")).join(""),
+  t: (k) => `<h2>${e((G.clases.find((t) => t[0] === k) || [])[1])}</h2>` + porSistema(k),
   s: (s) => `<h2>${e(s)}</h2>` + (G.sistemas.get(s) || []).map(filaPagina).join(""),
   f: (id) => {
     const f = G.porId.get(id); if (!f) return "<p>Esa ficha no está.</p>";
     const L = (t, l, tag) => l?.length ? `<h2>${t}</h2><${tag}>${l.map((x) => `<li>${e(x)}</li>`).join("")}</${tag}>` : "", figs = G.figurasDe(f);
     return `<h1>${e(tituloFicha(f))}</h1>` + (f.original ? `<p class="hg-sub">${e(f.original)}</p>` : "")
       + (f.patas ? `<p><b>${e(f.patas)}</b>${f.color ? " · cable " + e(f.color) : ""}</p>` : "")
+      + (f.estado ? `<p class="hg-sub"><b>${e(f.estado)}</b></p>` : "")
       + (f.bloqueada ? `<p class="hg-traba">🔒 Bloqueada: mueve algo en el motor. Se explica y no se hace.</p>` : "")
+      + (f.avisos?.length ? `<div class="hg-antes"><b>Antes de empezar</b><ul>${f.avisos.map((x) => `<li>${e(x)}</li>`).join("")}</ul></div>` : "")
+      + (f.cada ? `<p>🔁 Cada <b>${tiempo(f.cada)}</b>${f.cada.duro ? `; con uso duro, cada <b>${tiempo(f.cada.duro)}</b>` : ""}. Lo que se cumpla primero.</p>` : "")
       + (f.texto || []).map((x) => `<p>${e(x)}</p>`).join("")
       + (f.filas?.length ? `<table class="hg-tabla">${f.filas.map(([a, b]) => `<tr><td>${e(a)}</td><td><b>${e(b)}</b></td></tr>`).join("")}</table>` : "")
-      + L("Qué puede ser", f.causas, "ul") + L("Cómo se hace", f.pasos, "ol")
+      + L("Qué lleva", f.lleva, "ul") + L("Herramientas", f.herramientas, "ul")
+      + (f.medir?.length ? `<h2>${G.claseDe(f)[3] === "diagnostico" ? "Qué mirar, en orden" : "Medir"}</h2><ol>${f.medir.map(([x, i]) => `<li>${G.porId.has(i) ? `<a href="#f/${e(i)}">${e(x)}</a>` : e(x)}</li>`).join("")}</ol>` : "")
+      + L("Qué puede ser", f.causas, "ul") + L("Cómo se hace", f.pasos, "ol") + L("Para darlo por bueno", f.comprobar, "ul")
+      + (f.toca?.length ? `<h2>Qué más se mueve</h2>${f.toca.map(([s, x]) => `<p><b>${e(G.nombres[s] || s)}</b><br>${e(x)}</p>`).join("")}` : "")
+      + L("Cómo se vuelve atrás", f.vuelta, "ul")
       + (f.ver?.length ? `<h2>Mirá también</h2><div class="hg-chips">${f.ver.map((i) => G.porId.get(i)).filter(Boolean).map((o) => `<a href="#f/${e(o.id)}">${e(o.codigo || o.titulo)}</a>`).join("")}</div>` : "")
-      + `<h2>En el manual</h2><div class="hg-chips">${(f.pag || []).map((p) => `<a href="#p/${e(p)}">📖 ${e(p)}</a>`).join("")}</div>`
+      + `<h2>En el manual</h2>` + (f.nuestra ? `<p class="hg-sub">${f.pag?.length ? "Parte es criterio nuestro; del manual sale esto:" : "No está en el manual: es criterio nuestro."}</p>` : "") + `<div class="hg-chips">${(f.pag || []).map((p) => `<a href="#p/${e(p)}">📖 ${e(p)}</a>`).join("")}</div>`
       + (figs.length ? "<h2>Dibujos</h2>" + figs.slice(0, 12).map(filaFigura).join("") : "");
   },
   p: (n) => {
     const p = G.porPagina.get(n), a = G.vecina(n, -1), d = G.vecina(n, 1), c = G.citan(n);
-    return `<h1>Página ${e(n)}</h1><p class="hg-sub">${e(p ? [p.s, ...(p.t || []).slice(0, 2)].join(" · ") : "")}</p>`
-      + `<div class="hg-chips">${a ? `<a href="#p/${a}">‹ ${a}</a>` : ""}${d ? `<a href="#p/${d}">${d} ›</a>` : ""}<a href="#" data-zoom>🔍 Agrandar</a></div>`
+    return `<h1>Página ${e(n)}</h1><p class="hg-sub">${e(p ? [p.s, ...G.titulos(p).slice(0, 2)].join(" · ") : "")}</p>`
+      + `<div class="hg-chips">${a ? `<a href="#p/${a}">‹ ${a}</a>` : ""}${d ? `<a href="#p/${d}">${d} ›</a>` : ""}<a href="#" data-zoom>🔍 Agrandar</a>${idioma(n)}</div>`
       + `<div class="hg-hoja" data-img="${e(n)}"><p class="gris" style="padding:1rem">Trayendo la página…</p></div>`
       + (c.length ? `<h2>Fichas que la usan</h2>` + c.map(filaFicha).join("") : "")
       + (p?.g?.length ? "<h2>Dibujos</h2>" + p.g.map((g) => filaFigura({ g, p: n })).join("") : "");
@@ -141,15 +165,15 @@ const PANTALLAS = {
   g: (c) => {
     const x = G.figura(c); if (!x) return "<p>Ese dibujo no está.</p>";
     return `<h1>${e(c)}</h1><p class="hg-sub">${e(tituloFigura(x))}</p><div class="hg-corte" data-img="${e(x.p)}" data-r="${x.g.r.join(",")}"><p class="gris" style="padding:1rem">Trayendo el dibujo…</p></div>`
-      + `<div class="hg-chips"><a href="#p/${e(x.p)}">📖 Página ${e(x.p)}</a></div>`;
+      + `<div class="hg-chips"><a href="#p/${e(x.p)}">📖 Página ${e(x.p)}</a>${idioma(x.p)}</div>`;
   },
 };
-let hoja = null;
+let hoja = null, original = false;
 async function imagenes() {
   for (const d of V.querySelectorAll("[data-img]")) {
     const n = d.dataset.img;
     try {
-      const b = await base.guardado("manual/p-" + n, "1", "png");
+      const b = await (huella(n) && !original ? base.guardado("manual/e-" + n, huella(n), "png") : base.guardado("manual/p-" + n, "1", "png"));
       if (!d.isConnected) return;
       if (hoja) URL.revokeObjectURL(hoja);
       const im = new Image(); im.alt = "Página " + n + " del manual"; im.src = hoja = URL.createObjectURL(new Blob([b], { type: "image/png" }));
@@ -171,7 +195,8 @@ function pintar() {
   if (k !== "q") scrollTo(0, 0);
   imagenes();
 }
-V.addEventListener("click", (ev) => { const z = ev.target.closest("[data-zoom]"); if (z) { ev.preventDefault(); V.querySelector(".hg-hoja").classList.toggle("grande"); } });
+V.addEventListener("click", (ev) => { if (ev.target.closest("[data-idioma]")) { ev.preventDefault(); original = !original; const y = scrollY; pintar(); scrollTo(0, y); return; }
+  const z = ev.target.closest("[data-zoom]"); if (z) { ev.preventDefault(); V.querySelector(".hg-hoja").classList.toggle("grande"); } });
 let reloj = 0;
 $("q").addEventListener("input", () => { clearTimeout(reloj); reloj = setTimeout(() => {
   const q = $("q").value.trim(), h = q.length < 2 ? "#" : "#q/" + encodeURIComponent(q);

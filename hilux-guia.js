@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    hilux-guia.js — la guía y el manual de la Hilux: buscar y traer.
-   Sello: hilux-guia-2 (29-dic-2026)
+   Sello: hilux-guia-3 (29-dic-2026)
 
    Mauro: «organizar la apk y el sitio para albergar todas estas
    sistematizaciones y tener la bibliografía accesible de forma privada».
@@ -13,14 +13,23 @@
 
    La búsqueda es LA MISMA cuenta que la app (`lib/features/guia/guia.dart`
    de sitd-hilux) y que `manual.py` del privado: si cambia una, cambian las
-   tres. Banco: `node pruebas/hilux-guia.mjs`.
+   tres; `manual.py` busca sobre el original y éstas dos, también sobre lo
+   traducido. Banco: `node pruebas/hilux-guia.mjs`.
    ═══════════════════════════════════════════════════════════ */
-export const VERSION = "hilux-guia-2";
+export const VERSION = "hilux-guia-3";
 
-export const TIPOS = [
-  ["codigo", "Códigos de falla", "⚠️"], ["sintoma", "Síntomas", "🤒"], ["paso", "Paso a paso", "☑️"],
-  ["valor", "Valores normales", "📏"], ["dato", "Datos que da la ECU", "📟"],
-  ["terminal", "Patas de la ECU", "🔌"], ["prueba", "Pruebas que mueven algo", "🔒"],
+/** Los de antes de que la base los trajera (`clases`): [id, nombre, ícono, modo]. */
+export const CLASES = [
+  ["sintoma", "Síntomas", "sintoma", "diagnostico"], ["codigo", "Códigos de falla", "codigo", "diagnostico"],
+  ["paso", "Paso a paso", "paso", "consulta"], ["valor", "Valores normales", "valor", "consulta"],
+  ["dato", "Datos que da la ECU", "dato", "consulta"], ["terminal", "Patas de la ECU", "terminal", "consulta"],
+  ["prueba", "Pruebas que mueven algo", "prueba", "consulta"],
+];
+/** Las tres puertas de la portada, igual que en la app; lo que no está acá se consulta. */
+export const MODOS = [
+  ["diagnostico", "🩺", "¿Qué le pasa?", "Un síntoma o un código, y qué mirar en orden."],
+  ["servicio", "🔧", "Servicio", "Qué toca, con qué y cómo."],
+  ["cambio", "🛠️", "Modificar algo", "Lo que ya tiene, lo que querés hacerle y qué más se mueve."],
 ];
 
 export const llano = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[–−]/g, "-");
@@ -33,21 +42,29 @@ export function empieza(t, w) {
 }
 
 export class Guia {
-  constructor({ terminos = {}, tipos = {}, nombres = {}, fichas = [], paginas = [] } = {}) {
+  constructor({ terminos = {}, tipos = {}, nombres = {}, clases = CLASES, fichas = [], paginas = [], castellano = [] } = {}) {
     this.terminos = Object.entries(terminos).map(([en, es]) => [llano(en), llano(es).split(" ")]);
-    this.tipos = tipos; this.nombres = nombres;
-    this.fichas = fichas.filter((f) => f && f.id && f.titulo && TIPOS.some((t) => t[0] === f.tipo));
+    this.tipos = tipos; this.nombres = nombres; this.clases = clases?.length ? clases : CLASES;
+    this.fichas = fichas.filter((f) => f && f.id && f.titulo && f.tipo);
     const n = (p) => { const [c, h] = p.p.split("-").map(Number); return c * 10000 + h; };
     this.paginas = paginas.filter((p) => p && p.p).sort((a, b) => n(a) - n(b));
     this._f = this.fichas.map((f) => [f, llano([f.titulo, f.codigo, f.original].join(" ")),
-      llano([f.patas, f.color, ...(f.texto || []), ...(f.filas || []).flat(), ...(f.causas || []), ...(f.pasos || []), ...(f.pag || [])].join(" "))]);
-    this._p = this.paginas.map((p) => [p, llano([p.p, ...(p.t || [])].join(" ")), llano(p.s),
-      llano((p.g || []).map((g) => g.c + " " + (g.d || "")).join(" ")), llano(p.x),
-      (p.g || []).map((g) => llano([g.c, this.tipoDe(g), g.d].join(" ")))]);
+      llano([f.patas, f.color, ...(f.texto || []), ...(f.filas || []).flat(), ...(f.causas || []), ...(f.pasos || []), ...(f.avisos || []), ...(f.lleva || []),
+        ...(f.herramientas || []), ...(f.medir || []).map((x) => x[0]), ...(f.comprobar || []), ...(f.toca || []).map((x) => x[1]), ...(f.vuelta || []), ...(f.pag || [])].join(" "))]);
+    // Lo mismo en castellano de taller: es lo que se muestra. El original queda para citar y para la IA.
+    this.es = new Map(castellano.filter((x) => x && x.p).map((x) => [x.p, x]));
+    const es = (p) => this.es.get(p.p) || {}, esDe = (p, g) => es(p).g?.[g.c] || "";
+    this._p = this.paginas.map((p) => [p, llano([p.p, ...(p.t || []), ...(es(p).t || [])].join(" ")), llano(p.s),
+      llano((p.g || []).map((g) => [g.c, g.d, esDe(p, g)].join(" ")).join(" ")), llano(p.x + " " + (es(p).x || "")),
+      (p.g || []).map((g) => llano([g.c, this.tipoDe(g), g.d, esDe(p, g)].join(" ")))]);
     this.porId = new Map(this.fichas.map((f) => [f.id, f]));
     this.porPagina = new Map(this.paginas.map((p) => [p.p, p]));
   }
   tipoDe(g) { return this.tipos[g.q] || g.q || "dibujo"; }
+  claseDe(f) { return this.clases.find((c) => c[0] === f.tipo) || [f.tipo, f.tipo, "", "consulta"]; }
+  /** Los tipos de un modo que tienen alguna ficha. */
+  deModo(m) { return this.clases.filter((c) => c[3] === m && this.fichas.some((f) => f.tipo === c[0])); }
+  titulos(p) { return this.es.get(p.p)?.t?.length ? this.es.get(p.p).t : p.t || []; }
   /** Las de un tipo, separadas por sistema y en el orden de `nombres` (viene de la base). */
   porSistema(tipo) {
     const l = this.fichas.filter((f) => f.tipo === tipo), m = new Map();
@@ -134,11 +151,12 @@ export class BaseHilux {
     const texto = (b) => new TextDecoder().decode(b), abrir = async (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     const i = JSON.parse((await this.leer("analisis/guia-indice")).json);
     const fichas = (await Promise.all(i.partes.map((x) => this.guardado("analisis/" + x.id, x.h, "json")))).flatMap((b) => JSON.parse(texto(b)));
-    let paginas = [], falla = "", m = i;
+    let paginas = [], castellano = [], falla = "", m = i;
     try {
       m = JSON.parse((await this.leer("manual/indice")).json);
-      paginas = (await Promise.all(m.textos.map(async (x) => JSON.parse(await abrir(await this.guardado("manual/" + x.id, x.h, "gz")))))).flat();
+      const trozos = async (l) => (await Promise.all((l || []).map(async (x) => JSON.parse(await abrir(await this.guardado("manual/" + x.id, x.h, "gz")))))).flat();
+      [paginas, castellano] = await Promise.all([trozos(m.textos), trozos(m.castellano)]);
     } catch (e) { if (e.entrar) throw e; falla = e.message; }
-    return { guia: new Guia({ ...m, fichas, paginas }), falla };
+    return { guia: new Guia({ ...m, ...i, fichas, paginas, castellano }), falla };
   }
 }

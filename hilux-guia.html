@@ -35,7 +35,7 @@
 </head>
 <body>
 <!--
-  hilux-guia.html — la guía de la Hilux en el panel. Sello: hilux-guia-1 (29-dic-2026)
+  hilux-guia.html — la guía de la Hilux en el panel. Sello: hilux-guia-2 (29-dic-2026)
   Esta página sólo DIBUJA; buscar y traer vive en hilux-guia.js. No trae una línea del manual: baja todo de la
   base de la camioneta con la cuenta de Mauro. Cada pantalla es una dirección (#p/05-73), así que el volver del
   teléfono anda y un chat puede mandar el enlace justo. Se llega desde la ficha de SITD-Hilux (`sitio.guias`).
@@ -64,7 +64,7 @@
 <script type="module">
 import { P, $, db } from "./nucleo.js?v=nucleo-14";
 import { doc, getDoc } from "./firebase-init.js?v=init-7";
-import { VERSION, TIPOS, BaseHilux } from "./hilux-guia.js?v=hilux-guia-1";
+import { VERSION, TIPOS, BaseHilux } from "./hilux-guia.js?v=hilux-guia-2";
 P.PANEL = VERSION; P.pintarSello();
 const e = P.esc, V = $("vista"), ver = (id, si = true) => $(id).classList.toggle("hide", !si);
 let base = null, G = null, alEntrar = null;
@@ -115,7 +115,7 @@ const PANTALLAS = {
   "": () => TIPOS.map(([k, n, ic]) => { const c = G.fichas.filter((f) => f.tipo === k).length; return c ? fila("t/" + k, ic, n, "", String(c)) : ""; }).join("")
     + (G.paginas.length ? "<h2>El manual</h2>" + [...G.sistemas].map(([s, l]) => fila("s/" + s, "📖", s, "", l.length + " pág.")).join("") : ""),
   q: (q) => { const h = G.buscar(q); return grupo("Fichas", h.fichas, filaFicha, 10) + grupo("Dibujos", h.figuras, filaFigura, 8) + grupo("Páginas", h.paginas, filaPagina, 15) || `<p class="gris">Nada con «${e(q)}». Probá con una sola palabra.</p>`; },
-  t: (k) => `<h2>${e((TIPOS.find((t) => t[0] === k) || [])[1])}</h2>` + G.fichas.filter((f) => f.tipo === k).map(filaFicha).join(""),
+  t: (k) => `<h2>${e((TIPOS.find((t) => t[0] === k) || [])[1])}</h2>` + [...G.porSistema(k)].map(([s, l], i, t) => (t.length > 1 ? `<h3>${e(s)}</h3>` : "") + l.map(filaFicha).join("")).join(""),
   s: (s) => `<h2>${e(s)}</h2>` + (G.sistemas.get(s) || []).map(filaPagina).join(""),
   f: (id) => {
     const f = G.porId.get(id); if (!f) return "<p>Esa ficha no está.</p>";

@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    hilux-guia.js — la guía y el manual de la Hilux: buscar y traer.
-   Sello: hilux-guia-1 (29-dic-2026)
+   Sello: hilux-guia-2 (29-dic-2026)
 
    Mauro: «organizar la apk y el sitio para albergar todas estas
    sistematizaciones y tener la bibliografía accesible de forma privada».
@@ -15,7 +15,7 @@
    de sitd-hilux) y que `manual.py` del privado: si cambia una, cambian las
    tres. Banco: `node pruebas/hilux-guia.mjs`.
    ═══════════════════════════════════════════════════════════ */
-export const VERSION = "hilux-guia-1";
+export const VERSION = "hilux-guia-2";
 
 export const TIPOS = [
   ["codigo", "Códigos de falla", "⚠️"], ["sintoma", "Síntomas", "🤒"], ["paso", "Paso a paso", "☑️"],
@@ -33,9 +33,9 @@ export function empieza(t, w) {
 }
 
 export class Guia {
-  constructor({ terminos = {}, tipos = {}, fichas = [], paginas = [] } = {}) {
+  constructor({ terminos = {}, tipos = {}, nombres = {}, fichas = [], paginas = [] } = {}) {
     this.terminos = Object.entries(terminos).map(([en, es]) => [llano(en), llano(es).split(" ")]);
-    this.tipos = tipos;
+    this.tipos = tipos; this.nombres = nombres;
     this.fichas = fichas.filter((f) => f && f.id && f.titulo && TIPOS.some((t) => t[0] === f.tipo));
     const n = (p) => { const [c, h] = p.p.split("-").map(Number); return c * 10000 + h; };
     this.paginas = paginas.filter((p) => p && p.p).sort((a, b) => n(a) - n(b));
@@ -48,6 +48,12 @@ export class Guia {
     this.porPagina = new Map(this.paginas.map((p) => [p.p, p]));
   }
   tipoDe(g) { return this.tipos[g.q] || g.q || "dibujo"; }
+  /** Las de un tipo, separadas por sistema y en el orden de `nombres` (viene de la base). */
+  porSistema(tipo) {
+    const l = this.fichas.filter((f) => f.tipo === tipo), m = new Map();
+    for (const s of new Set([...Object.keys(this.nombres), ...l.map((f) => f.sistema || "")])) { const x = l.filter((f) => (f.sistema || "") === s); if (x.length) m.set(this.nombres[s] || s, x); }
+    return m;
+  }
   citan(p) { return this.fichas.filter((f) => (f.pag || []).includes(p)); }
   figurasDe(f) { return (f.pag || []).flatMap((n) => ((this.porPagina.get(n) || {}).g || []).map((g) => ({ g, p: n }))); }
   figura(c) { for (const p of this.paginas) for (const g of p.g || []) if (g.c === c) return { g, p: p.p }; return null; }

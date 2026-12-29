@@ -125,13 +125,21 @@
    hablan («hay muchos OBD que no funcionan en mi versión de ECU», Mauro). El
    porqué y las fuentes, en `ECU.md` del privado.
 
+   TODO DESDE EL TELÉFONO (placa-js-13, 29-dic-2026). Mauro: «que funcione
+   desde el teléfono ya que mi laptop… es muy vieja». La app (sitd-61) le carga
+   el programa a la placa y lee la ECU por el cable; la laptop queda de
+   respaldo. El mando ya está instalado y el acelerómetro hay que comprarlo.
+   Lo del crucero se revisó contra el manual y hay una PROPUESTA más simple
+   (CRUCERO.md § 10 del privado); hasta que Mauro la acepte, las secciones
+   «comprar-b» y «armar-b» siguen con el diseño anterior y no se compran.
+
    Y lo que no se negocia, para quien edite esto: los pasos que hacen segura a
    la placa —el watchdog, el corte por freno y embrague cableado y el paso
    directo con los relés sueltos— van ANTES de que la placa mande una señal a
    la ECU, y `siguiente()` no deja saltarlos. El banco lo comprueba.
    ═══════════════════════════════════════════════════════════════════ */
 
-export const VERSION = "placa-js-12";
+export const VERSION = "placa-js-13";
 
 /* Las dos etapas, en el orden en que se hacen. La A no comanda el pedal —sólo
    lo lee, en paralelo— y sirve sola (CRUCERO.md § 9.1 y PLACA-FASE-1.md); la B
@@ -156,8 +164,8 @@ export const SECCIONES = [
       { id: "c-fusible", n: "Portafusible en línea y fusible de 1 A", para: "en el cable de 12 V, lo más cerca del conector: el pin 16 tiene corriente siempre, hasta con la llave sacada", usd: [2, 4] },
       { id: "c-diodo", n: "Un diodo 1N5822 (de la bolsa que Mauro ya tiene)", para: "si se conecta al revés, no pasa nada. En la foto la bolsa parece decir 1N5822: se confirma leyendo el cuerpo del diodo.", usd: [0, 1],
         ojo: "Si dice otra cosa, sirve igual un 1N4007 o un 1N5819." },
-      { id: "c-otg", opcional: true, n: "Adaptador OTG (USB-C macho a USB-A hembra) y un cable USB-A a USB-C de DATOS", para: "para cuando la app lea la placa. Para empezar no hace falta: se usa la laptop, con un cable USB de datos común", usd: [4, 8],
-        buscar: "adaptador OTG USB-C + cabo USB-A para USB-C dados", ojo: "Un cable USB-C a USB-C directo muchas veces no anda con estas placas: por eso el adaptador." },
+      { id: "c-otg", n: "Adaptador OTG (USB-C macho a USB-A hembra) y un cable USB de DATOS para el ESP32", para: "une la placa con el teléfono: por ahí se le carga el programa y se lee la ECU, sin computadora", usd: [4, 8],
+        buscar: "adaptador OTG USB-C macho para USB-A fêmea", ojo: "USB-C macho del lado del teléfono: muchos avisos son al revés. El cable, de datos y con la ficha que tenga tu placa (micro-USB o USB-C): los que sólo cargan no sirven." },
       { id: "c-proto", n: "Protoboard chica y cables de puente macho-macho y macho-hembra", para: "armarlo y probarlo en la mesa antes de soldar nada más", usd: [4, 8] },
     ],
   },
@@ -167,9 +175,9 @@ export const SECCIONES = [
     pasos: [
       { id: "e-programa", t: "El programa de la placa", quien: "claude",
         d: "Está escrito y probado en un ESP32 emulado, con una ECU de mentira (placa-2). Prueba seis formas de saludar a la ECU y sólo puede leer: los pedidos de mover piezas, cortar cilindros o borrar códigos están cerrados en el programa." },
-      { id: "e-cargar", t: "Cargarlo desde la laptop (Lubuntu)", quien: "mauro",
-        d: "Esto ya se puede hacer, sin esperar el pedido. El ESP32 solo, enchufado por USB a la laptop, con Roli desenchufado. En una terminal, la primera vez: git clone https://github.com/maurogasta-crypto/sitd-hilux.git ~/sitd-hilux — y después: bash ~/sitd-hilux/placa/laptop/hilux.sh — y se elige la opción 1. El permiso del puerto y brltty ya quedaron resueltos cuando se armó Roli.",
-        prueba: "Termina diciendo «Listo. La placa tiene placa-2.»" },
+      { id: "e-cargar", t: "Cargarlo desde el teléfono", quien: "mauro",
+        d: "Se puede hacer apenas tengas el adaptador, sin esperar el resto del pedido. El ESP32 solo, enchufado al teléfono con el adaptador OTG. En la app: Calibración → «Leer la ECU» → «Cargar el programa a la placa». Android pide permiso para usar el aparato: se acepta. Tarda alrededor de un minuto y no se desenchufa. Si dice que no entra en modo de carga: se toca otra vez y se deja apretado el botón BOOT de la placa hasta que avance. De respaldo queda la laptop, con hilux.sh.",
+        prueba: "Termina diciendo «Listo: la placa tiene placa-2.»" },
       { id: "e-chip", t: "El chip en su plaquita", quien: "mauro",
         d: "El puntito del chip marca la pata 1. Se suelda en la plaquita SOP8, y las tiras de pines del otro lado.",
         prueba: "Con el tester en continuidad: cada pata llega a su pin y ninguna toca a la de al lado." },
@@ -180,25 +188,25 @@ export const SECCIONES = [
         d: "Pata 1 del chip (RX) al borne RX2 (GPIO 16). Pata 4 (TX) al TX2 (GPIO 17). Pata 3 (VCC) al 3V3. Pata 5 (GND) a GND, y ahí mismo los cables 4 y 5 del conector. Cable 16: fusible de 1 A, diodo (la raya del lado del chip) y a la pata 7 (VS). Cable 7 (línea K) a la pata 6 (K). Entre las patas 6 y 7, las dos resistencias de 1 kΩ en paralelo. Un capacitor de 100 nF entre la 3 y la 5 y otro entre la 7 y la 5. Las patas 2 y 8 quedan sin conectar.",
         prueba: "Tester en continuidad: entre 12 V y masa NO pita, y entre 3V3 y masa tampoco." },
       { id: "e-eco", t: "La prueba de la mesa: el eco", quien: "mauro",
-        d: "Con una batería de 12 V o una pila de 9 V en los cables 16 y masa, y la placa por USB a la laptop. Se abre hilux.sh y se elige la opción 2. Sin camioneta no contesta nadie, pero la línea K es un solo cable: la placa se escucha a sí misma.",
+        d: "Con una batería de 12 V o una pila de 9 V en los cables 16 y masa, y la placa por USB a la laptop. Se abre hilux.sh y se elige la opción 2. Es la única prueba que por ahora sale mejor en la laptop, porque muestra cada intento. Sin camioneta no contesta nadie, pero la línea K es un solo cable: la placa se escucha a sí misma. Si no querés sacar la laptop, se saltea: con el tester bien pasado en el paso anterior, se prueba directo en la camioneta.",
         prueba: "Dice que no contestó nadie pero que la placa «se escucha a sí misma». Si dice que no se escucha, hay un cable mal: se revisa antes de ir a la camioneta." },
     ],
   },
   {
     id: "leer-ecu", ic: "🚙", n: "3 · Preguntarle a la ECU",
-    d: "La regla de siempre: la camioneta tiene que andar y marcar igual con la placa puesta. Se enchufa con el contacto sacado y se desenchufa al terminar, para no gastar batería. Lo que contesta queda en un archivo, en la carpeta hilux de la laptop: ese archivo es el que me mandás.",
+    d: "La regla de siempre: la camioneta tiene que andar y marcar igual con la placa puesta. Se enchufa con el contacto sacado y se desenchufa al terminar, para no gastar batería. Lo que contesta queda guardado en la app y sale con el reporte.",
     pasos: [
       { id: "u-tension", t: "El conector de la camioneta, con el tester", quien: "mauro",
         d: "Debajo del tablero, del lado del conductor. Sin enchufar nada todavía.",
         prueba: "Entre el 16 y el 4: unos 12 V. Entre el 7 y el 4, con contacto puesto: se anota lo que dé.",
         campos: [{ k: "dlc16", n: "16 contra 4", u: "V" }, { k: "dlc7", n: "7 contra 4", u: "V" }] },
       { id: "u-saludo", t: "¿Contesta? Contacto puesto, motor apagado", quien: "mauro",
-        d: "Se enchufa la placa, con la laptop en la cabina, se pone el contacto y se elige la opción 2 de hilux.sh. No hace falta internet. Prueba los seis saludos (tarda menos de un minuto) y después pide los datos conocidos.",
-        prueba: "Un renglón dice CONTESTO. Y con el motor apagado los cuatro números de la corrección andan cerca de cero: así se comprueba la escala." },
+        d: "Se enchufa la placa al conector y al teléfono, se pone el contacto y en la app se toca «Leer los cuatro inyectores». No hace falta internet. Prueba los seis saludos (tarda menos de un minuto) y después pide los datos conocidos. Si contesta, se toca también «Anotar todo lo que sabe la ECU».",
+        prueba: "Aparecen los cuatro números y, con el motor apagado, andan cerca de cero: la app lo comprueba sola y lo dice." },
       { id: "u-usb", t: "La app lee la placa por el cable", quien: "claude",
-        d: "La lectura, la cuenta y los límites del manual ya están en la app (sitd-60), probados con una ECU simulada. Falta el puerto USB: se escribe cuando se sepa qué contestó la ECU, para no adivinar." },
+        d: "Está en la app (sitd-61): carga el programa, lee los inyectores, anota todo lo que la ECU contesta y busca en qué dato viene una señal (el freno, el pedal). Se probó contra un ESP32 emulado; en un teléfono con la placa de verdad lo probás vos primero." },
       { id: "u-ralenti", t: "Los cuatro inyectores, a ralentí", quien: "mauro",
-        d: "Opción 3 de hilux.sh. Motor caliente, sin aire y sin accesorios. Es la prueba del manual: cada cilindro entre -3 y 3 mm³, y la inyección entre 5 y 12.",
+        d: "«Leer los cuatro inyectores» en la app. Motor caliente, sin aire y sin accesorios. Es la prueba del manual: cada cilindro entre -3 y 3 mm³, y la inyección entre 5 y 12.",
         prueba: "Los cuatro números, guardados. Si uno se pasa, sigue el corte por cilindro: encuentra el cilindro, no la pieza." },
     ],
   },
@@ -279,8 +287,8 @@ export const SECCIONES = [
         buscar: "Toyota accelerator pedal connector pigtail", ojo: "Antes de comprar hay que saber cuál es el conector exacto del pedal de esta camioneta: se mira la ficha y se confirma con el EWD." },
       { id: "c-gps", n: "Módulo GPS GY-NEO6MV2 (u-blox NEO-6M) con su antena cerámica", opcional: true, para: "velocidad y posición propias de la placa, sin depender del teléfono, para controlar la velocidad de la caja. Opcional: el teléfono ya tiene GPS; son cuatro cables Dupont más.", usd: [5, 10],
         buscar: "GY-NEO6MV2 NEO-6M GPS module antenna", ojo: "Que venga con la antena cuadrada (25 × 25 mm) y su cable." },
-      { id: "c-adxl", n: "Acelerómetro propio y 1,5 m de cable blindado de 4 hilos (Mauro ya tiene uno: «creo que es el MPU»; MODELO A CONFIRMAR cuando llegue. Esta guía traía el ADXL345, módulo GY-291)", opcional: true, para: "vibración más fina que la del teléfono, que da unas 200 lecturas por segundo: cuántas da el suyo se MIDE en la primera prueba, no se supone. Es la fuente de vibración de la placa para la APK; es opcional sólo para el costo, porque ya lo tiene.", usd: [5, 10],
-        buscar: "shielded cable 4 core · el modelo exacto, cuando se confirme" },
+      { id: "c-adxl", n: "Acelerómetro MPU-6050 (módulo GY-521) y 1,5 m de cable blindado de 4 hilos", para: "vibración del chasis, para tren rodante y transmisión, que la ECU no ve. Hay que comprarlo: Mauro confirmó que no lo tiene (29-dic). Cuántas lecturas por segundo da de verdad se MIDE en la primera prueba.", usd: [5, 10],
+        buscar: "MPU-6050 GY-521 · cabo blindado 4 vias" },
     ],
   },
   {
@@ -312,7 +320,7 @@ export const SECCIONES = [
       { id: "a-gps", t: "El GPS (si lo compraste)", quien: "mauro", opcional: true,
         d: "Cuatro cables Dupont a la placa de borneras (alimentación, masa y los dos de datos). La antena hacia arriba.",
         prueba: "Cerca de una ventana o afuera: en unos minutos fija y da la hora." },
-      { id: "a-acel", t: "El acelerómetro (el que ya tenés)", quien: "mauro", opcional: true,
+      { id: "a-acel", t: "El acelerómetro", quien: "mauro", opcional: true,
         d: "Con el cable blindado, a los tornillos de la placa de borneras (la malla a masa sólo del lado de la caja), por I2C en el mismo bus que el ADS1115, y su pin INT a la entrada del ESP32. Al arrancar la placa lee el registro de identidad del chip (WHO_AM_I) y lo manda: así se confirma que es el modelo que se creía.",
         prueba: "Quieto marca 1 g; un golpecito con el dedo se ve." },
       { id: "a-sd", t: "La microSD (si la pusiste)", quien: "mauro", opcional: true,
@@ -363,12 +371,17 @@ export const SECCIONES = [
     d: "Más adelante. Las medidas del pedal con el tester (VCPA, VPA, VPA2) ya se hicieron en la sección 4, porque la caja las necesita para leerlo; acá quedan el crucero de la ECU, el freno, el embrague y el paso de cortar el pedal. Sin las medidas del pedal no se puede diseñar la salida hacia la ECU: si la relación entre VPA y VPA2 se emula mal, la ECU entra en modo de emergencia.",
     pasos: [
       { id: "m-ccs", t: "Ver si la ECU tiene crucero (E5-21 contra masa)", quien: "mauro",
-        d: "Con 10–14 V la ECU trae el crucero y alcanza con cablearlo; con 0 V no lo trae.",
+        d: "Hecho el 4-nov: dio 0 V, así que esta ECU no trae crucero. El mando del volante ya está instalado, pero a esta ECU no le sirve: lo va a leer nuestra placa.",
         campos: [{ k: "ccs", n: "E5-21", u: "V" }] },
-      { id: "m-freno", t: "El interruptor del freno: cuántas patas y qué da al pisar", quien: "mauro",
-        d: "Si tiene 4 patas, una de las dos parejas se ABRE al pisar (en Toyota se llama ST1−) y existe justo para cortar un crucero. Si tiene 2, el corte sale de la luz de freno con un relé. Anotá cuántas y qué cable da 12 V pisando." },
-      { id: "m-embrague", t: "¿Hay interruptor de embrague que se abra al pisarlo?", quien: "mauro",
-        d: "El de arranque (el que pide el embrague a fondo para dar arranque) no sirve: tiene que cambiar apenas se toca el pedal. Si no hay, va un microinterruptor (está en la lista de compras)." },
+      { id: "m-freno", t: "El interruptor del freno: sus dos señales", quien: "mauro",
+        d: "Según el manual tiene 4 patas y da dos señales opuestas en la ficha E6 de la ECU: STP (E6-15, verde-blanco) da 12 V al PISAR; ST1− (E6-14, rojo-azul) da 12 V con el contacto puesto y el pedal SUELTO, y 0 V al pisar. Esa segunda es la que sirve para cortar por cable. El manual es de otra versión de la camioneta: se comprueba con el tester.",
+        prueba: "Contacto puesto: con el pedal suelto y pisado, cada cable hace lo contrario del otro.",
+        campos: [{ k: "st1suelto", n: "ST1− suelto", u: "V" }, { k: "st1pisado", n: "ST1− pisado", u: "V" }] },
+      { id: "m-mando", t: "El mando del volante: cuánto mide cada botón", quien: "mauro",
+        d: "Tester en ohmios, contacto sacado y la ficha del mando desenchufada de todo lo demás: entre sus dos cables, en reposo y con cada botón apretado.",
+        campos: [{ k: "mreposo", n: "Reposo", u: "Ω" }, { k: "mon", n: "Principal", u: "Ω" }, { k: "mres", n: "RES/+", u: "Ω" }, { k: "mset", n: "SET/−", u: "Ω" }, { k: "mcancel", n: "CANCEL", u: "Ω" }] },
+      { id: "m-embrague", t: "El embrague: dónde va el microinterruptor", quien: "mauro",
+        d: "En el manual no aparece ningún interruptor de embrague que la ECU use, así que se da por hecho que hay que ponerlo. Sin él, al pisar el embrague con el crucero puesto el motor se acelera solo. Se busca dónde atornillar una chapita para que el rodillo cambie apenas se toca el pedal." },
       { id: "a-pedal", t: "Intercalar el pedal: los cables cortados y en conectores", quien: "mauro",
         d: "La lectura en paralelo ya anda desde la etapa A. Acá se CORTAN SÓLO las dos señales (VPA y VPA2), no la alimentación ni las masas del sensor. Cada punta queda rotulada y en su conector: del lado del pedal uno, del lado de la ECU el otro. Unidos entre sí, es el original; con la caja en el medio, la señal pasa directo por los relés (sin corriente conectan el pedal real a la ECU) y la placa la sigue leyendo con divisores de alta resistencia, sin sacarle corriente al sensor.",
         prueba: "Con el tester: el pedal mide lo mismo con la caja enchufada y sin ella (comparar con lo del paso «VPA»)." },
@@ -381,12 +394,12 @@ export const SECCIONES = [
       { id: "d-seguro", t: "Preguntar al seguro y a la habilitación", quien: "mauro",
         d: "Es una modificación de un mando del vehículo. Mejor saberlo antes de construir." },
       { id: "d-diseno", t: "El diseño del interceptor con tus medidas", quien: "claude",
-        d: "Esquema y placa impresa, con la relación VPA/VPA2 medida, el corte por freno y embrague y el watchdog. Te lo dejo acá antes de que compres." },
+        d: "Esquema con la relación VPA/VPA2 medida, el corte por freno y embrague y el watchdog. HAY UNA DECISIÓN TUYA ANTES (propuesta del 29-dic): que sin crucero el pedal vaya directo a la ECU, y la placa entre sólo con el crucero puesto. El manual dice que la ECU tolera medio segundo de señal rara antes de marcar falla, y un relé cambia en milésimas: el motivo por el que la placa copiaba el pie todo el tiempo no se sostiene. Queda más simple, más barato y con menos cosas que puedan fallar en un viaje sin crucero." },
     ],
   },
   {
     id: "comprar-b", etapa: "b", ic: "🛒", n: "12 · Comprar lo del crucero",
-    d: "Etapa B: lo que se le agrega a la MISMA placa para manejar el pedal. El cerebro es el ESP32 de la etapa A; lo que se suma son las salidas y lo que las hace seguras.",
+    d: "TODAVÍA NO SE COMPRA NADA DE ACÁ, salvo el microinterruptor si querés adelantarlo. Con la propuesta del 29-dic se caen la fuente Pololu, el MCP4822 con su amplificador, el TPS3823, el LM393 y la placa impresa, y entran dos módulos MCP4725, otro ADS1115 y una placa perforada. La lista con precios está en «Compras de la Hilux». — Etapa B: lo que se le agrega a la MISMA placa para manejar el pedal. El cerebro es el ESP32 de la etapa A; lo que se suma son las salidas y lo que las hace seguras.",
     piezas: [
       { id: "c-fuente", n: "Fuente reductora Pololu D24V10F5 (5 V, 1 A) + diodo TVS 1.5KE24A + diodo 1N5819 + capacitor 1000 µF 35 V + portafusible en línea con fusible de 1 A", para: "para la etapa del crucero la placa pasa a una fuente propia, armada para la camioneta: tiene picos que queman un regulador común (el TVS los recorta) y al dar arranque la batería baja: esta fuente sigue dando 5 V hasta unos 6 V de entrada, y el capacitor cubre el resto. El 1N5819 protege si se conecta al revés.", usd: [14, 20],
         buscar: "Pololu D24V10F5 · 1.5KE24A TVS · 1N5819", ojo: "No sirven los módulos «mini-360» ni los LM2596 baratos: aguantan poco más de lo que da la batería y un pico los quema." },
@@ -396,7 +409,8 @@ export const SECCIONES = [
       { id: "c-reles", n: "2 × relé de señal DPDT (Omron G5V-2 o similar) + transistores y diodos", para: "SIN corriente conectan el pedal real directo a la ECU", usd: [6, 10] },
       { id: "c-wdt", n: "Supervisor con watchdog (TPS3823) o monoestable 74HC123", para: "si el programa se cuelga, o se da cuenta de que algo no cierra, los relés caen solos", usd: [2, 4] },
       { id: "c-comparador", n: "Comparador doble LM393, resistencias y capacitor", para: "el control por cable: detecta si con el freno o el embrague pisados la placa sigue dando más que el pie", usd: [1, 3] },
-      { id: "c-micro", n: "Microinterruptor para el embrague (si no hay uno que sirva)", para: "", usd: [3, 5], opcional: true },
+      { id: "c-micro", n: "Microinterruptor con rodillo para el embrague (KW11-3Z o similar)", para: "corta el crucero apenas se toca el embrague. Es obligatorio: el manual no muestra ninguno que la ECU use", usd: [1, 5],
+        buscar: "chave micro switch com rolete KW11-3Z" },
       { id: "c-pcb", n: "Placa impresa, 5 unidades, con envío", para: "con el diseño del paso anterior", usd: [15, 30] },
       { id: "c-tablero", n: "LED, zumbador e interruptor general en el tablero", para: "ver y oír cuándo está activo y cuándo cortó; y apagarlo todo con un dedo", usd: [5, 8] },
     ],

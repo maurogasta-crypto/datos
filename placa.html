@@ -85,7 +85,7 @@
 <body>
 <!--
   ════════════════════════════════════════════════════════════════
-  placa.html — la guía para armar la placa de la Hilux. Sello: placa-10
+  placa.html — la guía para armar la placa de la Hilux. Sello: placa-11
 
   Mauro, 4-nov-2026: «una pantalla dedicada para el proceso de construcción
   en Arduino del componente que se va a fabricar, con diseño y guía paso a
@@ -193,15 +193,15 @@
 
   <div class="tarj">
     <h2 style="margin-top:.2rem">🛡️ La seguridad</h2>
-    <p class="pl-sub">Simple y robusta primero. Una cadena por cable manda sobre todo lo programable: la corriente de los relés pasa por ella, y si se abre, el pedal original vuelve directo a la ECU. Sólo la abre una emergencia de verdad.</p>
-    <b>Lo único que la abre</b>
+    <p class="pl-sub">Simple y robusta primero. Sin crucero, el pedal original va directo a la ECU. Con el crucero puesto, la corriente de los relés pasa por una cadena de cables: si algo la abre, vuelve el pedal original.</p>
+    <b>Lo que devuelve el pedal original</b>
     <ul class="pl-reglas" id="emergencias"></ul>
-    <b>Lo que NO la abre nunca</b>
+    <b>Lo que NO tiene que mover los relés</b>
     <p class="gris" id="uso-esperado" style="margin-top:.2rem"></p>
     <b>Y además</b>
     <ul class="pl-reglas">
-      <li><b>La ECU lee siempre a la placa</b>, que copia el pie o hace el crucero: los relés no se mueven en una frenada, para que la ECU nunca vea un corte en sus señales.</li>
-      <li><b>El freno y el embrague apagan el crucero en el programa</b>; la cadena sólo entra si la placa no les obedece.</li>
+      <li><b>Sin crucero la placa no participa:</b> sólo mira. Entra al fijar una velocidad, después de igualar lo que da el pie.</li>
+      <li><b>El freno y el embrague cortan por cable</b>, sin pasar por el programa.</li>
       <li><b>El programa puede abrir la cadena, nunca cerrarla solo.</b></li>
       <li><b>Programa nuevo, pruebas de seguridad de nuevo</b>, aunque el cambio sea de un sensor.</li>
       <li><b>El pie siempre gana:</b> la placa nunca entrega menos de lo que pide el pedal.</li>
@@ -219,8 +219,8 @@
 <script type="module">
 import { P, $, db } from "./nucleo.js?v=nucleo-14";
 import { doc, getDoc, updateDoc, deleteField } from "./firebase-init.js?v=init-7";
-import { SECCIONES, PASOS, PIEZAS, EMERGENCIAS, USO_ESPERADO, ACCESORIAS, progreso, bloqueos, siguiente, costo, relacionVPA } from "./placa.js?v=placa-js-13";
-P.PANEL = "placa-10";
+import { SECCIONES, PASOS, PIEZAS, EMERGENCIAS, USO_ESPERADO, ACCESORIAS, progreso, bloqueos, siguiente, costo, relacionVPA } from "./placa.js?v=placa-js-14";
+P.PANEL = "placa-11";
 P.pintarSello();
 
 let ESTADO = { marcas: {}, notas: {}, medidas: {}, compras: {} };

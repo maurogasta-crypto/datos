@@ -129,9 +129,14 @@
    desde el teléfono ya que mi laptop… es muy vieja». La app (sitd-61) le carga
    el programa a la placa y lee la ECU por el cable; la laptop queda de
    respaldo. El mando ya está instalado y el acelerómetro hay que comprarlo.
-   Lo del crucero se revisó contra el manual y hay una PROPUESTA más simple
-   (CRUCERO.md § 10 del privado); hasta que Mauro la acepte, las secciones
-   «comprar-b» y «armar-b» siguen con el diseño anterior y no se compran.
+   Lo del crucero se revisó contra el manual (CRUCERO.md § 10 del privado).
+
+   EL PEDAL, DIRECTO (placa-js-14, 29-dic-2026). Mauro: «Sí, acepto que el pedal
+   vaya directo a la ECU». Reemplaza al «espejo permanente» del 4-nov: sin
+   crucero los relés están sueltos y la placa no participa; entra al fijar una
+   velocidad y sale al frenar, embragar, cancelar o fallar. Que los relés
+   suelten al frenar pasó de ser un error a ser LO ESPERADO. El corte del freno
+   y del embrague es por cable: la bobina se alimenta por ahí.
 
    Y lo que no se negocia, para quien edite esto: los pasos que hacen segura a
    la placa —el watchdog, el corte por freno y embrague cableado y el paso
@@ -139,7 +144,7 @@
    la ECU, y `siguiente()` no deja saltarlos. El banco lo comprueba.
    ═══════════════════════════════════════════════════════════════════ */
 
-export const VERSION = "placa-js-13";
+export const VERSION = "placa-js-14";
 
 /* Las dos etapas, en el orden en que se hacen. La A no comanda el pedal —sólo
    lo lee, en paralelo— y sirve sola (CRUCERO.md § 9.1 y PLACA-FASE-1.md); la B
@@ -394,54 +399,54 @@ export const SECCIONES = [
       { id: "d-seguro", t: "Preguntar al seguro y a la habilitación", quien: "mauro",
         d: "Es una modificación de un mando del vehículo. Mejor saberlo antes de construir." },
       { id: "d-diseno", t: "El diseño del interceptor con tus medidas", quien: "claude",
-        d: "Esquema con la relación VPA/VPA2 medida, el corte por freno y embrague y el watchdog. HAY UNA DECISIÓN TUYA ANTES (propuesta del 29-dic): que sin crucero el pedal vaya directo a la ECU, y la placa entre sólo con el crucero puesto. El manual dice que la ECU tolera medio segundo de señal rara antes de marcar falla, y un relé cambia en milésimas: el motivo por el que la placa copiaba el pie todo el tiempo no se sostiene. Queda más simple, más barato y con menos cosas que puedan fallar en un viaje sin crucero." },
+        d: "Decidido por Mauro el 29-dic: sin crucero el pedal va directo a la ECU, y la placa entra sólo con el crucero puesto. Falta el esquema con tus medidas del pedal y del mando." },
     ],
   },
   {
     id: "comprar-b", etapa: "b", ic: "🛒", n: "12 · Comprar lo del crucero",
-    d: "TODAVÍA NO SE COMPRA NADA DE ACÁ, salvo el microinterruptor si querés adelantarlo. Con la propuesta del 29-dic se caen la fuente Pololu, el MCP4822 con su amplificador, el TPS3823, el LM393 y la placa impresa, y entran dos módulos MCP4725, otro ADS1115 y una placa perforada. La lista con precios está en «Compras de la Hilux». — Etapa B: lo que se le agrega a la MISMA placa para manejar el pedal. El cerebro es el ESP32 de la etapa A; lo que se suma son las salidas y lo que las hace seguras.",
+    d: "Lo que se le agrega a la MISMA placa para manejar el pedal. Se compra después de medir el pedal; sólo el microinterruptor se puede adelantar. Los precios y los enlaces están en «Compras de la Hilux».",
     piezas: [
-      { id: "c-fuente", n: "Fuente reductora Pololu D24V10F5 (5 V, 1 A) + diodo TVS 1.5KE24A + diodo 1N5819 + capacitor 1000 µF 35 V + portafusible en línea con fusible de 1 A", para: "para la etapa del crucero la placa pasa a una fuente propia, armada para la camioneta: tiene picos que queman un regulador común (el TVS los recorta) y al dar arranque la batería baja: esta fuente sigue dando 5 V hasta unos 6 V de entrada, y el capacitor cubre el resto. El 1N5819 protege si se conecta al revés.", usd: [14, 20],
-        buscar: "Pololu D24V10F5 · 1.5KE24A TVS · 1N5819", ojo: "No sirven los módulos «mini-360» ni los LM2596 baratos: aguantan poco más de lo que da la batería y un pico los quema." },
-      { id: "c-conectores", n: "2 juegos de conectores estancos de 4 vías (tipo Superseal 1.5), macho y hembra, con sus terminales y sellos, y etiquetas para cables", para: "los cables del pedal se cortan y cada punta queda en un conector: unidos entre sí devuelven el original en un minuto, y con la placa en el medio pasan por ella", usd: [8, 15],
-        buscar: "Superseal 1.5 4 pin connector kit", ojo: "Los terminales se crimpan: con la pinza de crimpar para ese conector, o soldados con cuidado. Un juego de repuesto." },
-      { id: "c-dac", n: "DAC doble MCP4822 + amplificador MCP6002", para: "fabricar VPA y VPA2 limpias, escaladas a los 5 V de la ECU", usd: [6, 8] },
-      { id: "c-reles", n: "2 × relé de señal DPDT (Omron G5V-2 o similar) + transistores y diodos", para: "SIN corriente conectan el pedal real directo a la ECU", usd: [6, 10] },
-      { id: "c-wdt", n: "Supervisor con watchdog (TPS3823) o monoestable 74HC123", para: "si el programa se cuelga, o se da cuenta de que algo no cierra, los relés caen solos", usd: [2, 4] },
-      { id: "c-comparador", n: "Comparador doble LM393, resistencias y capacitor", para: "el control por cable: detecta si con el freno o el embrague pisados la placa sigue dando más que el pie", usd: [1, 3] },
       { id: "c-micro", n: "Microinterruptor con rodillo para el embrague (KW11-3Z o similar)", para: "corta el crucero apenas se toca el embrague. Es obligatorio: el manual no muestra ninguno que la ECU use", usd: [1, 5],
         buscar: "chave micro switch com rolete KW11-3Z" },
-      { id: "c-pcb", n: "Placa impresa, 5 unidades, con envío", para: "con el diseño del paso anterior", usd: [15, 30] },
-      { id: "c-tablero", n: "LED, zumbador e interruptor general en el tablero", para: "ver y oír cuándo está activo y cuándo cortó; y apagarlo todo con un dedo", usd: [5, 8] },
+      { id: "c-reles", n: "2 relés de señal de 12 V, dos contactos reversibles, 8 patas (Omron G5V-2-DC12 o similar)", para: "SIN corriente conectan el pedal real directo a la ECU. Van uno detrás del otro: con que suelte uno, alcanza", usd: [6, 18],
+        buscar: "relé 12V 2A 2 contatos reversíveis 8 pinos", ojo: "Los azules de 10 A no sirven: sus contactos son para corriente grande, no para una señal." },
+      { id: "c-dac", n: "2 módulos MCP4725", para: "fabrican VPA y VPA2. Alimentados con 3,3 V no pueden pisar a fondo, y eso es a propósito", usd: [6, 8], buscar: "MCP4725",
+        ojo: "Los dos en el mismo cable necesitan direcciones distintas: en uno se cambia el puente A0." },
+      { id: "c-ads2", n: "Un segundo módulo ADS1115", para: "lee de vuelta lo que la placa fabrica, para comprobarlo", usd: [4, 6], buscar: "ADS1115" },
+      { id: "c-wdt", n: "Para el vigilante: transistor 2N2222, diodos 1N4148 y capacitores", para: "el programa tiene que mover una pata sin parar para sostener los relés: si se cuelga, sueltan solos", usd: [1, 3], buscar: "transistor 2N2222 · diodo 1N4148" },
+      { id: "c-perforada", n: "Placa perforada de 5 × 7 cm", para: "soldar todo lo anterior", usd: [1, 3], buscar: "placa ilhada 5x7 dupla face" },
+      { id: "c-conectores", n: "2 juegos de conectores estancos de 4 vías (tipo Superseal 1.5), macho y hembra, con sus terminales y sellos, y etiquetas para cables", para: "los cables del pedal se cortan y cada punta queda en un conector: unidos entre sí devuelven el original en un minuto, y con la placa en el medio pasan por ella", usd: [8, 15],
+        buscar: "conector superseal 4 vias macho e fêmea", ojo: "Los terminales se crimpan: con la pinza de crimpar para ese conector, o soldados con cuidado. Un juego de repuesto." },
+      { id: "c-tablero", n: "LED, zumbador e interruptor general en el tablero, y un portafusible con fusible chico", para: "ver y oír cuándo está activo y cuándo cortó, y apagarlo todo con un dedo. El fusible va en el cable del freno que alimenta los relés", usd: [5, 9] },
     ],
   },
   {
     id: "armar-b", etapa: "b", ic: "🛡️", n: "13 · Armar el interceptor",
-    d: "En funcionamiento normal la ECU lee SIEMPRE lo que fabrica la placa: el pie copiado o el crucero. Los relés sólo vuelven al pedal original ante una falla de la placa. Primero lo que lo hace seguro, después lo que lo hace andar. Y cada vez que se carga un programa nuevo en la placa —también uno que sólo cambia los sensores— se repiten los pasos marcados «seguridad» de esta sección y el paso directo: diez minutos, con la camioneta parada.",
+    d: "Sin crucero la ECU lee el pedal de siempre y la placa sólo mira. Al fijar una velocidad la placa entra; al frenar, embragar, cancelar o fallar, sale. Primero lo que lo hace seguro, después lo que lo hace andar. Y cada vez que se carga un programa nuevo en la placa se repiten los pasos marcados «seguridad» y el paso directo, con la camioneta parada.",
     pasos: [
       { id: "b-programa", t: "El programa del pedal, en el mismo ESP32", quien: "claude",
-        d: "Espejo permanente: sin crucero copia el pie, con crucero entrega el mayor entre el pie y el crucero. El freno, el embrague o el botón de cancelar apagan el crucero EN EL PROGRAMA, en la misma vuelta, y la salida vuelve a ser el pie sin tocar los relés. La velocidad del crucero es la de la caja (pulsos, sin cortes); el GPS de la placa sólo la CONTROLA: si la caja deja de mandar pulsos, o andando no coincide con el GPS, el crucero se apaga igual que con el botón de cancelar —suave, sin tocar los relés—, y sin GPS (un túnel) sigue andando con la caja. Todo lo que la placa mide es SUYO: va marcado como de la placa y no se mezcla con lo del teléfono ni se presenta como dato de la ECU. Con su banco de pruebas, y los límites viven en el programa, no en un mensaje." },
-      { id: "b-toma", t: "La placa toma el pedal una sola vez: motor en marcha, pie suelto", quien: "mauro", seguridad: true,
-        d: "Con el contacto la placa arranca con los relés sueltos (pedal original) y la camioneta arranca como siempre. Recién con el motor en marcha, el ralentí estable y el pie suelto, y cuando ya fabrica exactamente lo que da el pie, cierra los relés. Así el arranque —que es cuando más baja la batería— nunca pasa por la placa. Desde ahí no los vuelve a mover salvo una emergencia. Es la única conmutación de un viaje normal.",
-        prueba: "Diez veces seguidas: contacto, arrancar, esperar que la placa tome el pedal (LED). Ninguna vez se prende la luz del motor ni la camioneta entra en modo de emergencia." },
+        d: "Con el crucero puesto entrega el mayor entre el pie y el crucero, y mueve el acelerador de a poco para sostener la velocidad. La velocidad es la de la caja (pulsos, sin cortes); la de la ECU y el GPS sólo la CONTROLAN: si no coinciden, el crucero se apaga con aviso. No se deja poner a menos de 40 km/h ni con el freno, el embrague o una lectura dudosa, y tiene una velocidad máxima. Si no puede sostener la velocidad en una subida, avisa y suelta. Con su banco de pruebas, y los límites viven en el programa de la placa, no en el teléfono." },
+      { id: "b-toma", t: "La entrada: primero iguala al pie, después toma el pedal", quien: "mauro", seguridad: true,
+        d: "Al fijar la velocidad la placa fabrica exactamente las dos tensiones que está dando el pie, las lee de vuelta y, sólo si son iguales, energiza los relés. Acá se prueba en la mesa; con el motor, en la sección siguiente.",
+        prueba: "Con el pedal quieto en varias posiciones, el tester marca lo mismo en la salida con los relés sueltos y con los relés puestos. Y si se desconecta una de las dos señales fabricadas, no entra." },
       { id: "b-nucleo", t: "El pedal tiene su núcleo y nadie lo frena", quien: "claude", seguridad: true,
-        d: "El ESP32 tiene dos núcleos: el lazo del pedal corre solo en uno, con prioridad, y el Bluetooth y los sensores en el otro. Un Bluetooth trabado no le roba tiempo al pedal." },
+        d: "El ESP32 tiene dos núcleos: el lazo del pedal corre solo en uno, con prioridad, y el Bluetooth, el USB y los sensores en el otro." },
       { id: "b-reposo", t: "Relés sin corriente: el pedal va directo", quien: "mauro", seguridad: true,
         prueba: "Placa SIN alimentar, tester en continuidad: pedal↔ECU en VPA y en VPA2 a través de los dos relés." },
       { id: "b-wdt", t: "El watchdog suelta los relés", quien: "mauro", seguridad: true,
-        d: "Con un tiempo holgado (alrededor de 1,5 s): sólo un programa colgado de verdad lo dispara, nunca una vuelta lenta.",
-        prueba: "Placa alimentada y relés encendidos: se le corta la alimentación al ESP32 (o se lo frena con el botón de reset apretado) y los dos relés caen, con su clic." },
+        d: "Los relés se sostienen sólo mientras el programa mueve una pata sin parar. Quieta en alto o quieta en bajo, sueltan.",
+        prueba: "Relés encendidos: se aprieta el reset del ESP32 y caen, con su clic. Y con un programa de prueba que deja la pata quieta en alto: también caen." },
       { id: "b-autocontrol", t: "Si lo que sale no es lo que tiene que salir, suelta", quien: "mauro", seguridad: true,
-        d: "El watchdog cubre al programa colgado; esto cubre al programa vivo pero equivocado. Cada vuelta, la placa LEE DE VUELTA las dos señales que fabrica y las compara con lo que mandó y con la relación VPA/VPA2 medida; sólo si todo cierra alimenta al watchdog. Con margen y con paciencia: tiene que fallar varias vueltas seguidas (unos 50 ms), no una lectura suelta con ruido. Si de verdad no cierra, deja de alimentarlo y los relés caen.",
-        prueba: "Con la salida conectada a una resistencia (como en «salida al vacío»): se desconecta un cable de la lectura de vuelta, y los relés caen en menos de medio segundo." },
-      { id: "b-cortes", t: "Si la placa no obedece al freno o al embrague, se suelta por cable", quien: "mauro", seguridad: true,
-        d: "En una frenada normal NO se toca ningún relé: el programa ya volvió a copiar el pie. Lo que va por cable es el control de que eso pasó: un comparador mira, mientras el freno o el embrague están pisados, si la salida de la placa sigue más alta que el pie. Si sigue más de 0,3 s, eso es una placa que no obedece —una falla— y corta la bobina de los relés sin pasar por el programa.",
-        prueba: "Frenar y embragar con el crucero puesto: el crucero se apaga, la camioneta sigue andando con el pie y los relés NO hacen clic. Y con un programa de prueba que a propósito ignora el freno: al pisarlo, los relés caen solos en menos de medio segundo." },
+        d: "El watchdog cubre al programa colgado; esto cubre al programa vivo pero equivocado, que la ECU no detecta si las dos tensiones son creíbles. Cada vuelta, la placa LEE DE VUELTA las dos señales que fabrica y las compara con lo que mandó y con la relación VPA/VPA2 medida. Si no cierran varias vueltas seguidas (unos 50 ms), suelta.",
+        prueba: "Con la salida conectada a una resistencia: se desconecta un cable de la lectura de vuelta, y los relés caen en menos de medio segundo." },
+      { id: "b-cortes", t: "El freno y el embrague cortan los relés por cable", quien: "mauro", seguridad: true,
+        d: "La corriente de los relés sale del cable ST1− del freno, que tiene 12 V sólo con el contacto puesto y el pedal suelto, pasa por el microinterruptor del embrague y por el interruptor general. Pisar cualquiera de los dos los suelta sin pasar por el programa.",
+        prueba: "Con un programa de prueba que a propósito ignora el freno y el embrague: al tocar cualquiera de los dos pedales, los relés caen." },
       { id: "b-tablero", t: "El LED, el zumbador y el interruptor general", quien: "mauro",
         prueba: "Con el interruptor apagado no hay forma de que los relés se enciendan." },
-      { id: "b-cadena", t: "La cadena de seguridad: cada eslabón abre solo, y nada más la abre", quien: "mauro", seguridad: true,
-        d: "Interruptor general → watchdog → comparador del freno → orden de la placa → bobinas de los relés, todo en serie y por cable. Se prueba de las dos maneras: que cada emergencia la abre por sí sola, y que el uso de todos los días no la abre nunca.",
-        prueba: "Cada emergencia de la lista, de a una: los relés caen. Y después un rato de uso normal con el motor andando —arrancar, frenar, embragar, cancelar, pisar a fondo, poner y sacar las luces y el aire—: los relés no hacen clic ni una vez." },
+      { id: "b-cadena", t: "La cadena de seguridad: cada eslabón abre solo", quien: "mauro", seguridad: true,
+        d: "Freno → embrague → interruptor general → vigilante → bobinas de los relés, todo en serie y por cable. Se prueba que cada uno abre por sí solo, y que el uso de todos los días sin crucero no mueve nada.",
+        prueba: "Cada corte de la lista, de a uno: los relés caen y no vuelven solos, hay que poner el crucero otra vez. Y sin crucero, un rato de uso normal —arrancar, frenar, embragar, pisar a fondo, poner el aire—: los relés no hacen clic ni una vez." },
     ],
   },
   {
@@ -454,10 +459,11 @@ export const SECCIONES = [
         d: "Fabrica sus dos señales hacia una resistencia, no hacia la ECU, copiando el pedal. Tester en la salida." },
       { id: "p-directo", t: "Paso directo", quien: "mauro", seguridad: true,
         d: "Conectada a la ECU con los relés apagados: la camioneta tiene que andar EXACTAMENTE igual. Es como queda cuando la placa falla." },
-      { id: "p-espejo", t: "Espejo, parada", quien: "mauro", seguridad: true,
-        d: "La placa toma el pedal y lo copia: primero contacto sin motor, después motor en punto muerto y freno de mano. Las RPM siguen al pie sin demora y sin luz del motor. Ahí se prueban las fallas: se DESENCHUFA la placa con el motor andando y el pedal real vuelve solo." },
-      { id: "p-andando", t: "Espejo andando", quien: "mauro",
-        d: "Viajes enteros con la placa copiando el pie, sin crucero: frenadas, embragues, arranques. Se mira que no aparezca ninguna falla en la ECU, que el pedal se sienta igual que siempre y que los relés no hayan soltado NI UNA VEZ: si soltaron sin una emergencia, eso es un error a corregir antes de seguir, no una seguridad que anduvo." },
+      { id: "p-espejo", t: "Copiar el pie, parada", quien: "mauro", seguridad: true,
+        d: "Con el programa de prueba, la placa toma el pedal y copia el pie: primero contacto sin motor, después motor en punto muerto y freno de mano. Las RPM siguen al pie sin luz del motor. Ahí se prueban las fallas: se DESENCHUFA la placa con el motor andando y el pedal real vuelve solo.",
+        prueba: "Veinte entradas y salidas con el pie sosteniendo unas 1.500 RPM: el motor no da ningún tirón y no se prende la luz del motor. Es lo que falta saber de este diseño: si se nota, no se sigue y se revisa." },
+      { id: "p-andando", t: "Viajes con la placa puesta y sin crucero", quien: "mauro",
+        d: "Viajes enteros con la caja conectada y el crucero apagado: la placa mira y no toca. El pedal se siente igual que siempre, no aparece ninguna falla y los relés no se mueven ni una vez." },
       { id: "p-lento", t: "Crucero a baja velocidad, en un lugar vacío", quien: "mauro",
         d: "Con otra persona mirando la pantalla." },
       { id: "p-ruta", t: "Ruta", quien: "mauro" },
@@ -465,23 +471,24 @@ export const SECCIONES = [
   },
 ];
 
-/* Lo ÚNICO que abre la cadena de seguridad y devuelve el pedal original. Es
-   una lista cerrada: algo que no está acá no suelta los relés. */
+/* Lo que suelta los relés y devuelve el pedal original. Lista cerrada. Desde
+   placa-js-14 el freno y el embrague están acá: soltar es lo normal. */
 export const EMERGENCIAS = [
+  { id: "freno", n: "Se pisa el freno", por: "cable" },
+  { id: "embrague", n: "Se pisa el embrague", por: "cable" },
   { id: "interruptor", n: "El conductor apaga el interruptor general", por: "cable" },
-  { id: "colgada", n: "La placa deja de dar señales de vida por más de 1,5 s (watchdog)", por: "cable" },
-  { id: "no-obedece", n: "Con el freno o el embrague pisados, la placa sigue dando más que el pie por más de 0,3 s", por: "cable" },
+  { id: "colgada", n: "La placa deja de dar señales de vida (vigilante)", por: "cable" },
   { id: "sin-energia", n: "La placa se queda sin corriente o se desenchufa", por: "cable" },
-  { id: "no-cierra", n: "La placa lee de vuelta lo que fabrica y no es lo que tiene que salir, varias vueltas seguidas", por: "programa (sólo puede soltar)" },
+  { id: "cancelar", n: "Se cancela con el mando, o el pie pide más de lo que la placa puede dar", por: "programa (sólo puede soltar)" },
+  { id: "no-cierra", n: "Lo que la placa fabrica no es lo que tiene que salir, o las velocidades no coinciden", por: "programa (sólo puede soltar)" },
 ];
 
 /* Lo que es uso de todos los días y NO puede soltar los relés: si alguna de
    estas cosas los suelta, el error es del diseño, no una seguridad que anduvo. */
 export const USO_ESPERADO = [
-  "frenar y embragar, con crucero o sin él",
-  "cancelar el crucero o volver a ponerlo",
-  "pisar el acelerador por encima del crucero",
-  "dar arranque (la batería baja a 8–9 V)",
+  "frenar, embragar o acelerar a fondo sin el crucero puesto",
+  "acelerar un poco por encima del crucero, para pasar a otro",
+  "dar arranque (la batería baja a 8–9 V, y los relés ya están sueltos)",
   "prender las luces, el aire o la radio",
   "una lectura suelta con ruido",
   "cargar el teléfono o perder el Bluetooth",

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   placa.js — la guía para armar la placa de la Hilux. Sello: placa-js-9
+   placa.js — la guía para armar la placa de la Hilux. Sello: placa-js-11
 
    Pedido de Mauro, 4-nov-2026: «una pantalla dedicada para el proceso de
    construcción en Arduino del componente que se va a fabricar, con diseño y
@@ -113,20 +113,94 @@
    Mauro ya tiene («creo que es el MPU»): MODELO A CONFIRMAR; esta guía traía
    el ADXL345. El porqué y los detalles, en `PLACA-FASE-1.md`.
 
+   PRIMERO LA ECU (placa-js-11, 29-dic-2026). Mauro: «sí, agregá el L9637D al
+   pedido y empezá por la lectura… y replantees el proyecto desde ahora». El
+   manual busca una vibración con datos que la ECU ya tiene —cuánto le corrige
+   a cada cilindro, las RPM, la presión del riel— y no con el pedal, que sólo
+   hace falta para el crucero. Así que la primera placa es otra y es más chica:
+   el ESP32 que Mauro ya tiene, un chip que traduce la línea K y el conector de
+   diagnóstico. Se enchufa y se saca: no se pela, no se suelda ni se corta un
+   cable de la camioneta. Todo lo demás espera (ESPERA) a que eso ande. Es
+   además la única forma de saber qué pide esta ECU: muchos OBD comunes no le
+   hablan («hay muchos OBD que no funcionan en mi versión de ECU», Mauro). El
+   porqué y las fuentes, en `ECU.md` del privado.
+
    Y lo que no se negocia, para quien edite esto: los pasos que hacen segura a
    la placa —el watchdog, el corte por freno y embrague cableado y el paso
    directo con los relés sueltos— van ANTES de que la placa mande una señal a
    la ECU, y `siguiente()` no deja saltarlos. El banco lo comprueba.
    ═══════════════════════════════════════════════════════════════════ */
 
-export const VERSION = "placa-js-10";
+export const VERSION = "placa-js-11";
 
 /* Las dos etapas, en el orden en que se hacen. La A no comanda el pedal —sólo
    lo lee, en paralelo— y sirve sola (CRUCERO.md § 9.1 y PLACA-FASE-1.md); la B
    es el crucero. */
 export const SECCIONES = [
   {
-    id: "cables", ic: "🔎", n: "1 · Encontrar los cables, sin cortar nada",
+    id: "comprar-ecu", ic: "🛒", n: "1 · Comprar lo de leer la ECU",
+    d: "Lo primero, y es poco: con esto la placa se enchufa al conector de diagnóstico y le pregunta a la propia ECU qué cilindro rinde distinto. No se toca ningún cable de la camioneta. Lo del pedal, el freno y el acelerómetro queda para después.",
+    piezas: [
+      { id: "c-esp32", n: "Placa ESP32 DevKit V1 (ESP32-WROOM-32, 30 pines)", para: "el cerebro: hace los tiempos que el teléfono no puede y le pasa los datos por el cable. Mauro ya tiene una (foto del 17-nov); otra de repuesto es opcional.", usd: [5, 8],
+        buscar: "ESP32 DevKit V1 WROOM-32 30 pin", ojo: "Que diga WROOM-32 (no WROVER, S2, C3 ni S3)." },
+      { id: "c-borneras", n: "Placa de borneras para ESP32 de 30 pines", para: "cada pata del ESP32 queda en un tornillo. Mauro ya la tiene (foto del 17-nov).", usd: [4, 8],
+        buscar: "ESP32 30 pin expansion board screw terminal", ojo: "Que sea para la de 30 pines (hay de 38, que no calza)." },
+      { id: "c-l9637", n: "2 × L9637D (también se vende como E-L9637D), formato SO-8", para: "traduce entre los 12 V de la línea K y los 3,3 V del ESP32. Es la pieza que falta. Dos, porque es chico y se suelda a mano.", usd: [6, 11],
+        buscar: "L9637D SOIC-8 · E-L9637D", ojo: "El módulo de optoacopladores que ya está NO lo reemplaza: es lento para esto. Si se consigue la plaquita «ISO 9141 Click», trae el chip ya soldado." },
+      { id: "c-sop8", n: "2 plaquitas adaptadoras SOP8/SOIC-8 a DIP-8, y sus tiras de pines", para: "el chip viene para soldar en superficie: en la plaquita queda con patas comunes", usd: [1, 3],
+        buscar: "placa adaptadora SOP8 SOIC8 para DIP8", ojo: "La plaquita para soldar, no el zócalo de programador, que es caro." },
+      { id: "c-obd", n: "Cable o conector OBD2 MACHO de 16 pines, con los cables sueltos del otro lado", para: "enchufarse a la camioneta sin tocar un cable: se usan sólo el 16 (12 V), el 4 y el 5 (masa) y el 7 (línea K)", usd: [6, 10],
+        buscar: "cabo OBD2 macho 16 pinos 16 fios J1962", ojo: "Macho, y que tenga conectados los pines 4, 5, 7 y 16. Los colores no son norma: cada cable se busca con el tester en continuidad." },
+      { id: "c-pasivos", n: "Kit de resistencias de 1/4 W (se usan 2 de 1 kΩ) y 5 capacitores de 100 nF", para: "dos de 1 kΩ en paralelo sostienen la línea K en 12 V; los capacitores van pegados al chip", usd: [5, 7],
+        buscar: "kit resistores 1/4W 1% · capacitor cerâmico 104" },
+      { id: "c-fusible", n: "Portafusible en línea y fusible de 1 A", para: "en el cable de 12 V, lo más cerca del conector: el pin 16 tiene corriente siempre, hasta con la llave sacada", usd: [2, 4] },
+      { id: "c-diodo", n: "Un diodo 1N5822 (de la bolsa que Mauro ya tiene)", para: "si se conecta al revés, no pasa nada. En la foto la bolsa parece decir 1N5822: se confirma leyendo el cuerpo del diodo.", usd: [0, 1],
+        ojo: "Si dice otra cosa, sirve igual un 1N4007 o un 1N5819." },
+      { id: "c-otg", n: "Adaptador OTG (USB-C macho a USB-A hembra) y un cable USB-A a USB-C de DATOS", para: "unir la placa con el teléfono, que además la alimenta", usd: [4, 8],
+        buscar: "adaptador OTG USB-C + cabo USB-A para USB-C dados", ojo: "Un cable USB-C a USB-C directo muchas veces no anda con estas placas: por eso el adaptador." },
+      { id: "c-proto", n: "Protoboard chica y cables de puente macho-macho y macho-hembra", para: "armarlo y probarlo en la mesa antes de soldar nada más", usd: [4, 8] },
+    ],
+  },
+  {
+    id: "armar-ecu", ic: "🔧", n: "2 · Armar el lector en la mesa",
+    d: "Ocho patas y diez conexiones. Todo se arma con el conector DESENCHUFADO de la camioneta. Hace falta soldador, estaño y tester (están en «Herramientas»).",
+    pasos: [
+      { id: "e-programa", t: "El programa de la placa", quien: "claude",
+        d: "Está escrito y compila (repositorio de la Hilux, carpeta placa/, placa-1). Prueba seis formas de saludar a la ECU y sólo puede leer: los pedidos de mover piezas, cortar cilindros o borrar códigos están cerrados en el programa. Falta decidir con qué se carga." },
+      { id: "e-chip", t: "El chip en su plaquita", quien: "mauro",
+        d: "El puntito del chip marca la pata 1. Se suelda en la plaquita SOP8, y las tiras de pines del otro lado.",
+        prueba: "Con el tester en continuidad: cada pata llega a su pin y ninguna toca a la de al lado." },
+      { id: "e-cables", t: "Encontrar los cuatro cables del conector", quien: "mauro",
+        d: "Tester en continuidad entre cada pin del enchufe y cada cable: 4 y 5 (masa), 7 (línea K) y 16 (12 V). Se rotulan. Los otros doce se cortan cortos y se aíslan uno por uno.",
+        prueba: "Los cuatro rotulados, y ninguno de los doce restantes a la vista." },
+      { id: "e-conexion", t: "Las conexiones", quien: "mauro",
+        d: "Pata 1 del chip (RX) al borne RX2 (GPIO 16). Pata 4 (TX) al TX2 (GPIO 17). Pata 3 (VCC) al 3V3. Pata 5 (GND) a GND, y ahí mismo los cables 4 y 5 del conector. Cable 16: fusible de 1 A, diodo (la raya del lado del chip) y a la pata 7 (VS). Cable 7 (línea K) a la pata 6 (K). Entre las patas 6 y 7, las dos resistencias de 1 kΩ en paralelo. Un capacitor de 100 nF entre la 3 y la 5 y otro entre la 7 y la 5. Las patas 2 y 8 quedan sin conectar.",
+        prueba: "Tester en continuidad: entre 12 V y masa NO pita, y entre 3V3 y masa tampoco." },
+      { id: "e-eco", t: "La prueba de la mesa: el eco", quien: "mauro",
+        d: "Con una batería de 12 V o una pila de 9 V en los cables 16 y masa, y la placa por USB al teléfono con una app de terminal serie (115200). Se manda S. Sin camioneta no contesta nadie, pero la línea K es un solo cable: la placa se escucha a sí misma.",
+        prueba: "Los renglones «saludo» muestran bytes (el primero, 81 13 F0 81 05). Si no muestran ninguno, hay un cable mal: se revisa antes de ir a la camioneta." },
+    ],
+  },
+  {
+    id: "leer-ecu", ic: "🚙", n: "3 · Preguntarle a la ECU",
+    d: "La regla de siempre: la camioneta tiene que andar y marcar igual con la placa puesta. Se enchufa con el contacto sacado y se desenchufa al terminar, para no gastar batería. El texto que devuelve cada vez me lo pasás tal cual.",
+    pasos: [
+      { id: "u-tension", t: "El conector de la camioneta, con el tester", quien: "mauro",
+        d: "Debajo del tablero, del lado del conductor. Sin enchufar nada todavía.",
+        prueba: "Entre el 16 y el 4: unos 12 V. Entre el 7 y el 4, con contacto puesto: se anota lo que dé.",
+        campos: [{ k: "dlc16", n: "16 contra 4", u: "V" }, { k: "dlc7", n: "7 contra 4", u: "V" }] },
+      { id: "u-saludo", t: "¿Contesta? Contacto puesto, motor apagado", quien: "mauro",
+        d: "Se enchufa la placa, se pone el contacto y se manda S. Prueba los seis saludos (tarda menos de un minuto) y después pide los datos conocidos.",
+        prueba: "Un renglón dice CONTESTO. Y con el motor apagado los cuatro números de la corrección andan cerca de cero: así se comprueba la escala." },
+      { id: "u-usb", t: "La app lee la placa por el cable", quien: "claude",
+        d: "La lectura, la cuenta y los límites del manual ya están en la app (sitd-60), probados con una ECU simulada. Falta el puerto USB: se escribe cuando se sepa qué contestó la ECU, para no adivinar." },
+      { id: "u-ralenti", t: "Los cuatro inyectores, a ralentí", quien: "mauro",
+        d: "Motor caliente, sin aire y sin accesorios. Es la prueba del manual: cada cilindro entre -3 y 3 mm³, y la inyección entre 5 y 12.",
+        prueba: "Los cuatro números, guardados en la app. Si uno se pasa, sigue el corte por cilindro: encuentra el cilindro, no la pieza." },
+    ],
+  },
+  {
+    id: "cables", ic: "🔎", n: "4 · Encontrar los cables, sin cortar nada",
     d: "Antes de conectar, se encuentra cada cable en el diagrama y se CONFIRMA con el tester. Los colores cambian según el año y el mercado: nunca alcanza con el color. Para buscar: en Asia esta Hilux se llama «Vigo»; el código es KUN26 en los foros; la chapa de la camioneta de Mauro dice KUN36L-PRMSYG (13-nov), así que antes de comprar un kit o buscar un diagrama conviene preguntar si sirve para KUN36L (está en la chapa del vano o en el marco de la puerta del conductor). El documento que manda es el diagrama eléctrico de Toyota, el EWD («Electrical Wiring Diagram»), y en los foros suele estar en PDF. Para preguntar en un foro: código, año, mercado y si es manual. Cada cosa que encuentres, anotala en la nota del paso: pin, color y dónde está. El pedal también se busca y se mide acá, con el tester, ANTES de conectar nada: la placa lo va a leer en paralelo, sin cortar.",
     pasos: [
       { id: "k-codigo", t: "El código exacto de la camioneta", quien: "mauro",
@@ -177,14 +251,10 @@ export const SECCIONES = [
     ],
   },
   {
-    id: "comprar-a", ic: "🛒", n: "2 · Comprar la caja básica",
-    d: "La caja que sólo MIDE: no comanda el pedal —lo lee en paralelo— y no corta ningún cable; las señales se toman soldando sobre una ventanita pelada, y al terminar las pruebas se vuelve a aislar. Lo mínimo: nada se suelda dentro de la caja, todo se atornilla o se enchufa; el GPS y el acelerómetro son opcionales. Cada pieza dice qué buscar en la tienda y en qué fijarse. Anotá dónde la compraste y a cuánto.",
+    id: "comprar-a", ic: "🛒", n: "5 · Comprar lo del freno, el pedal y el chasis",
+    d: "Para después de leer la ECU: las RPM, la velocidad, la temperatura y el freno ya vienen de ahí, así que esto hace falta para el crucero y para la vibración fina. La caja que sólo MIDE: no comanda el pedal —lo lee en paralelo— y no corta ningún cable; las señales se toman soldando sobre una ventanita pelada, y al terminar las pruebas se vuelve a aislar. Lo mínimo: nada se suelda dentro de la caja, todo se atornilla o se enchufa; el GPS y el acelerómetro son opcionales. Cada pieza dice qué buscar en la tienda y en qué fijarse. Anotá dónde la compraste y a cuánto.",
     piezas: [
-      { id: "c-esp32", n: "2 × placa ESP32 DevKit V1 (ESP32-WROOM-32, 30 pines)", para: "el cerebro de toda la placa —sensores y lectura del pedal ahora y, más adelante, la salida al pedal—, con Bluetooth adentro; se programa con el mismo Arduino IDE. Una es de repuesto.", usd: [10, 16],
-        buscar: "ESP32 DevKit V1 WROOM-32 30 pin", ojo: "Que diga WROOM-32 (no S2, C3 ni S3: son otros chips), con los pines ya soldados. Fijate si es micro-USB o USB-C: el cable tiene que ser de esa punta." },
-      { id: "c-borneras", n: "Placa de borneras para ESP32 de 30 pines (expansion board con tornillos)", para: "el ESP32 se enchufa encima y cada pata queda en un tornillo: todo se conecta con destornillador, sin soldar nada dentro de la caja", usd: [4, 8],
-        buscar: "ESP32 30 pin expansion board screw terminal", ojo: "Que sea para la de 30 pines (hay de 38, que no calza)." },
-      { id: "c-opto", n: "Módulo de 4 optoacopladores PC817 (placa armada), con la entrada para la tensión que mediste", para: "las tres señales de la camioneta (freno, tacómetro, velocidad) entran aisladas: lo que pase del lado de la camioneta no llega al ESP32. Viene armado: sin resistencias ni diodos que soldar.", usd: [3, 6],
+      { id: "c-opto", n: "Módulo de 4 optoacopladores PC817 (placa armada), con la entrada para la tensión que mediste", para: "las tres señales de la camioneta (freno, tacómetro, velocidad) entran aisladas: lo que pase del lado de la camioneta no llega al ESP32. Viene armado: sin resistencias ni diodos que soldar. Mauro ya tiene uno, con resistencias de 3 kΩ (se leen en la foto).", usd: [3, 6],
         buscar: "PC817 4 channel optocoupler isolation module 12V", ojo: "Viene en versiones de 3,3 V, 5 V, 12 V y 24 V de entrada: elegila con lo que mediste en «Encontrar los cables». Si el tacómetro o la velocidad dieron 5 V y el freno 12 V, hacen falta dos módulos (uno de cada uno). Que la salida diga 3,3 V o 3,3–5 V." },
       { id: "c-usb", n: "Cargador USB de auto de buena marca, con dos salidas, y un cable USB de DATOS de 1 m", para: "alimenta la caja desde el encendedor, que sólo tiene corriente con el contacto puesto: no hay fuente que armar ni fusible que tocar. La otra salida sigue cargando el teléfono.", usd: [6, 12],
         buscar: "car charger dual USB 12V + USB data cable", ojo: "Un cargador de marca, no el más barato: es lo que protege a la placa de los picos de la camioneta. El cable tiene que pasar datos (muchos sólo cargan) y tener la punta de tu ESP32." },
@@ -211,7 +281,7 @@ export const SECCIONES = [
     ],
   },
   {
-    id: "herramientas", ic: "🧰", n: "3 · Herramientas",
+    id: "herramientas", ic: "🧰", n: "6 · Herramientas",
     d: "Lo que queda después. Si ya tenés alguna, marcala como «Llegó».",
     piezas: [
       { id: "h-soldador", n: "Soldador de 40–60 W con temperatura regulable, punta fina y su soporte", para: "", usd: [10, 25] },
@@ -222,7 +292,7 @@ export const SECCIONES = [
     ],
   },
   {
-    id: "armar-a", ic: "🔧", n: "4 · Armar la caja en la mesa",
+    id: "armar-a", ic: "🔧", n: "7 · Armar la caja en la mesa",
     d: "Todo se arma y se prueba en la mesa, alimentado por USB. No se suelda nada: se enchufa y se atornilla. Cada paso se prueba antes de seguir: si una prueba no da, se anota lo que dio y lo miramos.",
     pasos: [
       { id: "a-programa", t: "El programa de la caja básica", quien: "claude",
@@ -251,7 +321,7 @@ export const SECCIONES = [
     ],
   },
   {
-    id: "instalar-a", ic: "🚙", n: "5 · Instalar sin alterar nada",
+    id: "instalar-a", ic: "🚙", n: "8 · Instalar sin alterar nada",
     d: "La regla: la camioneta tiene que andar y marcar EXACTAMENTE igual con la caja puesta, y al terminar las pruebas cada toma se puede sacar y volver a aislar. Se instala con el contacto sacado.",
     pasos: [
       { id: "i-alim", t: "Alimentación: el cargador en el encendedor, y la masa", quien: "mauro",
@@ -267,7 +337,7 @@ export const SECCIONES = [
     ],
   },
   {
-    id: "aprender", ic: "📈", n: "6 · Empezar a aprender",
+    id: "aprender", ic: "📈", n: "9 · Empezar a aprender",
     d: "Con la caja andando empieza lo que se buscaba: medidas propias, exactas, para que el programa del crucero se escriba sobre datos y no sobre suposiciones.",
     pasos: [
       { id: "a-app", t: "La app lee la caja", quien: "claude",
@@ -280,14 +350,14 @@ export const SECCIONES = [
       { id: "l-pedal", t: "El pedal de la caja contra el tester", quien: "mauro",
         d: "Con la placa leyendo y la app guardando: pedal suelto, a la mitad y a fondo, y lo que dice la caja.",
         campos: [{ k: "pl0", n: "suelto", u: "V" }, { k: "pl1", n: "mitad", u: "V" }, { k: "pl2", n: "a fondo", u: "V" }],
-        prueba: "Coincide con lo que midió el tester en el paso «VPA» de la sección 1." },
+        prueba: "Coincide con lo que midió el tester en el paso «VPA» de la sección 4." },
       { id: "a-viajes", t: "Dos semanas de viajes sin una diferencia", quien: "mauro",
         prueba: "Velocidad de la caja contra el GPS, RPM de la caja contra la aguja: lo comparo yo con los reportes. Con eso la caja básica está lista, y recién ahí se piensa el crucero." },
     ],
   },
   {
-    id: "medir", etapa: "b", ic: "📏", n: "7 · Lo que falta medir del crucero",
-    d: "Más adelante. Las medidas del pedal con el tester (VCPA, VPA, VPA2) ya se hicieron en la sección 1, porque la caja las necesita para leerlo; acá quedan el crucero de la ECU, el freno, el embrague y el paso de cortar el pedal. Sin las medidas del pedal no se puede diseñar la salida hacia la ECU: si la relación entre VPA y VPA2 se emula mal, la ECU entra en modo de emergencia.",
+    id: "medir", etapa: "b", ic: "📏", n: "10 · Lo que falta medir del crucero",
+    d: "Más adelante. Las medidas del pedal con el tester (VCPA, VPA, VPA2) ya se hicieron en la sección 4, porque la caja las necesita para leerlo; acá quedan el crucero de la ECU, el freno, el embrague y el paso de cortar el pedal. Sin las medidas del pedal no se puede diseñar la salida hacia la ECU: si la relación entre VPA y VPA2 se emula mal, la ECU entra en modo de emergencia.",
     pasos: [
       { id: "m-ccs", t: "Ver si la ECU tiene crucero (E5-21 contra masa)", quien: "mauro",
         d: "Con 10–14 V la ECU trae el crucero y alcanza con cablearlo; con 0 V no lo trae.",
@@ -302,7 +372,7 @@ export const SECCIONES = [
     ],
   },
   {
-    id: "decidir-b", etapa: "b", ic: "⚖️", n: "8 · Antes del crucero",
+    id: "decidir-b", etapa: "b", ic: "⚖️", n: "11 · Antes del crucero",
     d: "Lo que se decide antes de que la placa mande sobre el pedal.",
     pasos: [
       { id: "d-seguro", t: "Preguntar al seguro y a la habilitación", quien: "mauro",
@@ -312,7 +382,7 @@ export const SECCIONES = [
     ],
   },
   {
-    id: "comprar-b", etapa: "b", ic: "🛒", n: "9 · Comprar lo del crucero",
+    id: "comprar-b", etapa: "b", ic: "🛒", n: "12 · Comprar lo del crucero",
     d: "Etapa B: lo que se le agrega a la MISMA placa para manejar el pedal. El cerebro es el ESP32 de la etapa A; lo que se suma son las salidas y lo que las hace seguras.",
     piezas: [
       { id: "c-fuente", n: "Fuente reductora Pololu D24V10F5 (5 V, 1 A) + diodo TVS 1.5KE24A + diodo 1N5819 + capacitor 1000 µF 35 V + portafusible en línea con fusible de 1 A", para: "para la etapa del crucero la placa pasa a una fuente propia, armada para la camioneta: tiene picos que queman un regulador común (el TVS los recorta) y al dar arranque la batería baja: esta fuente sigue dando 5 V hasta unos 6 V de entrada, y el capacitor cubre el resto. El 1N5819 protege si se conecta al revés.", usd: [14, 20],
@@ -329,7 +399,7 @@ export const SECCIONES = [
     ],
   },
   {
-    id: "armar-b", etapa: "b", ic: "🛡️", n: "10 · Armar el interceptor",
+    id: "armar-b", etapa: "b", ic: "🛡️", n: "13 · Armar el interceptor",
     d: "En funcionamiento normal la ECU lee SIEMPRE lo que fabrica la placa: el pie copiado o el crucero. Los relés sólo vuelven al pedal original ante una falla de la placa. Primero lo que lo hace seguro, después lo que lo hace andar. Y cada vez que se carga un programa nuevo en la placa —también uno que sólo cambia los sensores— se repiten los pasos marcados «seguridad» de esta sección y el paso directo: diez minutos, con la camioneta parada.",
     pasos: [
       { id: "b-programa", t: "El programa del pedal, en el mismo ESP32", quien: "claude",
@@ -358,7 +428,7 @@ export const SECCIONES = [
     ],
   },
   {
-    id: "probar", etapa: "b", ic: "🚦", n: "11 · Probar en la camioneta, por etapas",
+    id: "probar", etapa: "b", ic: "🚦", n: "14 · Probar en la camioneta, por etapas",
     d: "Las de CRUCERO.md § 7, sin saltear ninguna. Cada una pasa sólo si el tester y la pantalla dicen lo mismo.",
     pasos: [
       { id: "p-escuchar", t: "Escuchar, motor apagado", quien: "mauro",
@@ -425,8 +495,11 @@ export const PIEZAS = SECCIONES.flatMap((s) => (s.piezas || []).map((p) => ({ ..
    medidas: es la regla del § 9.1 («se llega a la Fase 3 con el hardware ya
    probado»). Y probar espera a que el interceptor esté armado. */
 export const ESPERA = {
-  "cables": [],
-  "comprar-a": [],
+  "comprar-ecu": [],
+  "armar-ecu": ["comprar-ecu"],
+  "leer-ecu": ["armar-ecu"],
+  "cables": ["leer-ecu"],
+  "comprar-a": ["leer-ecu"],
   "armar-a": ["comprar-a"],
   "instalar-a": ["armar-a", "cables"],
   "aprender": ["instalar-a"],

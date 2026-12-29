@@ -85,7 +85,7 @@
 <body>
 <!--
   ════════════════════════════════════════════════════════════════
-  placa.html — la guía para armar la placa de la Hilux. Sello: placa-9
+  placa.html — la guía para armar la placa de la Hilux. Sello: placa-10
 
   Mauro, 4-nov-2026: «una pantalla dedicada para el proceso de construcción
   en Arduino del componente que se va a fabricar, con diseño y guía paso a
@@ -115,7 +115,7 @@
 
 <div class="contenedor">
   <h1>🔧 La placa de la Hilux</h1>
-  <p class="pl-sub">Primero, lo más básico: una caja que sólo MIDE el freno, las RPM y la velocidad del tablero, lee el pedal en paralelo —y, si se quiere, con su propio GPS y acelerómetro—, sin cortar un cable ni mandar nada a la ECU, y sin soldar nada adentro de la caja. Con lo que aprenda se diseña después el crucero, en la misma placa.</p>
+  <p class="pl-sub">Primero, <b>leer la ECU</b>: una placa chica que se enchufa al conector de diagnóstico, sin tocar un cable, y le pregunta a la camioneta qué cilindro rinde distinto. Después, una caja que sólo MIDE el freno, las RPM y la velocidad del tablero, lee el pedal en paralelo —y, si se quiere, con su propio GPS y acelerómetro—, sin cortar un cable ni mandar nada a la ECU, y sin soldar nada adentro de la caja. Con lo que aprenda se diseña después el crucero, en la misma placa.</p>
 
   <div class="tarj">
     <svg class="pl-diag" viewBox="0 0 360 300" role="img" aria-label="Diagrama de la placa: el pedal va a la ECU por la placa; la caja de sensores lee y manda por Bluetooth al teléfono; en la etapa B el interceptor queda en el medio, con relés que sin corriente dejan pasar el pedal real.">
@@ -219,8 +219,8 @@
 <script type="module">
 import { P, $, db } from "./nucleo.js?v=nucleo-14";
 import { doc, getDoc, updateDoc, deleteField } from "./firebase-init.js?v=init-7";
-import { SECCIONES, PASOS, PIEZAS, EMERGENCIAS, USO_ESPERADO, ACCESORIAS, progreso, bloqueos, siguiente, costo, relacionVPA } from "./placa.js?v=placa-js-10";
-P.PANEL = "placa-9";
+import { SECCIONES, PASOS, PIEZAS, EMERGENCIAS, USO_ESPERADO, ACCESORIAS, progreso, bloqueos, siguiente, costo, relacionVPA } from "./placa.js?v=placa-js-11";
+P.PANEL = "placa-10";
 P.pintarSello();
 
 let ESTADO = { marcas: {}, notas: {}, medidas: {}, compras: {} };
@@ -298,20 +298,20 @@ function pintarSigue() {
 }
 
 function pintarPlata() {
-  const a = costo(ESTADO, ["comprar-a", "herramientas"]);
+  const a = costo(ESTADO, ["comprar-ecu", "herramientas"]);
   const b = costo(ESTADO, ["comprar-b"]);
   const fila = (n, r) => "<span>" + n + '</span><span class="n">' + usd(r) + "</span>";
   $("plata").innerHTML = '<div class="tarj"><b>💵 Lo que cuesta</b>'
     + '<p class="gris" style="margin:.2rem 0 .5rem">Precios de referencia de tienda internacional; en Uruguay, comprado en el país, suele ser 1,5 a 2 veces más. Sin las opcionales.</p>'
     + '<div class="pl-plata">'
-    + fila("Lo básico y herramientas: falta", a.falta) + fila("… ya pedido o llegado", [a.pedido[0] + a.llego[0], a.pedido[1] + a.llego[1]])
+    + fila("Leer la ECU y herramientas: falta", a.falta) + fila("… ya pedido o llegado", [a.pedido[0] + a.llego[0], a.pedido[1] + a.llego[1]])
     + fila("Crucero, más adelante: falta", b.falta) + fila("… ya pedido o llegado", [b.pedido[0] + b.llego[0], b.pedido[1] + b.llego[1]])
     + "</div></div>";
 }
 
 function pintarSecciones() {
   const sig = new Set(siguiente(ESTADO).map((x) => x.seccion));
-  let h = '<h2 class="pl-etapa">Lo básico: la caja que sólo mide</h2>';
+  let h = '<h2 class="pl-etapa">Lo primero: leer la ECU. Después, la caja que sólo mide</h2>';
   let enB = false;
   for (const s of SECCIONES) {
     if (s.etapa === "b" && !enB) {

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel · la guía de la Hilux</title>
+<link rel="stylesheet" href="estilos.css?v=estilos-16">
+<meta name="theme-color" content="#14161a">
+<link rel="icon" href="./icono-192.png">
+<link rel="manifest" href="./manifest.json">
+<style>
+  .hg-sub { color: var(--gris); font-size: .88rem; margin: .1rem 0 .6rem; }
+  #q { width: 100%; font-size: 1rem; margin: .9rem 0 .3rem; }
+  .hg-fila { display: flex; gap: .7rem; align-items: baseline; padding: .6rem .1rem; border-top: 1px solid var(--linea); color: var(--texto); text-decoration: none; }
+  .hg-fila > .ic { flex: none; min-width: 1.5rem; }
+  .hg-fila > .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .hg-fila small { display: block; color: var(--gris); font-size: .78rem; }
+  .hg-fila > .n { font-family: var(--mono); font-size: .8rem; color: var(--gris); white-space: nowrap; }
+  .hg-tabla { width: 100%; border-collapse: collapse; margin: .6rem 0; font-size: .92rem; }
+  .hg-tabla td { border-top: 1px solid var(--linea); padding: .4rem .3rem .4rem 0; vertical-align: top; width: 50%; }
+  .hg-tabla td:first-child { color: var(--gris); }
+  .hg-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; }
+  .hg-chips a { border: 1px solid var(--linea); border-radius: 999px; padding: .4rem .75rem; font-size: .85rem; color: var(--texto); text-decoration: none; }
+  .hg-hoja { background: #fff; border-radius: var(--r-s); overflow: auto; margin: .6rem 0; }
+  .hg-hoja img { display: block; width: 100%; }
+  .hg-hoja.grande img { width: 220%; max-width: none; }
+  .hg-corte { position: relative; overflow: hidden; background: #fff; border-radius: var(--r-s); margin: .6rem 0; }
+  .hg-corte img { position: absolute; max-width: none; }
+  .hg-traba { border: 1px solid var(--ojo); border-radius: var(--r-s); padding: .5rem .7rem; font-size: .88rem; margin: .5rem 0; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="hoja.css?v=hoja-2">
+</head>
+<body>
+<!--
+  hilux-guia.html — la guía de la Hilux en el panel. Sello: hilux-guia-1 (29-dic-2026)
+  Esta página sólo DIBUJA; buscar y traer vive en hilux-guia.js. No trae una línea del manual: baja todo de la
+  base de la camioneta con la cuenta de Mauro. Cada pantalla es una dirección (#p/05-73), así que el volver del
+  teléfono anda y un chat puede mandar el enlace justo. Se llega desde la ficha de SITD-Hilux (`sitio.guias`).
+-->
+<div id="barra">
+  <div class="marca"><a href="./" class="volver" style="text-decoration:none">← Panel</a> · Guía de la Hilux<small id="sello"></small></div>
+  <button class="btn hide" id="btnSalir" style="min-height:38px;padding:.4rem .8rem;font-size:.8rem;">Salir</button>
+</div>
+<div class="contenedor">
+  <div id="espera" class="gris">Abriendo…</div>
+  <div id="puerta" class="tarj hide">
+    <b id="puerta-t"></b>
+    <p class="gris" id="puerta-d"></p>
+    <label for="mail">Mail</label>
+    <input type="email" id="mail" inputmode="email" autocomplete="username">
+    <label for="clave">Contraseña</label>
+    <input type="password" id="clave" autocomplete="current-password">
+    <div class="fila-btn"><button class="btn p" id="btnEntrar">Entrar</button></div>
+  </div>
+  <div id="todo" class="hide">
+    <input id="q" type="search" placeholder="P0093, ralentí, pedal, A99771, 05-73…" autocomplete="off" aria-label="Buscar en la guía">
+    <p class="hg-traba hide" id="falla"></p>
+    <div id="vista"></div>
+  </div>
+</div>
+<script type="module">
+import { P, $, db } from "./nucleo.js?v=nucleo-14";
+import { doc, getDoc } from "./firebase-init.js?v=init-7";
+import { VERSION, TIPOS, BaseHilux } from "./hilux-guia.js?v=hilux-guia-1";
+P.PANEL = VERSION; P.pintarSello();
+const e = P.esc, V = $("vista"), ver = (id, si = true) => $(id).classList.toggle("hide", !si);
+let base = null, G = null, alEntrar = null;
+
+function puerta(titulo, dice, mail, f) {
+  ver("espera", false); ver("puerta"); $("puerta-t").textContent = titulo; $("puerta-d").textContent = dice;
+  if (mail) $("mail").value = mail; $("clave").value = ""; alEntrar = f;
+}
+$("btnEntrar").onclick = async () => {
+  try { await alEntrar($("mail").value.trim(), $("clave").value); } catch (x) { P.aviso(x.code ? P.explicar(x) : x.message, "error"); }
+};
+$("btnSalir").onclick = async () => { await base?.salir(); location.reload(); };
+
+async function arrancar() {
+  if (!(await P.arrancarFirebase())) { $("espera").textContent = "Sin señal: no se pudo abrir el panel."; return; }
+  const yo = await P.quienEntra();
+  if (!yo) return puerta("Entrá al panel", "Con tu cuenta del panel.", "", async (m, c) => { await P.entrar(m, c); location.reload(); });
+  const p = ((await getDoc(doc(db, "proyectos", "hilux"))).data()) || {};
+  if (!p.app?.apiKey || !p.acceso?.base) { $("espera").textContent = "Falta la configuración de la base de la camioneta en el panel."; return; }
+  base = new BaseHilux({ proyecto: p.acceso.base, apiKey: p.app.apiKey });
+  if (base.hay) return traer();
+  puerta("Ahora, la base de la camioneta", "Es la misma cuenta que pusiste en la app del teléfono. Se pide una sola vez en este aparato.", p.app.mail,
+    async (m, c) => { await base.entrar(m, c); ver("puerta", false); await traer(); });
+}
+async function traer() {
+  ver("espera"); $("espera").textContent = "Trayendo la guía…";
+  try {
+    const r = await base.guia(); G = r.guia;
+    if (r.falla) { $("falla").textContent = "Por ahora sólo las fichas, sin las páginas. " + r.falla; ver("falla"); }
+  } catch (x) { if (x.entrar) { location.reload(); return; } $("espera").textContent = x.message; ver("btnSalir"); return; }
+  ver("espera", false); ver("todo"); ver("btnSalir"); pintar();
+}
+
+const fila = (h, ic, t, chico, n) => `<a class="hg-fila" href="#${encodeURI(h)}"><span class="ic">${ic}</span><span class="t">${e(t)}${chico ? `<small>${e(chico)}</small>` : ""}</span>${n ? `<span class="n">${e(n)}</span>` : ""}</a>`;
+const mayus = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+const temas = (l) => mayus((l || []).slice(0, 3).join(", "));
+const icono = (f) => (TIPOS.find((t) => t[0] === f.tipo) || [])[2] || "•";
+const nombreTipo = (f) => (TIPOS.find((t) => t[0] === f.tipo) || [])[1] || "";
+const tituloFicha = (f) => (f.codigo ? f.codigo + " · " : "") + f.titulo;
+const tituloFigura = ({ g, p }) => mayus(G.tipoDe(g)) + " · " + (temas(g.k) || (G.porPagina.get(p) || {}).s || "");
+const filaFicha = (f) => fila("f/" + f.id, icono(f), tituloFicha(f), f.patas || nombreTipo(f));
+const filaFigura = (x) => fila("g/" + x.g.c, "🖼️", tituloFigura(x), x.g.c + " · página " + x.p);
+const filaPagina = (p) => fila("p/" + p.p, "📖", temas(p.k) || p.s, (p.t || []).slice(0, 2).join(" / "), p.p);
+const grupo = (t, l, f, tope) => l.length ? `<h2>${t} · ${l.length}</h2>` + l.slice(0, tope).map(f).join("")
+  + (l.length > tope ? `<details><summary class="gris" style="padding:.7rem 0">Ver los ${l.length}</summary>${l.slice(tope, 300).map(f).join("")}</details>` : "") : "";
+
+const PANTALLAS = {
+  "": () => TIPOS.map(([k, n, ic]) => { const c = G.fichas.filter((f) => f.tipo === k).length; return c ? fila("t/" + k, ic, n, "", String(c)) : ""; }).join("")
+    + (G.paginas.length ? "<h2>El manual</h2>" + [...G.sistemas].map(([s, l]) => fila("s/" + s, "📖", s, "", l.length + " pág.")).join("") : ""),
+  q: (q) => { const h = G.buscar(q); return grupo("Fichas", h.fichas, filaFicha, 10) + grupo("Dibujos", h.figuras, filaFigura, 8) + grupo("Páginas", h.paginas, filaPagina, 15) || `<p class="gris">Nada con «${e(q)}». Probá con una sola palabra.</p>`; },
+  t: (k) => `<h2>${e((TIPOS.find((t) => t[0] === k) || [])[1])}</h2>` + G.fichas.filter((f) => f.tipo === k).map(filaFicha).join(""),
+  s: (s) => `<h2>${e(s)}</h2>` + (G.sistemas.get(s) || []).map(filaPagina).join(""),
+  f: (id) => {
+    const f = G.porId.get(id); if (!f) return "<p>Esa ficha no está.</p>";
+    const L = (t, l, tag) => l?.length ? `<h2>${t}</h2><${tag}>${l.map((x) => `<li>${e(x)}</li>`).join("")}</${tag}>` : "", figs = G.figurasDe(f);
+    return `<h1>${e(tituloFicha(f))}</h1>` + (f.original ? `<p class="hg-sub">${e(f.original)}</p>` : "")
+      + (f.patas ? `<p><b>${e(f.patas)}</b>${f.color ? " · cable " + e(f.color) : ""}</p>` : "")
+      + (f.bloqueada ? `<p class="hg-traba">🔒 Bloqueada: mueve algo en el motor. Se explica y no se hace.</p>` : "")
+      + (f.texto || []).map((x) => `<p>${e(x)}</p>`).join("")
+      + (f.filas?.length ? `<table class="hg-tabla">${f.filas.map(([a, b]) => `<tr><td>${e(a)}</td><td><b>${e(b)}</b></td></tr>`).join("")}</table>` : "")
+      + L("Qué puede ser", f.causas, "ul") + L("Cómo se hace", f.pasos, "ol")
+      + (f.ver?.length ? `<h2>Mirá también</h2><div class="hg-chips">${f.ver.map((i) => G.porId.get(i)).filter(Boolean).map((o) => `<a href="#f/${e(o.id)}">${e(o.codigo || o.titulo)}</a>`).join("")}</div>` : "")
+      + `<h2>En el manual</h2><div class="hg-chips">${(f.pag || []).map((p) => `<a href="#p/${e(p)}">📖 ${e(p)}</a>`).join("")}</div>`
+      + (figs.length ? "<h2>Dibujos</h2>" + figs.slice(0, 12).map(filaFigura).join("") : "");
+  },
+  p: (n) => {
+    const p = G.porPagina.get(n), a = G.vecina(n, -1), d = G.vecina(n, 1), c = G.citan(n);
+    return `<h1>Página ${e(n)}</h1><p class="hg-sub">${e(p ? [p.s, ...(p.t || []).slice(0, 2)].join(" · ") : "")}</p>`
+      + `<div class="hg-chips">${a ? `<a href="#p/${a}">‹ ${a}</a>` : ""}${d ? `<a href="#p/${d}">${d} ›</a>` : ""}<a href="#" data-zoom>🔍 Agrandar</a></div>`
+      + `<div class="hg-hoja" data-img="${e(n)}"><p class="gris" style="padding:1rem">Trayendo la página…</p></div>`
+      + (c.length ? `<h2>Fichas que la usan</h2>` + c.map(filaFicha).join("") : "")
+      + (p?.g?.length ? "<h2>Dibujos</h2>" + p.g.map((g) => filaFigura({ g, p: n })).join("") : "");
+  },
+  g: (c) => {
+    const x = G.figura(c); if (!x) return "<p>Ese dibujo no está.</p>";
+    return `<h1>${e(c)}</h1><p class="hg-sub">${e(tituloFigura(x))}</p><div class="hg-corte" data-img="${e(x.p)}" data-r="${x.g.r.join(",")}"><p class="gris" style="padding:1rem">Trayendo el dibujo…</p></div>`
+      + `<div class="hg-chips"><a href="#p/${e(x.p)}">📖 Página ${e(x.p)}</a></div>`;
+  },
+};
+let hoja = null;
+async function imagenes() {
+  for (const d of V.querySelectorAll("[data-img]")) {
+    const n = d.dataset.img;
+    try {
+      const b = await base.guardado("manual/p-" + n, "1", "png");
+      if (!d.isConnected) return;
+      if (hoja) URL.revokeObjectURL(hoja);
+      const im = new Image(); im.alt = "Página " + n + " del manual"; im.src = hoja = URL.createObjectURL(new Blob([b], { type: "image/png" }));
+      await im.decode();
+      if (d.dataset.r) {
+        const [x0, y0, x1, y1] = d.dataset.r.split(",").map(Number), w = 1 / (x1 - x0), h = 1 / (y1 - y0);
+        d.style.aspectRatio = String((x1 - x0) * im.naturalWidth / ((y1 - y0) * im.naturalHeight));
+        Object.assign(im.style, { width: w * 100 + "%", height: h * 100 + "%", left: -x0 * w * 100 + "%", top: -y0 * h * 100 + "%" });
+      }
+      d.replaceChildren(im);
+    } catch (x) { d.innerHTML = `<p style="padding:1rem;color:#333">${e(x.message)}</p>`; }
+  }
+}
+function pintar() {
+  if (!G) return;
+  const [k, ...r] = decodeURIComponent(location.hash.slice(1)).split("/"), v = r.join("/");
+  if (k === "q") { if ($("q").value.trim() !== v) $("q").value = v; } else $("q").value = "";
+  V.innerHTML = (k ? `<p style="margin:.6rem 0 0"><a href="#">← La guía</a></p>` : "") + (PANTALLAS[k] || PANTALLAS[""])(v);
+  if (k !== "q") scrollTo(0, 0);
+  imagenes();
+}
+V.addEventListener("click", (ev) => { const z = ev.target.closest("[data-zoom]"); if (z) { ev.preventDefault(); V.querySelector(".hg-hoja").classList.toggle("grande"); } });
+let reloj = 0;
+$("q").addEventListener("input", () => { clearTimeout(reloj); reloj = setTimeout(() => {
+  const q = $("q").value.trim(), h = q.length < 2 ? "#" : "#q/" + encodeURIComponent(q);
+  if (location.hash.startsWith("#q/") || h === "#") history.replaceState(null, "", h); else history.pushState(null, "", h);
+  if (q.length >= 2 || !q) pintar();
+}, 250); });
+addEventListener("hashchange", pintar); addEventListener("popstate", pintar);
+arrancar().catch((x) => { $("espera").textContent = P.explicar ? P.explicar(x) : x.message; });
+</script>
+</body>
+</html>

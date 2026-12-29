@@ -517,6 +517,9 @@
       carga gastos, trabajos, documentos y lo demás (necesita las reglas <b>v7</b> publicadas).</p>
     <div class="fila-btn"><button class="btn" id="btnCopiarInvitado">Copiar el link para invitados</button></div>
     <div id="personas"><p class="gris">Leyendo…</p></div>
+    <!-- panel-63 (29-dic-2026, Mauro): los pedidos de las OTRAS apps se aprueban en cada una; esto lleva. -->
+    <h2 style="margin-top:1.6rem">Quién entra a las otras apps</h2>
+    <div class="fila-btn"><a class="btn" href="permisos.html">Dar permiso en cada app</a></div>
     <h2 style="margin-top:1.6rem">Las reglas</h2>
     <p class="gris">Lo único que protege estos datos son las reglas de Firestore.
       Acá están los dos UID que las arman y la prueba de que están vivas.</p>
@@ -582,7 +585,7 @@ import {
   doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp, firebaseConfig, SIN_ALMACEN
 } from "./firebase-init.js?v=init-7";
 
-P.PANEL = "panel-62";
+P.PANEL = "panel-63";
 
 /* ═══════════════════════════════════════════════════════════
    EL TABLERO

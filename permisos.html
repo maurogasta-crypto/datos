@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dar permiso en cada app</title>
+<!--
+  permisos.html — Un botón a la pantalla donde se aprueba a quien pide entrar, app por app. Sello: permisos-1 (29-dic-2026).
+
+  Mauro: «una pestaña que permita acceder a cada uno de los paneles que precisan dar permiso a este logueo en cada una de
+  las cuentas de cada uno de los sitios».
+
+  Es pública y no pide cuenta, como apps.html: no lleva nombres, mails ni datos. NO aprueba nada ni sabe quién espera: cada base
+  tiene sus reglas y el permiso lo da una persona con su cuenta de administrador, en SU sitio. Son los mismos lugares que
+  `CUENTAS` de Cuentas.kt de `pizarra` («Entrar en todas»): una app nueva con cuenta entra en las dos listas. No está en el SHELL.
+-->
+<style>
+  :root { --fondo:#16191c; --caja:#1f2327; --texto:#ece8e1; --gris:#a3a7ab; --acento:#e8b04f; --linea:#30353a; }
+  @media (prefers-color-scheme: light) {
+    :root { --fondo:#f6f4ef; --caja:#fff; --texto:#1d1d1b; --gris:#5f5c57; --acento:#93620f; --linea:#e0dbd0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+  p { margin: 8px 0; }
+  a { color: var(--acento); }
+  .gris { color: var(--gris); font-size: .92rem; }
+  .caja, .app { background: var(--caja); border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  .app { display: flex; gap: 12px; align-items: center; }
+  .app > div { flex: 1; min-width: 0; }
+  .app p { margin: 2px 0 0; }
+  .ir { flex: none; background: #e8b04f; color: #1b1407; font-weight: 700; text-decoration: none; border-radius: 10px;
+        padding: 12px 16px; min-height: 48px; display: inline-flex; align-items: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dar permiso en cada app</h1>
+  <p class="gris">Cada botón abre la pantalla donde se aprueba a quien pidió entrar.</p>
+  <div class="caja">
+    <p><b>Entrá con tu cuenta de administrador</b>, no con la cuenta que espera el permiso. Si el sitio se abre con la otra, tocá «Salir» y entrá de nuevo.</p>
+    <p class="gris">Para no salir de ninguna cuenta: mantené el dedo en «Abrir» y elegí la pestaña de incógnito.</p>
+  </div>
+
+  <div id="lista"></div>
+
+  <h2>Timón</h2>
+  <div class="caja"><p>No tiene botón para aprobar: se le pide a Claude en el chat, diciendo quién es. Cada cuenta de Timón es una persona, con sus tareas y su agenda: no conviene tener dos.</p></div>
+
+  <p class="gris">Dale acceso sólo a quien sepas que lo pidió. Cuando está aprobado, la app de esa persona se abre sola o al volver a entrar.</p>
+</main>
+<script>
+const SITIOS = [
+  { n: 'Casa Verde', u: 'https://casaverdecanas.com.br/interno/usuarios.html', d: 'En «Piden entrar», tocá «Dar acceso», elegí los permisos y guardá.' },
+  { n: 'CasaYourte', u: 'https://casayourte.com/usuarios.html', d: 'En «Piden entrar», tocá «Dar acceso», elegí los permisos y guardá.' },
+  { n: 'remate', u: 'https://rematetaller.github.io/remate/interno/configuracion.html', d: 'En «Piden entrar», tocá «Dar acceso», elegí los permisos y tocá «Agregar».' },
+  { n: 'Kamilly', u: 'https://maurogasta-crypto.github.io/Cami/panel.html', d: 'Tocá «Minha conta» y bajá hasta «Pedem para entrar».' },
+  { n: 'Casa de Puntos', u: 'https://maurogasta-crypto.github.io/casapuntos/', d: 'Tocá Editar, poné el código y buscá «Piden entrar».' },
+  { n: 'Escuela', u: 'https://maurogasta-crypto.github.io/roli/padres.html#chicos', d: 'En «Chicos y accesos», buscá «Piden entrar» y elegí el rol.' },
+  { n: 'BandoMaps', u: 'https://tocatoca-il7f.vercel.app/usuarios.html', d: 'En «Esperando aprobación», elegí el rol y tocá «Aprobar».' },
+  { n: 'El panel', u: './', d: 'En la pestaña «Puerta», arriba.' },
+];
+for (const s of SITIOS) {
+  const c = document.createElement('div'); c.className = 'app';
+  const m = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'), a = document.createElement('a');
+  b.textContent = s.n; p.className = 'gris'; p.textContent = s.d; m.append(b, p);
+  a.className = 'ir'; a.href = s.u; a.textContent = 'Abrir'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Abrir los pedidos de ' + s.n);
+  c.append(m, a); document.getElementById('lista').append(c);
+}
+</script>
+</body>
+</html>

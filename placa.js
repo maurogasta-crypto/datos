@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   placa.js — la guía para armar la placa de la Hilux. Sello: placa-js-11
+   placa.js — la guía para armar la placa de la Hilux. Sello: placa-js-12
 
    Pedido de Mauro, 4-nov-2026: «una pantalla dedicada para el proceso de
    construcción en Arduino del componente que se va a fabricar, con diseño y
@@ -131,7 +131,7 @@
    la ECU, y `siguiente()` no deja saltarlos. El banco lo comprueba.
    ═══════════════════════════════════════════════════════════════════ */
 
-export const VERSION = "placa-js-11";
+export const VERSION = "placa-js-12";
 
 /* Las dos etapas, en el orden en que se hacen. La A no comanda el pedal —sólo
    lo lee, en paralelo— y sirve sola (CRUCERO.md § 9.1 y PLACA-FASE-1.md); la B
@@ -156,7 +156,7 @@ export const SECCIONES = [
       { id: "c-fusible", n: "Portafusible en línea y fusible de 1 A", para: "en el cable de 12 V, lo más cerca del conector: el pin 16 tiene corriente siempre, hasta con la llave sacada", usd: [2, 4] },
       { id: "c-diodo", n: "Un diodo 1N5822 (de la bolsa que Mauro ya tiene)", para: "si se conecta al revés, no pasa nada. En la foto la bolsa parece decir 1N5822: se confirma leyendo el cuerpo del diodo.", usd: [0, 1],
         ojo: "Si dice otra cosa, sirve igual un 1N4007 o un 1N5819." },
-      { id: "c-otg", n: "Adaptador OTG (USB-C macho a USB-A hembra) y un cable USB-A a USB-C de DATOS", para: "unir la placa con el teléfono, que además la alimenta", usd: [4, 8],
+      { id: "c-otg", opcional: true, n: "Adaptador OTG (USB-C macho a USB-A hembra) y un cable USB-A a USB-C de DATOS", para: "para cuando la app lea la placa. Para empezar no hace falta: se usa la laptop, con un cable USB de datos común", usd: [4, 8],
         buscar: "adaptador OTG USB-C + cabo USB-A para USB-C dados", ojo: "Un cable USB-C a USB-C directo muchas veces no anda con estas placas: por eso el adaptador." },
       { id: "c-proto", n: "Protoboard chica y cables de puente macho-macho y macho-hembra", para: "armarlo y probarlo en la mesa antes de soldar nada más", usd: [4, 8] },
     ],
@@ -166,7 +166,10 @@ export const SECCIONES = [
     d: "Ocho patas y diez conexiones. Todo se arma con el conector DESENCHUFADO de la camioneta. Hace falta soldador, estaño y tester (están en «Herramientas»).",
     pasos: [
       { id: "e-programa", t: "El programa de la placa", quien: "claude",
-        d: "Está escrito y compila (repositorio de la Hilux, carpeta placa/, placa-1). Prueba seis formas de saludar a la ECU y sólo puede leer: los pedidos de mover piezas, cortar cilindros o borrar códigos están cerrados en el programa. Falta decidir con qué se carga." },
+        d: "Está escrito y probado en un ESP32 emulado, con una ECU de mentira (placa-2). Prueba seis formas de saludar a la ECU y sólo puede leer: los pedidos de mover piezas, cortar cilindros o borrar códigos están cerrados en el programa." },
+      { id: "e-cargar", t: "Cargarlo desde la laptop (Lubuntu)", quien: "mauro",
+        d: "Esto ya se puede hacer, sin esperar el pedido. El ESP32 solo, enchufado por USB a la laptop, con Roli desenchufado. En una terminal, la primera vez: git clone https://github.com/maurogasta-crypto/sitd-hilux.git ~/sitd-hilux — y después: bash ~/sitd-hilux/placa/laptop/hilux.sh — y se elige la opción 1. El permiso del puerto y brltty ya quedaron resueltos cuando se armó Roli.",
+        prueba: "Termina diciendo «Listo. La placa tiene placa-2.»" },
       { id: "e-chip", t: "El chip en su plaquita", quien: "mauro",
         d: "El puntito del chip marca la pata 1. Se suelda en la plaquita SOP8, y las tiras de pines del otro lado.",
         prueba: "Con el tester en continuidad: cada pata llega a su pin y ninguna toca a la de al lado." },
@@ -177,26 +180,26 @@ export const SECCIONES = [
         d: "Pata 1 del chip (RX) al borne RX2 (GPIO 16). Pata 4 (TX) al TX2 (GPIO 17). Pata 3 (VCC) al 3V3. Pata 5 (GND) a GND, y ahí mismo los cables 4 y 5 del conector. Cable 16: fusible de 1 A, diodo (la raya del lado del chip) y a la pata 7 (VS). Cable 7 (línea K) a la pata 6 (K). Entre las patas 6 y 7, las dos resistencias de 1 kΩ en paralelo. Un capacitor de 100 nF entre la 3 y la 5 y otro entre la 7 y la 5. Las patas 2 y 8 quedan sin conectar.",
         prueba: "Tester en continuidad: entre 12 V y masa NO pita, y entre 3V3 y masa tampoco." },
       { id: "e-eco", t: "La prueba de la mesa: el eco", quien: "mauro",
-        d: "Con una batería de 12 V o una pila de 9 V en los cables 16 y masa, y la placa por USB al teléfono con una app de terminal serie (115200). Se manda S. Sin camioneta no contesta nadie, pero la línea K es un solo cable: la placa se escucha a sí misma.",
-        prueba: "Los renglones «saludo» muestran bytes (el primero, 81 13 F0 81 05). Si no muestran ninguno, hay un cable mal: se revisa antes de ir a la camioneta." },
+        d: "Con una batería de 12 V o una pila de 9 V en los cables 16 y masa, y la placa por USB a la laptop. Se abre hilux.sh y se elige la opción 2. Sin camioneta no contesta nadie, pero la línea K es un solo cable: la placa se escucha a sí misma.",
+        prueba: "Dice que no contestó nadie pero que la placa «se escucha a sí misma». Si dice que no se escucha, hay un cable mal: se revisa antes de ir a la camioneta." },
     ],
   },
   {
     id: "leer-ecu", ic: "🚙", n: "3 · Preguntarle a la ECU",
-    d: "La regla de siempre: la camioneta tiene que andar y marcar igual con la placa puesta. Se enchufa con el contacto sacado y se desenchufa al terminar, para no gastar batería. El texto que devuelve cada vez me lo pasás tal cual.",
+    d: "La regla de siempre: la camioneta tiene que andar y marcar igual con la placa puesta. Se enchufa con el contacto sacado y se desenchufa al terminar, para no gastar batería. Lo que contesta queda en un archivo, en la carpeta hilux de la laptop: ese archivo es el que me mandás.",
     pasos: [
       { id: "u-tension", t: "El conector de la camioneta, con el tester", quien: "mauro",
         d: "Debajo del tablero, del lado del conductor. Sin enchufar nada todavía.",
         prueba: "Entre el 16 y el 4: unos 12 V. Entre el 7 y el 4, con contacto puesto: se anota lo que dé.",
         campos: [{ k: "dlc16", n: "16 contra 4", u: "V" }, { k: "dlc7", n: "7 contra 4", u: "V" }] },
       { id: "u-saludo", t: "¿Contesta? Contacto puesto, motor apagado", quien: "mauro",
-        d: "Se enchufa la placa, se pone el contacto y se manda S. Prueba los seis saludos (tarda menos de un minuto) y después pide los datos conocidos.",
+        d: "Se enchufa la placa, con la laptop en la cabina, se pone el contacto y se elige la opción 2 de hilux.sh. No hace falta internet. Prueba los seis saludos (tarda menos de un minuto) y después pide los datos conocidos.",
         prueba: "Un renglón dice CONTESTO. Y con el motor apagado los cuatro números de la corrección andan cerca de cero: así se comprueba la escala." },
       { id: "u-usb", t: "La app lee la placa por el cable", quien: "claude",
         d: "La lectura, la cuenta y los límites del manual ya están en la app (sitd-60), probados con una ECU simulada. Falta el puerto USB: se escribe cuando se sepa qué contestó la ECU, para no adivinar." },
       { id: "u-ralenti", t: "Los cuatro inyectores, a ralentí", quien: "mauro",
-        d: "Motor caliente, sin aire y sin accesorios. Es la prueba del manual: cada cilindro entre -3 y 3 mm³, y la inyección entre 5 y 12.",
-        prueba: "Los cuatro números, guardados en la app. Si uno se pasa, sigue el corte por cilindro: encuentra el cilindro, no la pieza." },
+        d: "Opción 3 de hilux.sh. Motor caliente, sin aire y sin accesorios. Es la prueba del manual: cada cilindro entre -3 y 3 mm³, y la inyección entre 5 y 12.",
+        prueba: "Los cuatro números, guardados. Si uno se pasa, sigue el corte por cilindro: encuentra el cilindro, no la pieza." },
     ],
   },
   {

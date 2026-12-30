@@ -18,7 +18,7 @@ import {
 } from "./firebase-init.js?v=init-7";
 
 export const P = {};
-P.VERSION = "nucleo-14";
+P.VERSION = "nucleo-15";
 P.PANEL = "";           // lo pone cada pantalla con su propio sello
 
 /* ---------- lo mínimo, en un solo lugar ---------- */
@@ -177,11 +177,13 @@ P.leerFacturaIA = function (texto, rubros = []) {
     factura: Object.keys(factura).length ? factura : null,
   };
 };
+/** La sesión de quien usa el panel, para el servidor (servidor/api/permiso.mjs: sin cuenta no contesta). Nunca tira. */
+P.miToken = async () => { try { return auth.currentUser ? await auth.currentUser.getIdToken() : ""; } catch { return ""; } };
 P.leerFactura = async function (file, { rubros = [], hoy = P.hoy() } = {}) {
   const blob = await P.achicar(file);
   const data = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = mal; r.readAsDataURL(blob); });
   const r = await fetch(P.IA, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "gemini-2.5-flash-lite", max_tokens: 2000, messages: [{ role: "user", content: [
+    body: JSON.stringify({ model: "gemini-2.5-flash-lite", max_tokens: 2000, token: await P.miToken(), messages: [{ role: "user", content: [
       { type: "image", source: { type: "base64", media_type: "image/jpeg", data } },
       { type: "text", text: `Es una factura, boleta o comprobante de un gasto de una obra o un local en alquiler, en Uruguay o Brasil. Hoy es ${hoy}. Devolvé SOLO un JSON, sin texto alrededor:
 {"monto": número total, "moneda": "UYU" | "USD" | "BRL", "fecha": "AAAA-MM-DD", "comercio": nombre del comercio o de quien cobra, "detalle": qué se compró o qué trabajo fue, en pocas palabras, "rubro": uno de [${rubros.join(", ")}] (materiales de construcción, jornales o mano de obra, servicios como UTE u OSE, honorarios de un profesional, u otros),

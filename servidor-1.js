@@ -42,12 +42,14 @@ export function url(nombre) {
 /** Le pregunta a la IA. `contenido` es la lista de partes del mensaje
  *  ({type:"text",text} o {type:"image",source}); devuelve el texto. Tira si
  *  el servidor contesta mal: quien llama decide qué decir en pantalla.
+ *  `token` (30-dic-2026): la sesión de la persona (`await user.getIdToken()`), de cualquiera de las bases; desde el
+ *  10-ene-2027 el servidor no contesta sin ella (servidor/api/permiso.mjs).
  *  flash-lite por defecto: el que «piensa» se come los tokens y corta el JSON. */
-export async function preguntarIA({ contenido, model = "gemini-2.5-flash-lite", max_tokens = 900 } = {}, f = fetch) {
+export async function preguntarIA({ contenido, model = "gemini-2.5-flash-lite", max_tokens = 900, token = "" } = {}, f = fetch) {
   if (!Array.isArray(contenido) || !contenido.length) throw new Error("no hay nada que preguntarle a la IA");
   const r = await f(url("ia"), {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model, max_tokens, messages: [{ role: "user", content: contenido }] }),
+    body: JSON.stringify({ model, max_tokens, messages: [{ role: "user", content: contenido }], ...(token ? { token } : {}) }),
   });
   if (!r.ok) throw new Error("la IA contestó " + r.status);
   const j = await r.json();

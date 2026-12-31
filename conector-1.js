@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   conector-1.js — EL CONTRATO DEL PANEL CON TIMÓN. Sello: conector-1.0 (26-dic-2026)
+   conector-1.js — EL CONTRATO DEL PANEL CON TIMÓN. Sello: conector-1.1 (31-dic-2026: lo último de cada chat, `chat.ultimo`; sin señal no es «sin sesión»)
 
    Mauro, 26-dic-2026: «quisiera tener un resumen accesible de lo último que
    estamos teniendo pendiente en cada desarrollo como las pestañas de panel
@@ -27,7 +27,7 @@
 
 import { firebaseConfig } from "./firebase-init.js";
 
-export const VERSION = "conector-1.0";
+export const VERSION = "conector-1.1";
 export const OFRECE = Object.freeze({
   base: Object.freeze(["estado", "entrar", "registrar", "olvide", "salir", "escuchar", "responder", "comentar", "observar", "limites"])
 });
@@ -70,6 +70,13 @@ function item(p, yo) {
     opciones: mio ? lista(p.opciones).filter((o) => o && o.t).slice(0, 6).map((o) => ({ t: String(o.t).slice(0, 160), r: !!o.r })) : [], respuesta: String(p.respuesta || "").trim(),
     prioridad: p.prioridad || "media", espera: mio, mio: p.autor === yo.uid, fecha: u.fecha, ultimo: u, imagenes: imagenesDe(p), comentarios: lista(p.comentarios).slice(-6).map((c) => ({ nombre: c.nombre || c.por || "", texto: String(c.texto || ""), fecha: String(c.fecha || "").slice(0, 10) })) };
 }
+/** El último mensaje de un chat (Mauro, 30-dic-2026: «debería mostrar la última parte de cada conversación y el link»). Lo deja el propio chat al cerrar
+ *  (`chats.mjs ultimo`) en `proyectos/panel`, un campo por sesión: dos chats que cierran a la vez no se pisan. Timón no puede leer claude.ai. */
+export const campoUltimo = (url) => "ultimo_" + ((/session_\w+$/.exec(String(url || "")) || [""])[0]);
+export function ultimoDeChat(panel, url) {
+  const u = panel && panel[campoUltimo(url)], texto = u && String(u.texto || "").trim();
+  return texto ? { texto, falta: String(u.falta || "").trim(), fecha: String(u.fecha || "") } : null;
+}
 /** Lo que Timón muestra, ya armado: un renglón por desarrollo, con lo que espera a esta persona y lo que tiene Claude, lo más nuevo primero.
  *  st = { proyectos, pendientes, yo }. Un proyecto `dentroDe` otro (Timón Android, dentro de Timón) se suma al suyo. */
 export function resumen(st) {
@@ -79,7 +86,7 @@ export function resumen(st) {
   const orden = (a, b) => (PESO[a.prioridad] ?? 1) - (PESO[b.prioridad] ?? 1) || b.fecha.localeCompare(a.fecha) || a.id.localeCompare(b.id);
   const out = ps.filter((p) => casa(p.id) === p.id && p.clase !== "obra").map((p) => {
     const its = lista(st.pendientes).filter((x) => x.proyecto && casa(x.proyecto) === p.id && abierto(x)).map((x) => item(x, yo));
-    const c = chats[p.id], chat = c && /^https:\/\/claude\.ai\/code\/session_\w+$/.test(c.url || "") ? { url: c.url, nombre: c.nombre || "" } : null;
+    const c = chats[p.id], chat = c && /^https:\/\/claude\.ai\/code\/session_\w+$/.test(c.url || "") ? { url: c.url, nombre: c.nombre || "", ultimo: ultimoDeChat(por.panel, c.url) } : null;
     return { id: p.id, nombre: p.nombre || (p.id === "general" ? "Varias aplicaciones" : p.id), orden: Number(p.orden) || 0, chat, esperan: its.filter((i) => i.espera).sort(orden), sigue: its.filter((i) => !i.espera).sort((a, b) => b.fecha.localeCompare(a.fecha) || orden(a, b)),
       fecha: its.reduce((m, i) => (i.fecha > m ? i.fecha : m), "") };
   });
@@ -129,9 +136,10 @@ export async function cargar({ sdk } = {}) {
   const st = { proyectos: {}, pendientes: {}, yo: null, ids: [] };
   const quienSoy = async (u) => {
     // El dueño no tiene ficha obligada: se lo conoce porque puede leer un proyecto que no está en la ficha de nadie.
-    const [f, d] = await Promise.all([fs.getDoc(fs.doc(db, "personas", u.uid)).catch(() => null), fs.getDoc(fs.doc(db, "proyectos", "panel")).catch(() => null)]);
+    const cortes = [], leer = (...r) => fs.getDoc(fs.doc(db, ...r)).catch((e) => { if (!/permission-denied/.test((e && e.code) || "")) cortes.push(e); return null; });
+    const [f, d] = await Promise.all([leer("personas", u.uid), leer("proyectos", "panel")]);
     const ficha = f && f.exists() ? f.data() : null, duenio = !!(d && d.exists()) && !lista((ficha || {}).proyectos).includes("panel");
-    if (!duenio && !(ficha && ficha.activo === true)) return null;
+    if (!duenio && !(ficha && ficha.activo === true)) { if (cortes.length) throw cortes[0]; return null; }
     return { uid: u.uid, nombre: (ficha && ficha.nombre) || "Mauro", duenio, proyectos: lista((ficha || {}).proyectos).slice(0, 30) };
   };
   const avisar = async (id) => {   // despierta a la consulta en vivo: la base y el id, NUNCA el texto. Si falla, la ronda lo trae igual.
@@ -141,13 +149,13 @@ export async function cargar({ sdk } = {}) {
   const comentar = (id, x) => fs.updateDoc(fs.doc(db, "pendientes", id), { comentarios: fs.arrayUnion(x) });
   return {
     limites: LIMITES,
-    /** `cb(sesion, extra)`: sesion = { uid, nombre, duenio } o null; extra = { espera: true, mail } si la cuenta existe y falta el permiso. */
+    /** `cb(sesion, extra)`: sesion = { uid, nombre, duenio } o null; extra = { espera: true, mail } si la cuenta existe y falta el permiso, o { sinSenal: true } si no se pudo mirar (no hay que volver a entrar). */
     estado(cb) {
       return au.onAuthStateChanged(auth, async (u) => {
-        st.yo = null; if (!u) return cb(null);
-        try { st.yo = await quienSoy(u); } catch { st.yo = null; }
+        st.yo = null; let corte = false; if (!u) return cb(null);
+        try { st.yo = await quienSoy(u); } catch { st.yo = null; corte = true; }
         if (auth.currentUser !== u) return;
-        cb(st.yo ? { uid: st.yo.uid, nombre: st.yo.nombre, duenio: st.yo.duenio } : null, st.yo ? undefined : { espera: true, mail: u.email || "" });
+        cb(st.yo ? { uid: st.yo.uid, nombre: st.yo.nombre, duenio: st.yo.duenio } : null, st.yo ? undefined : corte ? { sinSenal: true } : { espera: true, mail: u.email || "" });
       });
     },
     entrar: (mail, clave) => au.signInWithEmailAndPassword(auth, String(mail).trim(), clave).then(() => {}),
